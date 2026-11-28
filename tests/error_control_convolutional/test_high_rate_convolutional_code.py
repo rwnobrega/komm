@@ -88,9 +88,11 @@ def test_high_rate_convolutional_code_memoryless(h_row, free_distance, rng):
     "h_row, message",
     [
         ([0o5], "'h_row' must have at least two entries"),
-        ([0b11, 0], "last entry of 'h_row' must be nonzero"),
-        ([0b111, 0b101, 0], "last entry of 'h_row' must be nonzero"),
-        ([0, 0], "last entry of 'h_row' must be nonzero"),
+        ([0b11, 0], "last entry of 'h_row' must have constant term 1"),
+        ([0b111, 0b101, 0], "last entry of 'h_row' must have constant term 1"),
+        ([0, 0], "last entry of 'h_row' must have constant term 1"),
+        ([0b11, 0b10], "last entry of 'h_row' must have constant term 1"),
+        ([0b111, 0b101, 0b110], "last entry of 'h_row' must have constant term 1"),
     ],
 )
 def test_high_rate_convolutional_code_degenerate_h_row(h_row, message):
