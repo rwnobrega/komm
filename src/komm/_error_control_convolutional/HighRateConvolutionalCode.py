@@ -147,11 +147,13 @@ class HighRateConvolutionalCode(abc.ConvolutionalCode):
         Examples:
             >>> code = komm.HighRateConvolutionalCode([0o12, 0o15, 0o13, 0o11])
             >>> code.constraint_lengths
-            array([3, 3, 3])
+            array([2, 3, 3])
         """
         ps = self.h_row[:-1]
         q = self.h_row[-1]
-        return np.array([max(p.degree, q.degree) for p in ps], dtype=int)
+        gs = [BinaryPolynomial.gcd(p, q) for p in ps]
+        nus = [max(p.degree, q.degree) - g.degree for p, g in zip(ps, gs)]
+        return np.array(nus, dtype=int)
 
     @cached_property
     def overall_constraint_length(self) -> int:
@@ -159,7 +161,7 @@ class HighRateConvolutionalCode(abc.ConvolutionalCode):
         Examples:
             >>> code = komm.HighRateConvolutionalCode([0o12, 0o15, 0o13, 0o11])
             >>> code.overall_constraint_length
-            9
+            8
         """
         return super().overall_constraint_length
 

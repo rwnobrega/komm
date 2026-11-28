@@ -54,6 +54,8 @@
 
 - Fixed `is_catastrophic` of convolutional codes, which missed catastrophic encoders with more than one input.
 
+- Fixed `constraint_lengths` of `HighRateConvolutionalCode`, which ignored common factors in the check row.
+
 ## v0.37.0 (2026-10-15)
 
 ### Added

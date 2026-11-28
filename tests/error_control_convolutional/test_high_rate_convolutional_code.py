@@ -53,6 +53,7 @@ def test_high_rate_convolutional_code_lin_costello(degree, h_row, free_distance,
         feedback_polynomials[i] = int(q // g)
     code1 = komm.ConvolutionalCode(feedforward_polynomials, feedback_polynomials)
     np.testing.assert_equal(code.generator_matrix, code1.generator_matrix)
+    np.testing.assert_equal(code.constraint_lengths, code1.constraint_lengths)
     for _ in range(100):
         input = rng.integers(0, 2, size=50 * (n - 1))
         np.testing.assert_equal(code.encode(input), code1.encode(input))
