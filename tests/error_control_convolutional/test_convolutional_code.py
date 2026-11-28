@@ -381,12 +381,6 @@ def test_convolutional_code_catastrophic_minors(rng):
     [
         (
             [[0b1, 0b111, 0b101, 0b11], [0b10, 0b111, 0b100, 0b1]],
-            [0b111, 0b10],
-            0b111,
-            True,
-        ),
-        (
-            [[0b1, 0b111, 0b101, 0b11], [0b10, 0b111, 0b100, 0b1]],
             None,
             0b111,
             True,
@@ -526,6 +520,23 @@ def test_convolutional_code_not_full_rank(feedforward_polynomials):
     message = "'feedforward_polynomials' must have full row rank"
     with pytest.raises(ValueError, match=message):
         komm.ConvolutionalCode(feedforward_polynomials)
+
+
+@pytest.mark.parametrize(
+    "feedforward_polynomials, feedback_polynomials",
+    [
+        ([[0b11, 0b1]], [0b10]),
+        ([[0b111, 0b101]], [0b110]),
+        # [McE98, Example 3.4, G_1]
+        ([[0b1, 0b111, 0b101, 0b11], [0b10, 0b111, 0b100, 0b1]], [0b111, 0b10]),
+    ],
+)
+def test_convolutional_code_feedback_constant_term(
+    feedforward_polynomials, feedback_polynomials
+):
+    message = "'feedback_polynomials' must have constant term 1"
+    with pytest.raises(ValueError, match=message):
+        komm.ConvolutionalCode(feedforward_polynomials, feedback_polynomials)
 
 
 def test_convolutional_code_invalid_polynomials():
