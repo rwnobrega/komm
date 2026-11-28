@@ -44,14 +44,15 @@ def test_high_rate_convolutional_code_lin_costello(degree, h_row, free_distance,
     # Test against general class
     feedforward_polynomials = np.zeros((n - 1, n), dtype=int)
     feedback_polynomials = np.zeros(n - 1, dtype=int)
+    q = komm.BinaryPolynomial(h_row[-1])
     for i in range(n - 1):
-        feedforward_polynomials[i, i] = h_row[-1]
-        feedforward_polynomials[i, n - 1] = h_row[i]
-        feedback_polynomials[i] = h_row[-1]
+        p = komm.BinaryPolynomial(h_row[i])
+        g = komm.BinaryPolynomial.gcd(p, q)
+        feedforward_polynomials[i, i] = int(q // g)
+        feedforward_polynomials[i, n - 1] = int(p // g)
+        feedback_polynomials[i] = int(q // g)
     code1 = komm.ConvolutionalCode(feedforward_polynomials, feedback_polynomials)
-    G_mat, nus = code1.generator_matrix, code1.overall_constraint_length
-    np.testing.assert_equal(code.generator_matrix, G_mat)
-    np.testing.assert_equal(code.overall_constraint_length, nus)
+    np.testing.assert_equal(code.generator_matrix, code1.generator_matrix)
     for _ in range(100):
         input = rng.integers(0, 2, size=50 * (n - 1))
         np.testing.assert_equal(code.encode(input), code1.encode(input))

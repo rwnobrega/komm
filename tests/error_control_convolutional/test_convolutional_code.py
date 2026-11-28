@@ -539,6 +539,22 @@ def test_convolutional_code_feedback_constant_term(
         komm.ConvolutionalCode(feedforward_polynomials, feedback_polynomials)
 
 
+@pytest.mark.parametrize(
+    "feedforward_polynomials, feedback_polynomials",
+    [
+        ([[0b11, 0b11]], [0b11]),
+        ([[0b1111, 0b101]], [0b11]),
+        ([[0b11, 0b1, 0b0], [0b0, 0b111, 0b111]], [0b1, 0b111]),
+    ],
+)
+def test_convolutional_code_rows_not_coprime(
+    feedforward_polynomials, feedback_polynomials
+):
+    message = "feedback and feedforward rows must be coprime"
+    with pytest.raises(ValueError, match=message):
+        komm.ConvolutionalCode(feedforward_polynomials, feedback_polynomials)
+
+
 def test_convolutional_code_invalid_polynomials():
     with pytest.raises(TypeError, match="'feedforward_polynomials' must contain only"):
         komm.ConvolutionalCode([[0o7, 5.5]])
@@ -641,7 +657,13 @@ def test_convolutional_code_path_weight_distribution_lin_costello(code, A, B):
             ValueError,
             "cycle of zero output weight",
         ),
-        ([[0b11, 0b11]], [0b11], 10, ValueError, "cycle of zero output weight"),
+        (
+            [[0b1000, 0b1000, 0b1], [0b1, 0b111, 0b1000]],
+            [0b11, 0b1111],
+            10,
+            ValueError,
+            "cycle of zero output weight",
+        ),
         ([[0o117, 0o155]], None, 54, ValueError, "too large for 64-bit counts"),
         ([[0o7, 0o5]], None, -1, ValueError, "'max_weight' must be a non-negative"),
         ([[0o7, 0o5]], None, 1.5, TypeError, "'max_weight' must be an integer"),

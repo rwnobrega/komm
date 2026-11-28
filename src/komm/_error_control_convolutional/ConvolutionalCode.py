@@ -24,7 +24,7 @@ class ConvolutionalCode(abc.ConvolutionalCode):
     Parameters:
         feedforward_polynomials: The matrix of feedforward polynomials $P(D)$, which is a $k \times n$ matrix whose entries are either [binary polynomials](/ref/BinaryPolynomial) or integers to be converted to the former. Must have full row rank.
 
-        feedback_polynomials: The vector of feedback polynomials $q(D)$, which is a $k$-vector whose entries are either [binary polynomials](/ref/BinaryPolynomial) or integers to be converted to the former. Each entry must have constant term $1$. The default value corresponds to no feedback, that is, $q_i(D) = 1$ for all $i \in [0 : k)$.
+        feedback_polynomials: The vector of feedback polynomials $q(D)$, which is a $k$-vector whose entries are either [binary polynomials](/ref/BinaryPolynomial) or integers to be converted to the former. Each entry $q_i(D)$ must have constant term $1$ and satisfy $\gcd(p_{i,0}(D), \ldots, p_{i,n-1}(D), q_i(D)) = 1$. The default value corresponds to no feedback, that is, $q_i(D) = 1$ for all $i \in [0 : k)$.
 
     Examples:
         1. Consider the encoder with parameters $(n, k, \sigma) = (3, 2, 7)$ depicted below.
@@ -104,6 +104,9 @@ class ConvolutionalCode(abc.ConvolutionalCode):
             raise ValueError("'feedforward_polynomials' must have full row rank")
         self.feedforward_polynomials = [[BinaryPolynomial(p) for p in ps] for ps in ff]
         self.feedback_polynomials = [BinaryPolynomial(q) for q in fb]
+        for ps, q in zip(self.feedforward_polynomials, self.feedback_polynomials):
+            if not BinaryPolynomial.gcd(*ps, q) == 1:
+                raise ValueError("feedback and feedforward rows must be coprime")
 
     def __repr__(self) -> str:
         args = f"feedforward_polynomials={fmt(self.feedforward_polynomials)}"
