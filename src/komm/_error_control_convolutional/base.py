@@ -147,6 +147,27 @@ class ConvolutionalCode(ABC):
         return MealyMachine(transitions, outputs)
 
     @cache
+    def _observable_quotient(self) -> MealyMachine:
+        # Merge states with equal zero-input responses
+        fsm = self.finite_state_machine()
+        σ = self.degree
+        if σ == 0:
+            return fsm
+        states = np.arange(fsm.num_states)
+        response = np.empty((fsm.num_states, σ), dtype=int)
+        for t in range(σ):
+            response[:, t] = fsm.outputs[states, 0]
+            states = fsm.transitions[states, 0]
+        # The all-zero response sorts first
+        _, classes = np.unique(response, axis=0, return_inverse=True)
+        classes = classes.ravel()
+        transitions = np.empty((classes.max() + 1, fsm.num_input_symbols), dtype=int)
+        outputs = np.empty_like(transitions)
+        transitions[classes] = classes[fsm.transitions]
+        outputs[classes] = fsm.outputs
+        return MealyMachine(transitions, outputs)
+
+    @cache
     def _minors_gcd(self) -> BinaryPolynomial:
         # We keep this method for testing purposes.
         G_mat = self.generator_matrix
@@ -263,7 +284,7 @@ class ConvolutionalCode(ABC):
         r"""
         Returns the *free distance* $d_\mathrm{free}$ of the code. This is equal to the minimum Hamming weight among all possible non-zero output sequences.
         """
-        fsm = self.finite_state_machine()
+        fsm = self._observable_quotient()
         heap = [(0, 0)]  # (weight, state)
         best = [np.inf] * fsm.num_states
         while heap:

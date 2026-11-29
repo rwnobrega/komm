@@ -56,6 +56,8 @@
 
 - Fixed `constraint_lengths` of `HighRateConvolutionalCode`, which ignored common factors in the check row.
 
+- Fixed `free_distance` of `ConvolutionalCode`, which was too large for some encoders with more than one input.
+
 ## v0.37.0 (2026-10-15)
 
 ### Added

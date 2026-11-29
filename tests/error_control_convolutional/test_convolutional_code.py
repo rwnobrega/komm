@@ -323,6 +323,17 @@ def test_convolutional_code_free_distance_g_mcelice(
     assert code.free_distance() == free_distance
 
 
+def test_convolutional_code_free_distance_unobservable():
+    # Feedbacks share the factor 1 + D
+    code = komm.ConvolutionalCode(
+        [[0b11, 0b111, 0b101], [0b0, 0b10, 0b11]], [0b101, 0b11]
+    )
+    assert code.is_catastrophic() is False
+    # Input (D + D^2, 1 + D + D^2), output (D, 0, 1)
+    assert code.encode([0, 1, 1, 1, 1, 1, 0, 0, 0, 0]).sum() == 2
+    assert code.free_distance() == 2
+
+
 def test_convolutional_code_catastrophic_lin_costello():
     # [LC04, Example 11.9 (a)]
     code = komm.ConvolutionalCode([[0b1101, 0b1111]])
