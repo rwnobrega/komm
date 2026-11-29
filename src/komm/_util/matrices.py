@@ -371,6 +371,15 @@ def block_diagonal(arrays: Sequence[npt.ArrayLike]) -> Array2D[Any]:
     return result
 
 
+def polynomial_values(value: npt.ArrayLike | Sequence[Any]) -> npt.NDArray[Any]:
+    # Binary polynomials become their integer values
+    array = np.asarray(value)
+    if array.dtype != object:
+        return array
+    values = [x.value if isinstance(x, BinaryPolynomial) else x for x in array.flat]
+    return np.array(values).reshape(array.shape)
+
+
 def polynomial_rank(matrix: npt.ArrayLike) -> int:
     r"""
     Computes the rank of a matrix over $\ZZ_2[D]$.

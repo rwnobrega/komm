@@ -75,6 +75,11 @@ def test_low_rate_convolutional_code_zero_g_row(g_row):
         komm.LowRateConvolutionalCode(g_row)
 
 
+def test_low_rate_convolutional_code_binary_polynomials():
+    code = komm.LowRateConvolutionalCode([0o117, 0o155])
+    assert repr(komm.LowRateConvolutionalCode(code.g_row)) == repr(code)
+
+
 def test_low_rate_convolutional_code_invalid_g_row():
     with pytest.raises(TypeError, match="'g_row' must contain only integers"):
         komm.LowRateConvolutionalCode([0o117, 109.7])

@@ -1,5 +1,7 @@
+from collections.abc import Sequence
 from functools import cache, cached_property
 from itertools import product
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -9,7 +11,7 @@ from .._algebra.BinaryPolynomial import BinaryPolynomial
 from .._algebra.BinaryPolynomialFraction import BinaryPolynomialFraction
 from .._finite_state_machine.MealyMachine import MealyMachine
 from .._util.format import format_list_no_quotes as fmt
-from .._util.matrices import block_diagonal, polynomial_rank
+from .._util.matrices import block_diagonal, polynomial_rank, polynomial_values
 from .._util.validators import validate_integer_array
 from ..types import Array1D, Array2D
 
@@ -89,12 +91,14 @@ class ConvolutionalCode(abc.ConvolutionalCode):
 
     def __init__(
         self,
-        feedforward_polynomials: npt.ArrayLike,
-        feedback_polynomials: npt.ArrayLike | None = None,
+        feedforward_polynomials: npt.ArrayLike | Sequence[Any],
+        feedback_polynomials: npt.ArrayLike | Sequence[Any] | None = None,
     ) -> None:
+        feedforward_polynomials = polynomial_values(feedforward_polynomials)
         ff = validate_integer_array(feedforward_polynomials, low=0, ndim=2)
         if feedback_polynomials is None:
             feedback_polynomials = np.ones(ff.shape[0], dtype=int)
+        feedback_polynomials = polynomial_values(feedback_polynomials)
         fb = validate_integer_array(feedback_polynomials, low=1, ndim=1)
         if fb.shape[0] != ff.shape[0]:
             raise ValueError("feedback and feedforward dimensions do not match")

@@ -122,6 +122,11 @@ def test_high_rate_convolutional_code_degenerate_h_row(h_row, message):
         komm.HighRateConvolutionalCode(h_row)
 
 
+def test_high_rate_convolutional_code_binary_polynomials():
+    code = komm.HighRateConvolutionalCode([0o12, 0o15, 0o13, 0o11])
+    assert repr(komm.HighRateConvolutionalCode(code.h_row)) == repr(code)
+
+
 def test_high_rate_convolutional_code_invalid_h_row():
     with pytest.raises(TypeError, match="'h_row' must contain only integers"):
         komm.HighRateConvolutionalCode([0o117, 109.7])

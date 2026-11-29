@@ -1,4 +1,6 @@
+from collections.abc import Sequence
 from functools import cache, cached_property
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -8,6 +10,7 @@ from .._algebra.BinaryPolynomial import BinaryPolynomial
 from .._algebra.BinaryPolynomialFraction import BinaryPolynomialFraction
 from .._finite_state_machine.MealyMachine import MealyMachine
 from .._util.format import format_list_no_quotes as fmt
+from .._util.matrices import polynomial_values
 from .._util.validators import validate_integer_array
 from ..types import Array1D, Array2D
 
@@ -44,7 +47,8 @@ class HighRateConvolutionalCode(abc.ConvolutionalCode):
 
     h_row: list[BinaryPolynomial]
 
-    def __init__(self, h_row: npt.ArrayLike) -> None:
+    def __init__(self, h_row: npt.ArrayLike | Sequence[Any]) -> None:
+        h_row = polynomial_values(h_row)
         h_row = validate_integer_array(h_row, low=0, ndim=1)
         if not h_row.size >= 2:
             raise ValueError("'h_row' must have at least two entries")

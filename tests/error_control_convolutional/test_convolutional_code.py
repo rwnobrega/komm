@@ -577,9 +577,21 @@ def test_convolutional_code_rows_coprime():
     np.testing.assert_equal(code.constraint_lengths, [3])
 
 
+def test_convolutional_code_binary_polynomials():
+    code = komm.ConvolutionalCode([[0o7, 0o5]], [0o7])
+    code1 = komm.ConvolutionalCode(
+        code.feedforward_polynomials, code.feedback_polynomials
+    )
+    assert repr(code1) == repr(code)
+    code2 = komm.ConvolutionalCode([[komm.BinaryPolynomial(0o7), 0o5]], [0o7])
+    assert repr(code2) == repr(code)
+
+
 def test_convolutional_code_invalid_polynomials():
     with pytest.raises(TypeError, match="'feedforward_polynomials' must contain only"):
         komm.ConvolutionalCode([[0o7, 5.5]])
+    with pytest.raises(TypeError, match="'feedforward_polynomials' must contain only"):
+        komm.ConvolutionalCode([[komm.BinaryPolynomial(0o7), 5.5]])
     with pytest.raises(ValueError, match="elements of 'feedforward_polynomials' must"):
         komm.ConvolutionalCode([[0o7, -0o5]])
     with pytest.raises(ValueError, match="'feedforward_polynomials' must be a 2D"):
