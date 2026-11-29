@@ -54,6 +54,8 @@
 
 - Fixed `is_catastrophic`, `free_distance`, and `constraint_lengths` of convolutional codes, which were wrong in some cases, and made their constructors stricter.
 
+- Fixed `lcm` of `BinaryPolynomial` for three or more arguments.
+
 ## v0.37.0 (2026-10-15)
 
 ### Added

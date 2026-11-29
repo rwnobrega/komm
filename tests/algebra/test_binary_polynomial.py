@@ -185,7 +185,7 @@ def test_binary_polynomial_gcd_lcm_multiple():
     poly2 = komm.BinaryPolynomial(0b1010)
     poly3 = komm.BinaryPolynomial(0b1001)
     gcd = komm.BinaryPolynomial(0b11)
-    lcm = komm.BinaryPolynomial(0b101101000)
+    lcm = komm.BinaryPolynomial(0b1101100)
     assert komm.BinaryPolynomial.gcd(poly1, poly2, poly3) == gcd
     assert komm.BinaryPolynomial.lcm(poly1, poly2, poly3) == lcm
 
