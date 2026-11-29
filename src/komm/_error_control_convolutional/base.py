@@ -204,13 +204,15 @@ class ConvolutionalCode(ABC):
     @abstractmethod
     def path_weight_distribution(self, max_weight: int) -> Array2D[np.integer]:
         r"""
-        Returns the path weight distribution of the code, up to a maximum output weight. This is the table $A_{i,j}$, in which $A_{i,j}$ is the number of paths in the state diagram that leave the all-zero state and first return to it with input weight $i$ and output weight $j$. These are the coefficients of the *weight enumerator*
+        Returns the path weight distribution of the encoder, up to a maximum output weight. This is the table $A_{i,j}$, in which $A_{i,j}$ is the number of paths in the state diagram that leave the all-zero state and first return to it with input weight $i$ and output weight $j$. These are the coefficients of the *weight enumerator*
         $$
             A(U, V) = \sum_{i,j} A_{i,j} U^i V^j.
         $$
         The number of paths with output weight $j$ is $A_j = \sum_i A_{i,j}$, and their total input weight is $B_j = \sum_i i A_{i,j}$. The least $j$ with $A_j > 0$ is the [free distance](./#free_distance).
 
         This method keeps only the paths with output weight $j \leq J$. The table has one column for each $j \in [0 : J]$, and one row for each input weight from $0$ up to the largest among the paths kept.
+
+        This method merges the states with the same zero-input response, so the table does not depend on the realization of the encoder.
 
         Parameters:
             max_weight: The maximum output weight $J$. Must be a non-negative integer.
@@ -222,7 +224,7 @@ class ConvolutionalCode(ABC):
             ValueError: If the state diagram has a cycle of zero output weight (as in catastrophic encoders), or if some $B_j$ exceeds $2^{63} - 1$.
         """
         max_weight = validate_nonnegative_integer(max_weight)
-        fsm = self.finite_state_machine()
+        fsm = self._observable_quotient()
         nxt: list[list[int]] = fsm.transitions.tolist()
         out: list[list[int]] = fsm.outputs.tolist()
         inputs = range(fsm.num_input_symbols)
