@@ -52,11 +52,7 @@
 
 - Fixed `ViterbiDecoder`, `ViterbiStreamDecoder`, `BCJRDecoder`, `ExhaustiveCodewordDecoder`, `ExhaustiveBitwiseDecoder`, and `ReedDecoder` for infinite L-values.
 
-- Fixed `is_catastrophic` of convolutional codes, which missed catastrophic encoders with more than one input.
-
-- Fixed `constraint_lengths` of `HighRateConvolutionalCode`, which ignored common factors in the check row.
-
-- Fixed `free_distance` of `ConvolutionalCode`, which was too large for some encoders with more than one input.
+- Fixed `is_catastrophic`, `free_distance`, and `constraint_lengths` of convolutional codes, which were wrong in some cases, and made their constructors stricter.
 
 ## v0.37.0 (2026-10-15)
 
