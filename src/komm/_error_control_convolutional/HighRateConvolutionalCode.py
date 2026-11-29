@@ -92,7 +92,7 @@ class HighRateConvolutionalCode(abc.ConvolutionalCode):
     @cached_property
     def generator_matrix(self) -> Array2D[np.object_]:
         r"""
-        For a high-rate convolutional code with check row
+        For a high-rate convolutional encoder with check row
         $$
             h(D) =
             \begin{bmatrix}

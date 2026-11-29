@@ -92,7 +92,7 @@ class LowRateConvolutionalCode(abc.ConvolutionalCode):
     @cached_property
     def generator_matrix(self) -> Array2D[np.object_]:
         r"""
-        For a low-rate convolutional code, it is given by
+        For a low-rate convolutional encoder, it is given by
         $$
             G(D) = \big[ ~ g(D) ~ \big].
         $$

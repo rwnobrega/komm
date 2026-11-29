@@ -149,7 +149,7 @@ class ConvolutionalCode(abc.ConvolutionalCode):
     @cached_property
     def generator_matrix(self) -> Array2D[np.object_]:
         r"""
-        For a convolutional code with matrix of feedforward polynomials
+        For a convolutional encoder with matrix of feedforward polynomials
         $$
             P(D) =
             \begin{bmatrix}

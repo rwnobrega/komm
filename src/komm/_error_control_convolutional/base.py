@@ -38,7 +38,7 @@ class ConvolutionalCode(ABC):
     @abstractmethod
     def degree(self) -> int:
         r"""
-        The *degree* $\sigma$ of the encoder. This corresponds to the number of delay elements in the encoder realization.
+        The *degree* $\sigma$ of the encoder realization. This corresponds to its number of delay elements.
         """
         raise NotImplementedError
 
@@ -130,7 +130,7 @@ class ConvolutionalCode(ABC):
     @abstractmethod
     def finite_state_machine(self) -> MealyMachine:
         r"""
-        Returns the [finite-state (Mealy) machine](/ref/MealyMachine) of the encoder.
+        Returns the [finite-state (Mealy) machine](/ref/MealyMachine) of the encoder realization.
 
         In the machine returned by this method, the states, inputs, and outputs are the integers whose binary representations (LSB-first) are the state, the input block, and the output block of [`encode_with_state`](./#encode_with_state).
         """
@@ -221,7 +221,7 @@ class ConvolutionalCode(ABC):
             distribution: The table $A_{i,j}$, with the input weight $i$ along the rows and the output weight $j$ along the columns.
 
         Raises:
-            ValueError: If the state diagram has a cycle of zero output weight (as in catastrophic encoders), or if some $B_j$ exceeds $2^{63} - 1$.
+            ValueError: If the state diagram has a cycle of zero output weight (that is, if the encoder is catastrophic), or if some $B_j$ exceeds $2^{63} - 1$.
         """
         max_weight = validate_nonnegative_integer(max_weight)
         fsm = self._observable_quotient()
