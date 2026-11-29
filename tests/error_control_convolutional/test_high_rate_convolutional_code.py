@@ -92,6 +92,16 @@ def test_high_rate_convolutional_code_memoryless(h_row, free_distance, rng):
         np.testing.assert_equal(code.encode(input), code1.encode(input))
 
 
+def test_high_rate_convolutional_code_memory_order_below_degree():
+    # Entries share factors with the last one
+    code = komm.HighRateConvolutionalCode([0b11, 0b111, 0b1001])
+    np.testing.assert_equal(code.constraint_lengths, [2, 1])
+    assert code.memory_order == 2
+    assert code.degree == 3
+    code1 = komm.TerminatedConvolutionalCode(code, 5, "zero-termination")
+    assert code1.length == 21
+
+
 @pytest.mark.parametrize(
     "h_row, message",
     [

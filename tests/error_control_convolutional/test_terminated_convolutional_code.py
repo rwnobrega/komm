@@ -101,14 +101,14 @@ def test_terminated_convolutional_code_tail_biting_lin_costello(
 
 
 @pytest.mark.parametrize(
-    "convolutional_args",
+    "convolutional_code",
     [
-        ([[0o31, 0o27, 0o00], [0o00, 0o12, 0o15]], None),
-        ([[0o7, 0o5]], [0o7]),
+        komm.ConvolutionalCode([[0o31, 0o27, 0o00], [0o00, 0o12, 0o15]]),
+        komm.ConvolutionalCode([[0o7, 0o5]], [0o7]),
+        komm.HighRateConvolutionalCode([0b11, 0b111, 0b1001]),  # Memory order < degree
     ],
 )
-def test_terminated_convolutional_code_zero_termination(convolutional_args):
-    convolutional_code = komm.ConvolutionalCode(*convolutional_args)
+def test_terminated_convolutional_code_zero_termination(convolutional_code):
     k = convolutional_code.num_input_bits
     fsm = convolutional_code.finite_state_machine()
     code = komm.TerminatedConvolutionalCode(convolutional_code, 5, "zero-termination")

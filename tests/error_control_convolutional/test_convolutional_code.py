@@ -347,6 +347,11 @@ def test_convolutional_code_catastrophic_lin_costello():
     code = komm.ConvolutionalCode([[0b11, 0b101]])
     assert code._minors_gcd() == komm.BinaryPolynomial(0b11)
     assert code.is_catastrophic() is True
+    # Same, with feedback
+    code = komm.ConvolutionalCode([[0b11, 0b101]], [0b111])
+    assert code.is_catastrophic() is True
+    # Infinite-weight input, finite-weight output
+    assert np.sum(code.encode([1, 0] + [1] * 78)) == 3
 
 
 def test_convolutional_code_catastrophic_mceliece():
@@ -564,6 +569,12 @@ def test_convolutional_code_rows_not_coprime(
     message = "feedback and feedforward rows must be coprime"
     with pytest.raises(ValueError, match=message):
         komm.ConvolutionalCode(feedforward_polynomials, feedback_polynomials)
+
+
+def test_convolutional_code_rows_coprime():
+    # Entries share factors with the feedback
+    code = komm.ConvolutionalCode([[0b11, 0b111]], [0b1001])
+    np.testing.assert_equal(code.constraint_lengths, [3])
 
 
 def test_convolutional_code_invalid_polynomials():
