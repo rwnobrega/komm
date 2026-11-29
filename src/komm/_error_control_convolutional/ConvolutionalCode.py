@@ -387,6 +387,10 @@ class ConvolutionalCode(abc.ConvolutionalCode):
             >>> code = komm.ConvolutionalCode([[0o31, 0o27, 0o0], [0o0, 0o12, 0o15]])
             >>> code.free_distance()
             5
+
+            >>> code = komm.ConvolutionalCode([[0b11, 0b101]])  # Catastrophic
+            >>> code.free_distance()
+            4
         """
         return super().free_distance()
 
