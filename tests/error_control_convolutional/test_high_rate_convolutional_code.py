@@ -101,6 +101,10 @@ def test_high_rate_convolutional_code_memoryless(h_row, free_distance, rng):
         ([0, 0], "last entry of 'h_row' must have constant term 1"),
         ([0b11, 0b10], "last entry of 'h_row' must have constant term 1"),
         ([0b111, 0b101, 0b110], "last entry of 'h_row' must have constant term 1"),
+        ([0b11, 0b11], "entries of 'h_row' must be coprime"),
+        ([0b101, 0b11], "entries of 'h_row' must be coprime"),
+        ([0b110, 0b11], "entries of 'h_row' must be coprime"),
+        ([0b11, 0b101, 0b1001], "entries of 'h_row' must be coprime"),
     ],
 )
 def test_high_rate_convolutional_code_degenerate_h_row(h_row, message):

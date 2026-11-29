@@ -17,7 +17,7 @@ class HighRateConvolutionalCode(abc.ConvolutionalCode):
     High-rate convolutional encoder. It is an $(n, n-1)$ recursive systematic [convolutional encoder](/ref/ConvolutionalCode) defined by a single *check row* $h(D) \in \mathbb{F}_2[D]^n$ and realized in observable canonical form. By convention, the first $n - 1$ positions represent the information bits.
 
     Parameters:
-        h_row: The check row $h(D)$ of the encoder. Must be an $n$-vector, with $n \geq 2$, whose entries are either [binary polynomials](/ref/BinaryPolynomial) or integers to be converted to the former. Its last entry $h_{n-1}(D)$ must have constant term $1$.
+        h_row: The check row $h(D)$ of the encoder. Must be an $n$-vector, with $n \geq 2$, whose entries are either [binary polynomials](/ref/BinaryPolynomial) or integers to be converted to the former. Its entries must satisfy $\gcd(h_0(D), \ldots, h_{n-1}(D)) = 1$, and its last entry $h_{n-1}(D)$ must have constant term $1$.
 
     **Tables:**
 
@@ -51,6 +51,8 @@ class HighRateConvolutionalCode(abc.ConvolutionalCode):
         if not h_row[-1] % 2 == 1:
             raise ValueError("last entry of 'h_row' must have constant term 1")
         self.h_row = [BinaryPolynomial(x) for x in h_row]
+        if not BinaryPolynomial.gcd(*self.h_row) == 1:
+            raise ValueError("entries of 'h_row' must be coprime")
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}({fmt(self.h_row)})"
