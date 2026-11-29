@@ -14,7 +14,7 @@ from ..types import Array1D, Array2D
 
 class LowRateConvolutionalCode(abc.ConvolutionalCode):
     r"""
-    Low-rate convolutional encoder. It is an $(n, 1)$ non-recursive non-systematic [convolutional encoder](/ref/ConvolutionalCode) defined by a single *generator row* $g(D) \in \mathbb{F}_2[D]^n$ and realized in controllable canonical form.
+    Low-rate convolutional encoder. It is an $(n, 1)$ non-recursive [convolutional encoder](/ref/ConvolutionalCode) defined by a single *generator row* $g(D) \in \mathbb{F}_2[D]^n$ and realized in controllable canonical form.
 
     Note:
         As in [`ConvolutionalCode`](/ref/ConvolutionalCode), the least significant bit of each polynomial is the coefficient of $D^0$, unlike MATLAB's `poly2trellis`. For example, the encoder below is `poly2trellis(7, [171 133])`.

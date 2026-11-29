@@ -14,7 +14,7 @@ from ..types import Array1D, Array2D
 
 class HighRateConvolutionalCode(abc.ConvolutionalCode):
     r"""
-    High-rate convolutional encoder. It is an $(n, n-1)$ recursive systematic [convolutional encoder](/ref/ConvolutionalCode) defined by a single *check row* $h(D) \in \mathbb{F}_2[D]^n$ and realized in observable canonical form. By convention, the first $n - 1$ positions represent the information bits.
+    High-rate convolutional encoder. It is an $(n, n-1)$ systematic [convolutional encoder](/ref/ConvolutionalCode) defined by a single *check row* $h(D) \in \mathbb{F}_2[D]^n$ and realized in observable canonical form. By convention, the first $n - 1$ positions represent the information bits.
 
     Parameters:
         h_row: The check row $h(D)$ of the encoder. Must be an $n$-vector, with $n \geq 2$, whose entries are either [binary polynomials](/ref/BinaryPolynomial) or integers to be converted to the former. Its entries must satisfy $\gcd(h_0(D), \ldots, h_{n-1}(D)) = 1$, and its last entry $h_{n-1}(D)$ must have constant term $1$.
