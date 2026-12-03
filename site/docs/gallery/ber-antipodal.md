@@ -43,8 +43,8 @@ To plot the curves, with [Matplotlib](https://matplotlib.org), and the BER of $1
 import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots()
-ax.semilogy(ebn0_db, ber_theory, label="Theory")
-ax.semilogy(ebn0_db, ber, "o", label="Simulation")
+ax.semilogy(ebn0_db, ber_theory, "C0", label="Theory")
+ax.semilogy(ebn0_db, ber, "C0o", label="Simulation")
 ax.axhline(1e-5, color="k", ls="--")
 ax.set(xlabel=r"$E_\mathrm{b}/N_0$ (dB)", ylabel="BER", ylim=(1e-6, 1e-1))
 ax.set_xticks(ebn0_db)
