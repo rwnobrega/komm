@@ -14,6 +14,7 @@
 *[Gol66]: Solomon W. Golomb. Run-length encodings. IEEE Transactions on Information Theory, 12(3):399–401, 1966.
 *[GS97]: Charles M. Grinstead and J. Laurie Snell. Introduction to Probability. American Mathematical Society, 2nd edition, 1997. ISBN 978-0821807491.
 *[Hay04]: Simon Haykin. Communication Systems. John Wiley & Sons, 4th edition, 2004. ISBN 978-0471178699.
+*[HK97]: Tor Helleseth and Torleiv Kløve. The Newton radius of codes. IEEE Transactions on Information Theory, 43(6):1820–1831, 1997.
 *[HP03]: W. Cary Huffman and Vera Pless. Fundamentals of Error-Correcting Codes. Cambridge University Press, 2003. ISBN 978-0521782807.
 *[ISO24]: ISO/IEC. Information technology — Automatic identification and data capture techniques — QR code bar code symbology specification. ISO/IEC 18004:2024, 2024.
 *[JS72]: Frederick Jelinek and Kenneth S. Schneider. On variable-length-to-block coding. IEEE Transactions on Information Theory, 18(6):765–774, 1972.
