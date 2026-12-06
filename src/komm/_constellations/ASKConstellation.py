@@ -1,4 +1,5 @@
 from functools import cache
+from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -195,3 +196,17 @@ class ASKConstellation(abc.Constellation[np.complexfloating]):
             array([0.   , 0.009, 0.229, 0.761, 0.677, 0.304, 0.019, 0.   ])
         """
         return super().posteriors(received, noise_power, priors)
+
+    def mutual_information(
+        self,
+        noise_power: float,
+        priors: npt.ArrayLike | None = None,
+        base: float | Literal["e"] = 2.0,
+    ) -> float:
+        r"""
+        Examples:
+            >>> const = komm.ASKConstellation(4)
+            >>> const.mutual_information(noise_power=1.0)  # doctest: +FLOAT_CMP
+            0.8736383701527213
+        """
+        return super().mutual_information(noise_power, priors, base)

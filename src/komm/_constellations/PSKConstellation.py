@@ -1,5 +1,6 @@
 from functools import cache
 from math import pi, sin
+from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -186,6 +187,20 @@ class PSKConstellation(abc.Constellation[np.complexfloating]):
             array([0.018, 0.   , 0.008, 0.974, 0.982, 0.012, 0.   , 0.005])
         """
         return super().posteriors(received, noise_power, priors)
+
+    def mutual_information(
+        self,
+        noise_power: float,
+        priors: npt.ArrayLike | None = None,
+        base: float | Literal["e"] = 2.0,
+    ) -> float:
+        r"""
+        Examples:
+            >>> const = komm.PSKConstellation(4)
+            >>> const.mutual_information(noise_power=0.5)  # doctest: +FLOAT_CMP
+            1.4429031815807662
+        """
+        return super().mutual_information(noise_power, priors, base)
 
 
 def psk_matrix(M: int, A: float, φ: float) -> Array2D[np.complexfloating]:

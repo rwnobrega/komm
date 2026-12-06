@@ -1,4 +1,4 @@
-from typing import TypeVar
+from typing import Literal, TypeVar
 
 import numpy as np
 import numpy.typing as npt
@@ -154,3 +154,25 @@ class Constellation(abc.Constellation[T]):
                    [0.8945, 0.0445, 0.0445, 0.0164, 0.    ]])
         """
         return super().posteriors(received, noise_power, priors)
+
+    def mutual_information(
+        self,
+        noise_power: float,
+        priors: npt.ArrayLike | None = None,
+        base: float | Literal["e"] = 2.0,
+    ) -> float:
+        r"""
+        Raises:
+            NotImplementedError: If the constellation has more than two real dimensions (real with $N > 2$, or complex with $N > 1$).
+
+        Examples:
+            >>> const = komm.Constellation([[0, 4], [-2, 2], [2, 2], [1, 1], [0, -2]])
+            >>> const.mutual_information(noise_power=2.0)  # doctest: +FLOAT_CMP
+            1.1590208420166135
+            >>> const.mutual_information(
+            ...     noise_power=2.0,
+            ...     priors=[0.4, 0.1, 0.1, 0.1, 0.3],
+            ... )  # doctest: +FLOAT_CMP
+            1.165729728201721
+        """
+        return super().mutual_information(noise_power, priors, base)

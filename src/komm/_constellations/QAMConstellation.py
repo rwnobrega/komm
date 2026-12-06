@@ -1,6 +1,7 @@
 from collections.abc import Iterable
 from functools import cache
 from math import isqrt
+from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -251,3 +252,17 @@ class QAMConstellation(abc.Constellation[np.complexfloating]):
                    0.   , 0.   , 0.003, 0.008, 0.   , 0.   , 0.   , 0.   ])
         """
         return super().posteriors(received, noise_power, priors)
+
+    def mutual_information(
+        self,
+        noise_power: float,
+        priors: npt.ArrayLike | None = None,
+        base: float | Literal["e"] = 2.0,
+    ) -> float:
+        r"""
+        Examples:
+            >>> const = komm.QAMConstellation(16)
+            >>> const.mutual_information(noise_power=4.0)  # doctest: +FLOAT_CMP
+            1.7472767403054432
+        """
+        return super().mutual_information(noise_power, priors, base)

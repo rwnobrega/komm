@@ -1,11 +1,13 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar, cast
+from math import e, log
+from typing import Generic, Literal, TypeVar, cast
 
 import numpy as np
 import numpy.typing as npt
 
 from .._util.validators import (
     validate_integer_array,
+    validate_log_base,
     validate_pmf,
     validate_positive_float,
 )
@@ -194,3 +196,77 @@ class Constellation(ABC, Generic[T]):
         p = np.exp(logp)
         p /= np.sum(p, axis=-1, keepdims=True)
         return p.reshape(*received.shape[:-1], -1)
+
+    @abstractmethod
+    def mutual_information(
+        self,
+        noise_power: float,
+        priors: npt.ArrayLike | None = None,
+        base: float | Literal["e"] = 2.0,
+    ) -> float:
+        r"""
+        Computes the mutual information $\mathrm{I}(X ; Y)$ between the input $X$ and the output $Y = X + Z$ of the [Gaussian channel](/ref/GaussianChannel), where the input takes the constellation symbols with prior probabilities $p_i$. It is given by
+        $$
+            \mathrm{I}(X ; Y) = \sum_{i \in [0 : M)} p_i \, \mathrm{E} \left[ \log \frac{f_{Y \mid X}(\mathbf{x}\_i + Z \mid \mathbf{x}\_i)}{f_Y(\mathbf{x}\_i + Z)} \right],
+        $$
+        where $f_{Y \mid X}$ is the conditional pdf of the output given the input, and $f_Y$ is the pdf of the output, given by
+        $$
+            f_Y(\mathbf{y}) = \sum_{j \in [0 : M)} p_j f_{Y \mid X}(\mathbf{y} \mid \mathbf{x}\_j).
+        $$
+        The noise $Z$ is as in [posteriors](#posteriors). For more details, see <cite>SA15, Sec. 4.2</cite>.
+
+        This method computes the expectation numerically, by the trapezoidal rule.
+
+        Parameters:
+            noise_power: The noise power (variance) $\sigma_Z^2$. Must satisfy $\sigma_Z^2 > 0$.
+
+            priors: The prior probabilities of the symbols. Must be a 1D-array whose size is equal to $M$. If not given, uniform priors are assumed.
+
+            base: The base of the logarithm to be used. It must be a positive float other than `1.0` or the string `'e'`. The default value is `2.0`.
+
+        Returns:
+            mutual_information: The mutual information $\mathrm{I}(X ; Y)$.
+        """
+        noise_power = validate_positive_float(noise_power)
+        priors = self._validate_priors(priors)
+        base = validate_log_base(base)
+        base = e if base == "e" else base
+        x, variance = self.matrix, noise_power
+        if np.iscomplexobj(x):
+            x, variance = np.hstack((x.real, x.imag)), noise_power / 2
+        if not x.shape[1] <= 2:
+            raise NotImplementedError(
+                "method is only implemented for at most two real dimensions"
+                f" (got {x.shape[1]})"
+            )
+        nodes, weights = normal_quadrature(x.shape[1])
+        correlations = nodes @ x.T / np.sqrt(variance)
+        squared_distances = np.sum((x[:, np.newaxis] - x) ** 2, axis=-1)
+        with np.errstate(divide="ignore"):
+            log_priors = np.log(priors)
+        expectation = 0.0
+        for i in np.flatnonzero(priors):
+            # Log of p_j f(y | x_j) / f(y | x_i)
+            exponents: npt.NDArray[np.floating] = (
+                log_priors
+                - squared_distances[i] / (2 * variance)
+                + correlations
+                - correlations[:, [i]]
+            )
+            peak = np.max(exponents, axis=-1)
+            terms = np.sum(np.exp(exponents - peak[:, np.newaxis]), axis=-1)
+            expectation += priors[i] * (weights @ (peak + np.log(terms)))
+        return float(-expectation / log(base))
+
+
+def normal_quadrature(
+    num_dims: int,
+) -> tuple[Array2D[np.floating], Array1D[np.floating]]:
+    # Trapezoidal rule on [-10, 10] per axis
+    num_points = 201 if num_dims == 1 else 151
+    u = np.linspace(-10.0, 10.0, num_points)
+    w = (u[1] - u[0]) * np.exp(-(u**2) / 2) / np.sqrt(2 * np.pi)
+    if num_dims == 1:
+        return u.reshape(-1, 1), w
+    u0, u1 = np.meshgrid(u, u, indexing="ij")
+    return np.column_stack((u0.ravel(), u1.ravel())), np.outer(w, w).ravel()

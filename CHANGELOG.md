@@ -24,6 +24,8 @@
 
 - Added method `path_weight_distribution` to [convolutional codes](https://komm.dev/ref/ConvolutionalCode/#path_weight_distribution).
 
+- Added method `mutual_information` to [constellations](https://komm.dev/ref/Constellation/#mutual_information).
+
 ### Breaking changes
 
 - Renamed parameter `kappa` of `SimplexCode` to `mu`.

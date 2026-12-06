@@ -1,5 +1,6 @@
 from functools import cache
 from math import sqrt
+from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -181,3 +182,20 @@ class OrthogonalConstellation(abc.Constellation[np.floating]):
             array([0.147, 0.08 , 0.594, 0.179])
         """
         return super().posteriors(received, noise_power, priors)
+
+    def mutual_information(
+        self,
+        noise_power: float,
+        priors: npt.ArrayLike | None = None,
+        base: float | Literal["e"] = 2.0,
+    ) -> float:
+        r"""
+        Raises:
+            NotImplementedError: If the order $M$ is greater than $2$.
+
+        Examples:
+            >>> const = komm.OrthogonalConstellation(2)
+            >>> const.mutual_information(noise_power=0.5)  # doctest: +FLOAT_CMP
+            0.485944154132932
+        """
+        return super().mutual_information(noise_power, priors, base)

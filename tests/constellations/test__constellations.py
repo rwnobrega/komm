@@ -78,6 +78,8 @@ def test_constellation_priors_size(const: komm.abc.Constellation):
         const.mean_energy(priors)
     with pytest.raises(ValueError, match=escape(message)):
         const.posteriors(np.zeros(const.dimension), 1.0, priors)
+    with pytest.raises(ValueError, match=escape(message)):
+        const.mutual_information(1.0, priors)
 
 
 @pytest.mark.parametrize("side", ["below", "above"])
@@ -99,11 +101,15 @@ def test_constellation_invalid_noise_power(const: komm.abc.Constellation, noise_
     message = f"'noise_power' must be a positive real number (got {noise_power})"
     with pytest.raises(ValueError, match=escape(message)):
         const.posteriors(np.zeros(const.dimension), noise_power)
+    with pytest.raises(ValueError, match=escape(message)):
+        const.mutual_information(noise_power)
 
 
 def test_constellation_noise_power_not_real(const: komm.abc.Constellation):
     with pytest.raises(TypeError, match="'noise_power' must be a real number"):
         const.posteriors(np.zeros(const.dimension), "1.0")  # type: ignore
+    with pytest.raises(TypeError, match="'noise_power' must be a real number"):
+        const.mutual_information("1.0")  # type: ignore
 
 
 def test_constellation_equivalence_properties(const: komm.abc.Constellation):
@@ -194,3 +200,75 @@ def test_posteriors_calibration_monte_carlo(const: komm.abc.Constellation):
     confidence = posteriors.max(axis=-1).mean()
     accuracy = np.mean(posteriors.argmax(axis=-1) == indices)
     assert abs(confidence - accuracy) < 0.01
+
+
+supported = [
+    komm.PAMConstellation(4),
+    komm.QAMConstellation(16),
+    komm.CrossQAMConstellation(32),
+    komm.PSKConstellation(8),
+    komm.ASKConstellation(4),
+    komm.APSKConstellation((4, 4), (1.0, 2.0)),
+    komm.OrthogonalConstellation(2),
+    komm.BiorthogonalConstellation(4),
+    komm.SimplexConstellation(2),
+    komm.Constellation([[0, 4], [-2, 2], [2, 2], [1, 1], [0, -2]]),
+]
+
+
+@pytest.mark.parametrize("const", supported, ids=repr)
+def test_constellation_mutual_information_limits(const: komm.abc.Constellation, rng):
+    priors = rng.dirichlet(np.ones(const.order))
+    noiseless = const.mutual_information(const.minimum_distance() ** 2 / 1000, priors)
+    np.testing.assert_allclose(noiseless, komm.entropy(priors), atol=1e-9)
+    noisy = const.mutual_information(const.mean_energy() * 1e6, priors)
+    np.testing.assert_allclose(noisy, 0.0, atol=1e-5)
+    single = const.mutual_information(1.0, np.eye(const.order)[0])
+    np.testing.assert_allclose(single, 0.0, atol=1e-12)
+
+
+@pytest.mark.parametrize("const", supported, ids=repr)
+def test_constellation_mutual_information_base(const: komm.abc.Constellation):
+    bits = const.mutual_information(1.0)
+    np.testing.assert_allclose(
+        const.mutual_information(1.0, base="e"),
+        bits * np.log(2),
+    )
+    np.testing.assert_allclose(
+        const.mutual_information(1.0, base=4.0),
+        bits / 2,
+    )
+
+
+@pytest.mark.parametrize("const", supported, ids=repr)
+def test_constellation_mutual_information_monte_carlo(
+    const: komm.abc.Constellation, rng
+):
+    # I(X; Y) = H(X) + E[log P(X | Y)]
+    M, n = const.order, 100_000
+    noise_power = const.mean_energy() / 4
+    channel = komm.GaussianChannel(noise_power)
+    indices = rng.integers(0, M, size=n)
+    received = channel.transmit(const.indices_to_symbols(indices))
+    posteriors = const.posteriors(received, noise_power).reshape(n, M)
+    estimate = np.log2(M) + np.mean(np.log2(posteriors[np.arange(n), indices]))
+    np.testing.assert_allclose(
+        const.mutual_information(noise_power), estimate, atol=0.02
+    )
+
+
+@pytest.mark.parametrize(
+    "const, num_dims",
+    [
+        (komm.OrthogonalConstellation(3), 3),
+        (komm.BiorthogonalConstellation(6), 3),
+        (komm.SimplexConstellation(4), 4),
+        (komm.Constellation([[1j, 0], [0, 1j]]), 4),
+    ],
+)
+def test_constellation_mutual_information_dimension(
+    const: komm.abc.Constellation, num_dims
+):
+    message = f"only implemented for at most two real dimensions (got {num_dims})"
+    with pytest.raises(NotImplementedError, match=escape(message)):
+        const.mutual_information(1.0)

@@ -1,4 +1,5 @@
 from functools import cache
+from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -216,3 +217,17 @@ class CrossQAMConstellation(abc.Constellation[np.complexfloating]):
                    0.   , 0.   , 0.   , 0.   , 0.   ])
         """
         return super().posteriors(received, noise_power, priors)
+
+    def mutual_information(
+        self,
+        noise_power: float,
+        priors: npt.ArrayLike | None = None,
+        base: float | Literal["e"] = 2.0,
+    ) -> float:
+        r"""
+        Examples:
+            >>> const = komm.CrossQAMConstellation(32)
+            >>> const.mutual_information(noise_power=2.0)  # doctest: +FLOAT_CMP
+            3.2770177900452184
+        """
+        return super().mutual_information(noise_power, priors, base)

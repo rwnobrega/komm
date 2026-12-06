@@ -101,6 +101,26 @@ def test_pam_posteriors(noise_power, expected):
     np.testing.assert_allclose(posteriors, expected, atol=1e-8)
 
 
+@pytest.mark.parametrize(
+    "rate, ebn0_db",
+    [
+        (0.01, -1.548),
+        (0.1, -1.285),
+        (0.25, -0.793),
+        (0.5, 0.188),
+        (0.75, 1.628),
+        (0.9, 3.205),
+        (0.99, 6.023),
+        (0.999, 7.864),
+    ],
+)
+def test_pam_mutual_information_shannon_limits(rate, ebn0_db):
+    # [LC04, Table 1.2]
+    const = komm.PAMConstellation(2)
+    noise_power = 1 / (2 * rate * 10 ** (ebn0_db / 10))
+    np.testing.assert_allclose(const.mutual_information(noise_power), rate, atol=5e-4)
+
+
 def test_pam_invalid_order():
     with pytest.raises(ValueError, match=r"'order' must be at least 2 \(got 1\)"):
         komm.PAMConstellation(1)

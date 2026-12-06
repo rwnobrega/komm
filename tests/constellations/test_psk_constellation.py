@@ -90,6 +90,18 @@ def test_psk_posteriors(noise_power, expected):
     np.testing.assert_allclose(posteriors, expected, atol=1e-8)
 
 
+@pytest.mark.parametrize("phase_offset", [0.0, 1 / 8, 1 / 6])
+@pytest.mark.parametrize("noise_power", [0.1, 1.0, 10.0])
+def test_psk_mutual_information_qpsk(phase_offset, noise_power):
+    # QPSK is two BPSK, one per axis
+    const = komm.PSKConstellation(4, phase_offset=phase_offset)
+    bpsk = komm.PAMConstellation(2)
+    expected = 2 * bpsk.mutual_information(noise_power)
+    np.testing.assert_allclose(
+        const.mutual_information(noise_power), expected, atol=1e-10
+    )
+
+
 def test_psk_invalid_order():
     with pytest.raises(ValueError, match=r"'order' must be at least 2 \(got 1\)"):
         komm.PSKConstellation(1)

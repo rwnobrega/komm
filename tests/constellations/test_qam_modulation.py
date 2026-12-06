@@ -70,6 +70,29 @@ def test_qam_parameters(params, expected):
     np.testing.assert_allclose(pam.minimum_distance(), 2.0)
 
 
+@pytest.mark.parametrize(
+    "orders, deltas",
+    [
+        ((2, 2), (2.0, 2.0)),
+        ((4, 4), (2.0, 2.0)),
+        ((2, 4), (0.5, 1.0)),
+        ((8, 2), (1.0, 3.0)),
+    ],
+)
+@pytest.mark.parametrize("phase_offset", [0.0, 1 / 8])
+@pytest.mark.parametrize("noise_power", [0.1, 1.0, 10.0])
+def test_qam_mutual_information(orders, deltas, phase_offset, noise_power):
+    # Uniform priors: two independent PAM
+    const = komm.QAMConstellation(orders, deltas, phase_offset)
+    expected = sum(
+        komm.PAMConstellation(order, delta).mutual_information(noise_power / 2)
+        for order, delta in zip(orders, deltas)
+    )
+    np.testing.assert_allclose(
+        const.mutual_information(noise_power), expected, atol=1e-10
+    )
+
+
 def test_qam_invalid():
     with pytest.raises(ValueError, match="must be a perfect square"):
         komm.QAMConstellation(8)

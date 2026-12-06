@@ -1,4 +1,5 @@
 from functools import cache
+from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -180,6 +181,20 @@ class PAMConstellation(abc.Constellation[np.floating]):
             array([0.169, 0.562, 0.253, 0.015, 0.   , 0.035, 0.387, 0.577])
         """
         return super().posteriors(received, noise_power, priors)
+
+    def mutual_information(
+        self,
+        noise_power: float,
+        priors: npt.ArrayLike | None = None,
+        base: float | Literal["e"] = 2.0,
+    ) -> float:
+        r"""
+        Examples:
+            >>> const = komm.PAMConstellation(4)
+            >>> const.mutual_information(noise_power=2.0)  # doctest: +FLOAT_CMP
+            0.8736383701527242
+        """
+        return super().mutual_information(noise_power, priors, base)
 
 
 def pam_matrix(M: int, δ: float) -> Array2D[np.floating]:
