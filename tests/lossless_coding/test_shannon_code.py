@@ -4,7 +4,7 @@ import pytest
 import komm
 from komm._lossless_coding.util import is_prefix_free
 
-from .util import extended_pmf, random_pmf
+from .util import extended_pmf
 
 
 @pytest.mark.parametrize(
@@ -79,7 +79,7 @@ def test_shannon_code_zero_probability(pmf):
 def test_shannon_code_kraft(S, rng):
     # Each 2^-l(x) exceeds p(x) / 2.
     for _ in range(10):
-        pmf = random_pmf(rng, S)
+        pmf = rng.dirichlet(np.ones(S))
         code = komm.ShannonCode(pmf)
         assert 0.5 < code.kraft_parameter() <= 1
 
@@ -95,7 +95,7 @@ def test_shannon_code_almost_deterministic():
 @pytest.mark.parametrize("order", range(1, 4))
 def test_shannon_code_assignment(source_cardinality, order, rng):
     # Assignment preserves the lengths, and 'canonical' agrees with 'from_lengths'.
-    pmf = extended_pmf(random_pmf(rng, source_cardinality), order)
+    pmf = extended_pmf(rng.dirichlet(np.ones(source_cardinality)), order)
     code_cumulative = komm.ShannonCode(pmf)
     code_canonical = komm.ShannonCode(pmf, assignment="canonical")
     assert code_canonical.lengths == code_cumulative.lengths

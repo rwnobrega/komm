@@ -3,7 +3,7 @@ import pytest
 
 import komm
 
-from .util import extended_pmf, random_pmf
+from .util import extended_pmf
 
 
 def test_fano_code_wikipedia():
@@ -65,7 +65,7 @@ def test_fano_code_invalid_assignment():
 @pytest.mark.parametrize("order", range(1, 4))
 def test_fano_code_complete(source_cardinality, order, rng):
     # Full binary tree, so Kraft equality holds.
-    pmf = extended_pmf(random_pmf(rng, source_cardinality), order)
+    pmf = extended_pmf(rng.dirichlet(np.ones(source_cardinality)), order)
     code = komm.FanoCode(pmf)
     assert code.kraft_parameter() == 1
 
@@ -74,7 +74,7 @@ def test_fano_code_complete(source_cardinality, order, rng):
 @pytest.mark.parametrize("order", range(1, 4))
 def test_fano_code_assignment(source_cardinality, order, rng):
     # Assignment preserves the lengths, and 'canonical' agrees with 'from_lengths'.
-    pmf = extended_pmf(random_pmf(rng, source_cardinality), order)
+    pmf = extended_pmf(rng.dirichlet(np.ones(source_cardinality)), order)
     code_tree = komm.FanoCode(pmf)
     code_canonical = komm.FanoCode(pmf, assignment="canonical")
     assert code_canonical.lengths == code_tree.lengths

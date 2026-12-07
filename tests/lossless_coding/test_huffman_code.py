@@ -3,7 +3,7 @@ import pytest
 
 import komm
 
-from .util import extended_pmf, random_pmf
+from .util import extended_pmf
 
 
 def test_huffman_code_sayood_1():
@@ -167,7 +167,7 @@ def test_huffman_code_invalid_assignment():
 @pytest.mark.parametrize("source_cardinality", range(2, 7))
 @pytest.mark.parametrize("order", range(1, 4))
 def test_huffman_code_policy(source_cardinality, order, rng):
-    pmf = extended_pmf(random_pmf(rng, source_cardinality), order)
+    pmf = extended_pmf(rng.dirichlet(np.ones(source_cardinality)), order)
     code_high = komm.HuffmanCode(pmf, policy="high")
     code_low = komm.HuffmanCode(pmf, policy="low")
     assert np.isclose(code_high.average_length(pmf), code_low.average_length(pmf))
@@ -178,7 +178,7 @@ def test_huffman_code_policy(source_cardinality, order, rng):
 @pytest.mark.parametrize("order", range(1, 4))
 def test_huffman_code_complete(policy, source_cardinality, order, rng):
     # Full binary tree, so Kraft equality holds.
-    pmf = extended_pmf(random_pmf(rng, source_cardinality), order)
+    pmf = extended_pmf(rng.dirichlet(np.ones(source_cardinality)), order)
     code = komm.HuffmanCode(pmf, policy=policy)
     assert code.kraft_parameter() == 1
 
@@ -188,7 +188,7 @@ def test_huffman_code_complete(policy, source_cardinality, order, rng):
 @pytest.mark.parametrize("order", range(1, 4))
 def test_huffman_code_assignment(policy, source_cardinality, order, rng):
     # Assignment preserves the lengths, and 'canonical' agrees with 'from_lengths'.
-    pmf = extended_pmf(random_pmf(rng, source_cardinality), order)
+    pmf = extended_pmf(rng.dirichlet(np.ones(source_cardinality)), order)
     code_tree = komm.HuffmanCode(pmf, policy=policy)
     code_canonical = komm.HuffmanCode(pmf, policy=policy, assignment="canonical")
     assert code_canonical.lengths == code_tree.lengths

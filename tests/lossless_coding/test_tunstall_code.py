@@ -7,8 +7,6 @@ import pytest
 import komm
 from komm._lossless_coding.util import is_complete, is_prefix_free
 
-from .util import random_pmf
-
 
 def test_tunstall_code():
     # [Say06, p. 71]
@@ -66,7 +64,7 @@ def test_tunstall_code_random_pmf(source_cardinality, target_block_size, rng):
     if 2**target_block_size < source_cardinality:  # target block size too low
         return
     for _ in range(10):
-        pmf = random_pmf(rng, source_cardinality)
+        pmf = rng.dirichlet(np.ones(source_cardinality))
         code = komm.TunstallCode(pmf, target_block_size)
         assert code.size <= 2**target_block_size
         assert is_complete(code.sourcewords, source_cardinality)
@@ -82,7 +80,7 @@ def test_tunstall_code_random_pmf(source_cardinality, target_block_size, rng):
 def test_tunstall_code_rate_upper_bound(source_cardinality, rng):
     # From R. Gallager - MIT 6.441 Supplementary Notes 1, 2/10/94, eq. (5).
     for _ in range(10):
-        pmf = random_pmf(rng, source_cardinality)
+        pmf = rng.dirichlet(np.ones(source_cardinality))
         min_p = np.min(pmf)
         target_block_size = ceil(log2(1 / min_p)) + 1
         code = komm.TunstallCode(pmf, target_block_size)
@@ -97,7 +95,7 @@ def test_tunstall_code_rate_upper_bound(source_cardinality, rng):
 def test_tunstall_code_encode_decode(source_cardinality, target_block_size, rng):
     if 2**target_block_size < source_cardinality:  # target block size too low
         return
-    pmf = random_pmf(rng, source_cardinality)
+    pmf = rng.dirichlet(np.ones(source_cardinality))
     dms = komm.DiscreteMemorylessSource(pmf)
     code = komm.TunstallCode(pmf, target_block_size=target_block_size)
     x = dms.emit(1000)

@@ -8,7 +8,7 @@ import komm
 import komm.abc
 from komm._lossless_coding.util import is_prefix_free
 
-from .util import deterministic_pmf, extended_pmf, random_pmf
+from .util import extended_pmf
 
 
 @pytest.fixture(
@@ -65,7 +65,7 @@ def test_symbol_codes_encode_decode(code: komm.abc.SymbolCode, rng):
 def test_symbol_codes_random_pmf(constructor, S, k, rng):
     # Extended source of order k
     for _ in range(10):
-        pmf = random_pmf(rng, S)
+        pmf = rng.dirichlet(np.ones(S))
         entropy = komm.entropy(pmf)
         pmf_k = extended_pmf(pmf, k)
         code: komm.abc.SymbolCode = constructor(pmf_k)
@@ -81,7 +81,7 @@ def test_symbol_codes_random_pmf(constructor, S, k, rng):
 @pytest.mark.parametrize("S", range(2, 7))
 @pytest.mark.parametrize("k", range(1, 4))
 def test_symbol_codes_random_encode_decode(constructor, S, k, rng):
-    pmf = extended_pmf(random_pmf(rng, S), k)
+    pmf = extended_pmf(rng.dirichlet(np.ones(S)), k)
     dms = komm.DiscreteMemorylessSource(pmf)
     code: komm.abc.SymbolCode = constructor(pmf)
     x = dms.emit(1000)
@@ -91,7 +91,7 @@ def test_symbol_codes_random_encode_decode(constructor, S, k, rng):
 @pytest.mark.parametrize("S", range(2, 7))
 @pytest.mark.parametrize("k", range(1, 4))
 def test_symbol_codes_random_single(constructor, S, k, rng):
-    pmf = extended_pmf(random_pmf(rng, S), k)
+    pmf = extended_pmf(rng.dirichlet(np.ones(S)), k)
     dms = komm.DiscreteMemorylessSource(pmf)
     code: komm.abc.SymbolCode = constructor(pmf)
     x = dms.emit(1000)
@@ -107,7 +107,7 @@ def test_symbol_codes_deterministic(constructor, S):
     if constructor.func is komm.ShannonCode:
         return
     for i in range(S):
-        pmf = deterministic_pmf(S, i)
+        pmf = np.eye(S)[i]
         code: komm.abc.SymbolCode = constructor(pmf)
         np.testing.assert_allclose(code.average_length(pmf), 1)
         message = np.full(10, i)

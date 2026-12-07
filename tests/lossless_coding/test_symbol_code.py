@@ -6,8 +6,6 @@ import pytest
 
 import komm
 
-from .util import random_pmf
-
 test_data = [
     {
         "source_cardinality": 5,
@@ -183,7 +181,7 @@ def test_encode_decode_not_prefix_free(codewords, x, y):
 @pytest.mark.parametrize("S", range(3, 9))
 def test_encode_decode_suffix_free(S, rng):
     # Reversed prefix-free codes are uniquely decodable
-    codewords = komm.HuffmanCode(random_pmf(rng, S)).codewords
+    codewords = komm.HuffmanCode(rng.dirichlet(np.ones(S))).codewords
     code = komm.SymbolCode.from_codewords([word[::-1] for word in codewords])
     x = rng.integers(0, S, 1000)
     assert np.array_equal(code.decode(code.encode(x)), x)
