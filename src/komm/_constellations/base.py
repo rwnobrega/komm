@@ -191,7 +191,8 @@ class Constellation(ABC, Generic[T]):
         r = received.reshape(-1, N)
         distances = self._squared_distances(r)
         variance = noise_power if np.iscomplexobj(self.matrix) else 2 * noise_power
-        logp = -distances / variance + np.log(priors)
+        with np.errstate(divide="ignore"):
+            logp = -distances / variance + np.log(priors)
         logp -= np.max(logp, axis=-1, keepdims=True)
         p = np.exp(logp)
         p /= np.sum(p, axis=-1, keepdims=True)

@@ -202,6 +202,13 @@ def test_posteriors_calibration_monte_carlo(const: komm.abc.Constellation):
     assert abs(confidence - accuracy) < 0.01
 
 
+@pytest.mark.filterwarnings("error")
+def test_constellation_posteriors_zero_priors(const: komm.abc.Constellation):
+    priors = np.eye(const.order)[0]
+    posteriors = const.posteriors(np.zeros(const.dimension), 1.0, priors)
+    np.testing.assert_array_equal(posteriors, priors)
+
+
 supported = [
     komm.PAMConstellation(4),
     komm.QAMConstellation(16),
