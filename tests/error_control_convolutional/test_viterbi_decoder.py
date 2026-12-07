@@ -94,6 +94,18 @@ def test_viterbi_stream_decoder_infinite_input():
     np.testing.assert_equal(output[4:], u)  # Delay of 4
 
 
+@pytest.mark.parametrize("feedforward_polynomials", [[[0o7, 0o5]], [[0o117, 0o155]]])
+def test_viterbi_stream_decoder_contradictory_input(feedforward_polynomials, rng):
+    # No branch from state 0 outputs 01
+    code = komm.ConvolutionalCode(feedforward_polynomials)
+    decoder = komm.ViterbiStreamDecoder(code, traceback_length=10, input_type="soft")
+    decoder.decode([np.inf, -np.inf])
+    u = rng.integers(0, 2, 100)
+    r = 4.0 * (-1.0) ** code.encode(u)
+    output = np.concatenate([decoder.decode(r), decoder.flush()])
+    np.testing.assert_equal(output[10:], u)  # Delay of 10
+
+
 @pytest.mark.parametrize(
     "feedforward_polynomials",
     [

@@ -63,6 +63,9 @@ class ViterbiStreamDecoder:
             survivors = self._paths[in_states[states, d], 1:]
             self._paths = np.column_stack([survivors, in_inputs[states, d]])
             s_star = np.argmin(self._metrics)
+            # With no finite path, all paths tie
+            if self._metrics[s_star] == np.inf:
+                self._metrics[:] = 0.0
             input_hat[t] = self._paths[s_star, 0]  # Oldest input on best survivor
         return input_hat
 
