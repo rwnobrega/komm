@@ -149,9 +149,13 @@ class Constellation(abc.Constellation[T]):
             >>> const.posteriors([0.3, 1.8, 0.0, 5.0], noise_power=2.0).round(4)
             array([0.1605, 0.1452, 0.2646, 0.415 , 0.0146,
                    0.8945, 0.0445, 0.0445, 0.0164, 0.    ])
-            >>> const.posteriors([[0.3, 1.8], [0.0, 5.0]], noise_power=2.0).round(4)
-            array([[0.1605, 0.1452, 0.2646, 0.415 , 0.0146],
-                   [0.8945, 0.0445, 0.0445, 0.0164, 0.    ]])
+            >>> const.posteriors(
+            ...     [0.3, 1.8, 0.0, 5.0],
+            ...     noise_power=2.0,
+            ...     priors=[0.4, 0.1, 0.1, 0.1, 0.3],
+            ... ).round(4)
+            array([0.425 , 0.0961, 0.1752, 0.2747, 0.0289,
+                   0.9714, 0.0121, 0.0121, 0.0044, 0.    ])
         """
         return super().posteriors(received, noise_power, priors)
 
