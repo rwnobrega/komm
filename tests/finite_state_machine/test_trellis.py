@@ -307,3 +307,17 @@ def test_trellis_invalid_branch_metrics(method, shape, message):
     trellis = komm.Trellis([SECTION_0, SECTION_1])
     with pytest.raises(ValueError, match=escape(message)):
         getattr(trellis, method)(np.zeros(shape))
+
+
+@pytest.mark.parametrize("method", ["viterbi", "forward_backward"])
+@pytest.mark.parametrize("name", ["branch_metrics", "initial_metrics", "final_metrics"])
+def test_trellis_metrics_not_real(method, name):
+    trellis = komm.Trellis([SECTION_0, SECTION_1])
+    kwargs = {
+        "branch_metrics": np.zeros((2, 4)),
+        "initial_metrics": 0.0,
+        "final_metrics": 0.0,
+    }
+    kwargs[name] = kwargs[name] + 1j
+    with pytest.raises(TypeError, match=f"'{name}' must contain only real numbers"):
+        getattr(trellis, method)(**kwargs)

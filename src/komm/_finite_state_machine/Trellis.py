@@ -1,10 +1,10 @@
 from collections.abc import Sequence
-from typing import Any, Literal, overload
+from typing import Literal, overload
 
 import numpy as np
 import numpy.typing as npt
 
-from .._util.validators import validate_choice
+from .._util.validators import validate_choice, validate_float_array
 from ..types import Array1D
 from .TrellisSection import TrellisSection
 
@@ -88,8 +88,8 @@ class Trellis(Sequence[TrellisSection]):
 
     def _validate_branch_metrics(
         self, branch_metrics: npt.ArrayLike
-    ) -> npt.NDArray[Any]:
-        branch_metrics = np.asarray(branch_metrics)
+    ) -> npt.NDArray[np.floating]:
+        branch_metrics = validate_float_array(branch_metrics)
         if not branch_metrics.ndim >= 2:
             got = branch_metrics.shape
             raise ValueError(
@@ -148,6 +148,8 @@ class Trellis(Sequence[TrellisSection]):
         """
         symbols = validate_choice(symbols, ("input", "output"))
         branch_metrics = self._validate_branch_metrics(branch_metrics)
+        initial_metrics = validate_float_array(initial_metrics)
+        final_metrics = validate_float_array(final_metrics)
         shape = branch_metrics.shape[:-2]
         metrics = np.broadcast_to(initial_metrics, (*shape, self[0].num_states))
         choices: list[npt.NDArray[np.integer]] = []
@@ -225,6 +227,8 @@ class Trellis(Sequence[TrellisSection]):
         """
         symbols = validate_choice(symbols, ("input", "output"))
         branch_metrics = self._validate_branch_metrics(branch_metrics)
+        initial_metrics = validate_float_array(initial_metrics)
+        final_metrics = validate_float_array(final_metrics)
         shape = branch_metrics.shape[:-2]
         # Forward recursion
         alpha = np.broadcast_to(initial_metrics, (*shape, self[0].num_states))
