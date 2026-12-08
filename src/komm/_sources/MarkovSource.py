@@ -9,9 +9,9 @@ from .._util import global_rng
 from .._util.information_theory import entropy
 from .._util.validators import (
     validate_float_array,
+    validate_integer,
     validate_integer_array,
     validate_nonnegative_integer,
-    validate_pmf,
     validate_transition_matrix,
 )
 from ..types import Array1D, Array2D
@@ -20,14 +20,12 @@ from .MarkovChain import MarkovChain
 
 class MarkovSource:
     r"""
-    Markov source. It is defined by a finite *set of states* $\mathcal{S}$, a finite *source alphabet* $\mathcal{X}$, a *transition function* $T : \mathcal{S} \times \mathcal{X} \to \mathcal{S}$, a *conditional pmf* $p(x \mid s)$ of the symbol $x \in \mathcal{X}$ given the state $s \in \mathcal{S}$, and an *initial pmf* $\pi_0$ over $\mathcal{S}$. The initial state $S_0$ has pmf $\pi_0$. At each time $t$, the source emits the symbol $X_t$ with pmf $p(\cdot \mid S_t)$ and goes to the state $S_{t+1} = T(S_t, X_t)$. So the states form a Markov chain, and the initial state and the emitted symbols determine all the states. Here, for simplicity, the set of states and the source alphabet are taken as $\mathcal{S} = [0 : |\mathcal{S}|)$ and $\mathcal{X} = [0 : |\mathcal{X}|)$, respectively, where $|\mathcal{X}|$ is called the *source cardinality*. For more details, see <cite>Gal08, Sec. 2.8</cite>.
+    Markov source. It is defined by a finite *set of states* $\mathcal{S}$, a finite *source alphabet* $\mathcal{X}$, a *transition function* $T : \mathcal{S} \times \mathcal{X} \to \mathcal{S}$, and a *conditional pmf* $p(x \mid s)$ of the symbol $x \in \mathcal{X}$ given the state $s \in \mathcal{S}$. At each time $t$, the source emits the symbol $X_t$ with pmf $p(\cdot \mid S_t)$ and goes to the state $S_{t+1} = T(S_t, X_t)$. So the states form a Markov chain, and the initial state $S_0$ and the emitted symbols determine all the states. Here, for simplicity, the set of states and the source alphabet are taken as $\mathcal{S} = [0 : |\mathcal{S}|)$ and $\mathcal{X} = [0 : |\mathcal{X}|)$, respectively, where $|\mathcal{X}|$ is called the *source cardinality*. For more details, see <cite>Gal08, Sec. 2.8</cite>.
 
     Parameters:
         transitions: The matrix of transitions of the source, of shape $|\mathcal{S}| \times |\mathcal{X}|$. The element in row $s \in \mathcal{S}$ and column $x \in \mathcal{X}$ should be $T(s, x) \in \mathcal{S}$, that is, the next state of the source given that the current state is $s$ and the emitted symbol is $x$.
 
         pmfs: The matrix of conditional pmfs of the source, of shape $|\mathcal{S}| \times |\mathcal{X}|$. The element in row $s \in \mathcal{S}$ and column $x \in \mathcal{X}$ should be $p(x \mid s)$, that is, the probability of emitting the symbol $x$ given that the current state is $s$. Its elements must be non-negative and each row must sum to $1$.
-
-        initial_pmf: The initial pmf $\pi_0$ over $\mathcal{S}$. Must be a 1D-array of size $|\mathcal{S}|$. The default value is the stationary distribution $\pi$ of the chain of states, which must then be irreducible.
 
     Examples:
         1. Consider the Markov source whose state diagram is depicted in the figure below.
@@ -57,7 +55,6 @@ class MarkovSource:
         self,
         transitions: npt.ArrayLike,
         pmfs: npt.ArrayLike,
-        initial_pmf: npt.ArrayLike | None = None,
         rng: np.random.Generator | None = None,
     ):
         transitions = validate_integer_array(transitions, ndim=2)
@@ -66,11 +63,6 @@ class MarkovSource:
         )
         pmfs = validate_float_array(pmfs, shape=transitions.shape)
         self._pmfs = validate_transition_matrix(pmfs)
-        if initial_pmf is not None:
-            initial_pmf = validate_pmf(initial_pmf, size=self.num_states)
-        elif not self.chain.is_irreducible():
-            raise ValueError("'initial_pmf' is required for reducible chains")
-        self._initial_pmf = initial_pmf
         self._rng = rng
 
     @property
@@ -82,8 +74,6 @@ class MarkovSource:
             f"transitions={self.transitions.tolist()}",
             f"pmfs={self.pmfs.tolist()}",
         ]
-        if self._initial_pmf is not None:
-            args.append(f"initial_pmf={self._initial_pmf.tolist()}")
         return f"{self.__class__.__name__}({', '.join(args)})"
 
     @property
@@ -93,31 +83,6 @@ class MarkovSource:
     @property
     def pmfs(self) -> Array2D[np.floating]:
         return self._pmfs
-
-    @property
-    def initial_pmf(self) -> Array1D[np.floating]:
-        r"""
-        The initial pmf $\pi_0$ over $\mathcal{S}$.
-
-        Examples:
-            >>> source = komm.MarkovSource(
-            ...     transitions=[[0, 1], [0, 0]],
-            ...     pmfs=[[0.5, 0.5], [0, 1]],
-            ... )
-            >>> source.initial_pmf
-            array([0.66666667, 0.33333333])
-
-            >>> source = komm.MarkovSource(
-            ...     transitions=[[0, 1], [0, 0]],
-            ...     pmfs=[[0.5, 0.5], [0, 1]],
-            ...     initial_pmf=[1, 0],
-            ... )
-            >>> source.initial_pmf
-            array([1., 0.])
-        """
-        if self._initial_pmf is None:
-            return self._stationary_pmf
-        return self._initial_pmf
 
     @property
     def num_states(self) -> int:
@@ -181,7 +146,7 @@ class MarkovSource:
         $$
             \mathrm{H} = \sum_{s \in \mathcal{S}} \pi(s) \, \mathrm{H}(p(\cdot \mid s)),
         $$
-        where $\pi$ is the stationary distribution of the chain of states, and $\mathrm{H}(p(\cdot \mid s))$ is the [entropy](/ref/entropy) of the conditional pmf given the state $s$. It does not depend on the initial pmf. See <cite>Gal08, Sec. 2.8.2</cite>.
+        where $\pi$ is the stationary distribution of the chain of states, and $\mathrm{H}(p(\cdot \mid s))$ is the [entropy](/ref/entropy) of the conditional pmf given the state $s$. It does not depend on the initial state. See <cite>Gal08, Sec. 2.8.2</cite>.
 
         Parameters:
             base: See [`komm.entropy`](/ref/entropy). The default value is `2.0`.
@@ -210,18 +175,14 @@ class MarkovSource:
         cdfs /= cdfs[:, -1:]
         return cdfs.tolist()
 
-    @cached_property
-    def _initial_cdf(self) -> list[float]:
-        cdf = np.cumsum(self.initial_pmf)
-        cdf /= cdf[-1]
-        return cdf.tolist()
-
-    def emit(self, steps: int) -> Array1D[np.integer]:
+    def emit(self, steps: int, initial_state: int = 0) -> Array1D[np.integer]:
         r"""
-        Returns random symbols from the source. Each call starts from a new initial state, drawn from the initial pmf $\pi_0$.
+        Returns random symbols from the source. It assumes the source starts at a given initial state $S_0 = s_\mathrm{i}$.
 
         Parameters:
             steps: The number of symbols to emit. Must be a non-negative integer.
+
+            initial_state: The initial state $s_\mathrm{i}$ of the source. Must be an integer in $\mathcal{S}$. The default value is `0`.
 
         Returns:
             symbols: A 1D-array with the emitted symbols, with values in $\mathcal{X}$.
@@ -232,11 +193,14 @@ class MarkovSource:
             ...     pmfs=[[0.5, 0.5], [0, 1]],
             ... )
             >>> source.emit(20)
-            array([1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1])
+            array([1, 1, 1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 0, 1, 1, 1, 1])
+            >>> source.emit(20, initial_state=1)
+            array([1, 0, 1, 1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 1])
         """
         steps = validate_nonnegative_integer(steps)
+        initial_state = validate_integer(initial_state, low=0, high=self.num_states)
         cdfs, transitions = self._cdfs, self.transitions.tolist()
-        state = bisect_right(self._initial_cdf, self.rng.random())
+        state = initial_state
         symbols: list[int] = []
         for u in self.rng.random(steps).tolist():
             symbol = bisect_right(cdfs[state], u)

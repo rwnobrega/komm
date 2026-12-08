@@ -15,7 +15,8 @@ def test_markov_source_gallager():
         transitions=[[0, 1], [2, 3], [0, 1], [2, 3]],
         pmfs=[[0.9, 0.1], [0.5, 0.5], [0.5, 0.5], [0.1, 0.9]],
     )
-    np.testing.assert_allclose(source.initial_pmf, [5 / 12, 1 / 12, 1 / 12, 5 / 12])
+    pi = source.chain.stationary_distribution()
+    np.testing.assert_allclose(pi, [5 / 12, 1 / 12, 1 / 12, 5 / 12])
     entropy_rate = (10 * komm.binary_entropy(0.1) + 2) / 12
     np.testing.assert_allclose(source.entropy_rate(), entropy_rate)
 
@@ -30,53 +31,64 @@ def test_markov_source_frequencies():
     counts = np.zeros((4, 2))
     np.add.at(counts, (states, x[2:]), 1)
     state_freqs = counts.sum(axis=1) / counts.sum()
-    np.testing.assert_allclose(state_freqs, source.initial_pmf, atol=0.02)
+    pi = source.chain.stationary_distribution()
+    np.testing.assert_allclose(state_freqs, pi, atol=0.02)
     symbol_freqs = counts / counts.sum(axis=1, keepdims=True)
     np.testing.assert_allclose(symbol_freqs, source.pmfs, atol=0.02)
 
 
 @pytest.mark.parametrize(
-    "initial_pmf, pattern",
+    "initial_state, pattern",
     [
-        ([1, 0], "(0|11)*1?"),
-        ([0, 1], "1(0|11)*1?"),
+        (0, "(0|11)*1?"),
+        (1, "1(0|11)*1?"),
     ],
 )
-def test_markov_source_even_process(initial_pmf, pattern):
+def test_markov_source_even_process(initial_state, pattern):
     # Runs of ones between zeros have even length
     source = komm.MarkovSource(
         transitions=[[0, 1], [0, 0]],
         pmfs=[[0.5, 0.5], [0, 1]],
-        initial_pmf=initial_pmf,
     )
-    assert fullmatch(pattern, "".join(map(str, source.emit(1000))))
+    x = source.emit(1000, initial_state=initial_state)
+    assert fullmatch(pattern, "".join(map(str, x)))
     np.testing.assert_allclose(source.entropy_rate(), 2 / 3)
 
 
 def test_markov_source_one_state():
     pmf = [1 / 2, 1 / 4, 1 / 8, 1 / 8]
     source = komm.MarkovSource(transitions=[[0, 0, 0, 0]], pmfs=[pmf])
-    np.testing.assert_allclose(source.initial_pmf, [1.0])
     dms = komm.DiscreteMemorylessSource(pmf)
     np.testing.assert_allclose(source.entropy_rate(), dms.entropy_rate())
 
 
 @pytest.mark.parametrize(
-    "transitions, pmfs, initial_pmf, message",
+    "transitions, pmfs, message",
     [
-        ([0, 1], P2, None, "'transitions' must be a 2D-array"),
-        ([[0, 2], [1, 0]], P2, None, "elements of 'transitions' must be in [0:2)"),
-        (T2, [[0.5, 0.5]], None, "'pmfs' must have shape (2, 2) (got (1, 2))"),
-        (T2, [[1.5, -0.5], [0.5, 0.5]], None, "'pmfs' must be non-negative"),
-        (T2, [[0.5, 0.6], [0.5, 0.5]], None, "rows of 'pmfs' must sum to 1.0"),
-        (T2, P2, [1, 0, 0], "'initial_pmf' must have size 2 (got 3)"),
-        (T2, P2, [0.5, 0.6], "'initial_pmf' must sum to 1.0"),
-        ([[0, 0], [1, 1]], P2, None, "'initial_pmf' is required for reducible chains"),
+        ([0, 1], P2, "'transitions' must be a 2D-array"),
+        ([[0, 2], [1, 0]], P2, "elements of 'transitions' must be in [0:2)"),
+        (T2, [[0.5, 0.5]], "'pmfs' must have shape (2, 2) (got (1, 2))"),
+        (T2, [[1.5, -0.5], [0.5, 0.5]], "'pmfs' must be non-negative"),
+        (T2, [[0.5, 0.6], [0.5, 0.5]], "rows of 'pmfs' must sum to 1.0"),
     ],
 )
-def test_markov_source_invalid(transitions, pmfs, initial_pmf, message):
+def test_markov_source_invalid(transitions, pmfs, message):
     with pytest.raises(ValueError, match=escape(message)):
-        komm.MarkovSource(transitions, pmfs, initial_pmf)
+        komm.MarkovSource(transitions, pmfs)
+
+
+@pytest.mark.parametrize(
+    "initial_state, error, message",
+    [
+        (2, ValueError, "'initial_state' must be in [0:2) (got 2)"),
+        (-1, ValueError, "'initial_state' must be in [0:2) (got -1)"),
+        (1.0, TypeError, "'initial_state' must be an integer (got float)"),
+    ],
+)
+def test_markov_source_invalid_initial_state(initial_state, error, message):
+    source = komm.MarkovSource(T2, P2)
+    with pytest.raises(error, match=escape(message)):
+        source.emit(1, initial_state=initial_state)
 
 
 @pytest.mark.parametrize(
@@ -99,7 +111,7 @@ def test_markov_source_emit_empty():
 
 
 def test_markov_source_entropy_rate_reducible():
-    source = komm.MarkovSource([[0, 0], [1, 1]], P2, initial_pmf=[1, 0])
+    source = komm.MarkovSource([[0, 0], [1, 1]], P2)
     assert source.emit(5).shape == (5,)
     with pytest.raises(NotImplementedError, match="irreducible chains"):
         source.entropy_rate()
@@ -108,8 +120,6 @@ def test_markov_source_entropy_rate_reducible():
 def test_markov_source_repr():
     source = komm.MarkovSource([[0, 0]], [[0.5, 0.5]])
     assert repr(source) == "MarkovSource(transitions=[[0, 0]], pmfs=[[0.5, 0.5]])"
-    source = komm.MarkovSource([[0, 0]], [[0.5, 0.5]], initial_pmf=[1])
-    assert repr(source).endswith(", initial_pmf=[1.0])")
 
 
 def test_markov_source_follows_global_rng():

@@ -22,7 +22,8 @@ The state is given by the last two emitted bits, with the states $0$, $1$, $2$, 
 ... )
 >>> source.entropy_rate()  # doctest: +FLOAT_CMP
 0.557496327991068
->>> pmf = source.initial_pmf @ source.pmfs  # Of each symbol
+>>> pi = source.chain.stationary_distribution()
+>>> pmf = pi @ source.pmfs  # Of each symbol
 >>> pmf
 array([0.5, 0.5])
 >>> komm.entropy(pmf)  # doctest: +FLOAT_CMP
@@ -30,15 +31,15 @@ array([0.5, 0.5])
 
 ```
 
-The source emits long runs of zeros and ones, so the phrases grow quickly. The first $24$ symbols below make the $8$ phrases $1$, $11$, $0$, $111$, $1111$, $11111$, $01$, and $111111$:
+The source starts at the state $0$, but the start does not matter in the long run. It emits long runs of zeros and ones, so the phrases grow quickly. The first $23$ symbols below make the $9$ phrases $0$, $00$, $001$, $1$, $11$, $111$, $1111$, $10$, and $11111$:
 
 ```pycon
 >>> x = source.emit(10_000_000)
->>> x[:24]
-array([1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1])
+>>> x[:23]
+array([0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 1, 1, 1, 1, 1])
 >>> lz78 = komm.LempelZiv78Code(2)
->>> lz78.source_to_tokens(x[:24])
-[(0, 1), (1, 1), (0, 0), (2, 1), (4, 1), (5, 1), (3, 1), (6, 1)]
+>>> lz78.source_to_tokens(x[:23])
+[(0, 0), (1, 0), (2, 1), (0, 1), (4, 1), (5, 1), (6, 1), (4, 0), (7, 1)]
 
 ```
 
@@ -74,7 +75,7 @@ plt.show()
   ![Rate of the Lempel–Ziv 78 code for a Markov source and a fair coin.](/fig/lz78_entropy_rate.svg)
 </figure>
 
-The phrases form a tree, in which each phrase hangs from the previous phrase it extends. The figure below shows the trees for the first $300$ symbols of each sequence, with the edges of $0$ in blue and the edges of $1$ in red. For the coin, the tree is full and shallow, and takes $68$ tokens; for the Markov source, it is sparse and deep, with long branches from the runs, and takes only $50$ tokens.
+The phrases form a tree, in which each phrase hangs from the previous phrase it extends. The figure below shows the trees for the first $300$ symbols of each sequence, with the edges of $0$ in blue and the edges of $1$ in red. For the coin, the tree is full and shallow, and takes $67$ tokens; for the Markov source, it is sparse and deep, with long branches from the runs, and takes only $50$ tokens.
 
 <figure markdown>
   ![Phrase trees of the Lempel–Ziv 78 code for a Markov source and a fair coin.](/fig/lz78_trees.svg)
