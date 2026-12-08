@@ -85,7 +85,7 @@ class ManchesterPulse(abc.Pulse):
 
     def autocorrelation(self, tau: npt.ArrayLike) -> npt.NDArray[np.floating]:
         r"""
-        For the Manchester pulse, it is given
+        For the Manchester pulse, it is given by
         $$
             R(\tau) = \tri \left( \frac{\tau}{1/2} \right) - \frac{1}{2} \tri \left( \frac{\tau + 1/2}{1/2} \right) - \frac{1}{2} \tri \left( \frac{\tau - 1/2}{1/2} \right).
         $$
