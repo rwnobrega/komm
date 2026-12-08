@@ -291,3 +291,19 @@ def test_trellis_invalid_symbols(method):
     trellis = komm.Trellis([SECTION_0])
     with pytest.raises(ValueError, match="'symbols' must be 'input' or 'output'"):
         getattr(trellis, method)(np.zeros((1, 4)), symbols="inputs")
+
+
+@pytest.mark.parametrize("method", ["viterbi", "forward_backward"])
+@pytest.mark.parametrize(
+    "shape, message",
+    [
+        ((4,), "'branch_metrics' must be at least a 2D-array (got shape (4,))"),
+        ((1, 4), "'branch_metrics' must have 2 steps (got 1)"),
+        ((3, 4), "'branch_metrics' must have 2 steps (got 3)"),
+        ((5, 3, 4), "'branch_metrics' must have 2 steps (got 3)"),
+    ],
+)
+def test_trellis_invalid_branch_metrics(method, shape, message):
+    trellis = komm.Trellis([SECTION_0, SECTION_1])
+    with pytest.raises(ValueError, match=escape(message)):
+        getattr(trellis, method)(np.zeros(shape))

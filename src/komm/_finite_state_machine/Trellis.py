@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from typing import Literal, overload
+from typing import Any, Literal, overload
 
 import numpy as np
 import numpy.typing as npt
@@ -86,6 +86,22 @@ class Trellis(Sequence[TrellisSection]):
         widths = [section.num_states for section in self.sections]
         return np.array(widths + [self.sections[-1].num_next_states])
 
+    def _validate_branch_metrics(
+        self, branch_metrics: npt.ArrayLike
+    ) -> npt.NDArray[Any]:
+        branch_metrics = np.asarray(branch_metrics)
+        if not branch_metrics.ndim >= 2:
+            got = branch_metrics.shape
+            raise ValueError(
+                f"'branch_metrics' must be at least a 2D-array (got shape {got})"
+            )
+        steps = branch_metrics.shape[-2]
+        if not steps == len(self):
+            raise ValueError(
+                f"'branch_metrics' must have {len(self)} steps (got {steps})"
+            )
+        return branch_metrics
+
     def viterbi(
         self,
         branch_metrics: npt.ArrayLike,
@@ -131,7 +147,7 @@ class Trellis(Sequence[TrellisSection]):
             array([3, 1, 3, 0])
         """
         symbols = validate_choice(symbols, ("input", "output"))
-        branch_metrics = np.asarray(branch_metrics)
+        branch_metrics = self._validate_branch_metrics(branch_metrics)
         shape = branch_metrics.shape[:-2]
         metrics = np.broadcast_to(initial_metrics, (*shape, self[0].num_states))
         choices: list[npt.NDArray[np.integer]] = []
@@ -208,7 +224,7 @@ class Trellis(Sequence[TrellisSection]):
                    [1.        , 0.        ]])
         """
         symbols = validate_choice(symbols, ("input", "output"))
-        branch_metrics = np.asarray(branch_metrics)
+        branch_metrics = self._validate_branch_metrics(branch_metrics)
         shape = branch_metrics.shape[:-2]
         # Forward recursion
         alpha = np.broadcast_to(initial_metrics, (*shape, self[0].num_states))
