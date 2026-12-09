@@ -67,6 +67,7 @@ from ._error_control_decoders.PeelingDecoder import PeelingDecoder
 from ._error_control_decoders.ReedDecoder import ReedDecoder
 from ._error_control_decoders.SCDecoder import SCDecoder
 from ._error_control_decoders.SyndromeTableDecoder import SyndromeTableDecoder
+from ._error_control_decoders.TrellisBitwiseDecoder import TrellisBitwiseDecoder
 from ._error_control_decoders.TrellisCodewordDecoder import TrellisCodewordDecoder
 from ._error_control_decoders.ViterbiDecoder import ViterbiDecoder
 from ._error_control_decoders.WagnerDecoder import WagnerDecoder
@@ -208,6 +209,7 @@ __all__ = [
     "ReedDecoder",
     "SCDecoder",
     "SyndromeTableDecoder",
+    "TrellisBitwiseDecoder",
     "TrellisCodewordDecoder",
     "ViterbiDecoder",
     "WagnerDecoder",

@@ -45,6 +45,7 @@ Error control:
     - ExhaustiveCodewordDecoder
     - ExhaustiveBitwiseDecoder
     - TrellisCodewordDecoder
+    - TrellisBitwiseDecoder
     - SyndromeTableDecoder
     - WagnerDecoder
     - ReedDecoder
