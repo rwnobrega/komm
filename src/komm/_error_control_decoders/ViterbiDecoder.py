@@ -5,6 +5,9 @@ import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._error_control_convolutional.TerminatedConvolutionalCode import (
+    TerminatedConvolutionalCode,
+)
 from .._util.bit_operations import int_to_bits
 from .._util.decorators import blockwise, chunkwise
 from .._util.validators import (
@@ -16,14 +19,12 @@ from .util import branch_costs
 
 
 @dataclass
-class ViterbiDecoder(abc.CodewordDecoder[abc.BlockCode]):
+class ViterbiDecoder(abc.CodewordDecoder[TerminatedConvolutionalCode]):
     r"""
-    Viterbi decoder for general [block codes](/ref/BlockCode). This decoder searches a trellis of the code for the maximum-likelihood (ML) codeword, which is also the maximum a posteriori (MAP) codeword when messages are equiprobable. For more details, see <cite>LC04, Sec. 12.1</cite> and <cite>MacK03, Ch. 25</cite>.
-
-    [Terminated convolutional codes](/ref/TerminatedConvolutionalCode) are decoded on the trellis of their encoder, whose inputs are the message bits; other codes, on their [minimal trellis](/ref/BlockCode#minimal_trellis), with the message recovered from the decoded codeword.
+    Viterbi decoder for [terminated convolutional codes](/ref/TerminatedConvolutionalCode). This decoder searches the trellis of the encoder for the maximum-likelihood (ML) codeword, which is also the maximum a posteriori (MAP) codeword when messages are equiprobable. For more details, see <cite>LC04, Sec. 12.1</cite>.
 
     Parameters:
-        code: The block code to be used for decoding.
+        code: The terminated convolutional code to be used for decoding.
         input_type: The type of the input. Either `'hard'` or `'soft'`. The default value is `'hard'`.
 
     Notes:
@@ -31,7 +32,7 @@ class ViterbiDecoder(abc.CodewordDecoder[abc.BlockCode]):
         - Output type: `hard` (bits).
     """
 
-    code: abc.BlockCode
+    code: TerminatedConvolutionalCode
     input_type: Literal["hard", "soft"] = "hard"
 
     def __post_init__(self) -> None:
@@ -41,7 +42,6 @@ class ViterbiDecoder(abc.CodewordDecoder[abc.BlockCode]):
         self._num_input_bits = encoder.num_input_bits
         self._num_output_bits = encoder.num_output_bits
         self._kept = encoder.kept
-        self._message_positions = encoder.message_positions
         trellis, n = self._trellis, self._num_output_bits
         # About 64 MiB of decisions and metrics
         section_bytes = int(trellis.widths.max()) + 8 * 2**n
@@ -111,9 +111,4 @@ class ViterbiDecoder(abc.CodewordDecoder[abc.BlockCode]):
             >>> decoder.decode([-0.7, -0.5, -0.8, -0.6, -1.1, +0.4, +0.9, +0.8])
             array([1, 0, 0, 0])
         """
-        if self._message_positions is None:
-            v_hat = self.decode_to_codeword(input)
-            u_hat = self.code.project_word(v_hat)
-        else:
-            u_hat = self._decode(input, "input", self._message_positions)
-        return u_hat
+        return self._decode(input, "input", np.arange(self.code.dimension))

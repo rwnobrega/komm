@@ -5,6 +5,9 @@ import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._error_control_convolutional.TerminatedConvolutionalCode import (
+    TerminatedConvolutionalCode,
+)
 from .._util.bit_operations import int_to_bits
 from .._util.decorators import blockwise, chunkwise
 from .._util.validators import validate_decision_type, validate_soft_array
@@ -12,14 +15,12 @@ from .util import branch_costs, marginalize
 
 
 @dataclass
-class BCJRDecoder(abc.CodewordDecoder[abc.BlockCode]):
+class BCJRDecoder(abc.CodewordDecoder[TerminatedConvolutionalCode]):
     r"""
-    Bahl–Cocke–Jelinek–Raviv (BCJR) decoder for general [block codes](/ref/BlockCode). This decoder computes the a posteriori L-value of each message bit or code bit over a trellis of the code, assuming equiprobable messages. Its hard decisions, the signs of the L-values, are the bitwise maximum a posteriori (MAP) decisions, and may not form a codeword. For more details, see <cite>LC04, Sec. 12.6</cite> and <cite>MacK03, Ch. 25</cite>.
-
-    [Terminated convolutional codes](/ref/TerminatedConvolutionalCode) are decoded on the trellis of their encoder, whose inputs are the message bits; other codes, on their [minimal trellis](/ref/BlockCode#minimal_trellis), where the message bits are the code bits at the systematic positions of the generator matrix. If it is not systematic, only `decode_to_codeword` is available.
+    Bahl–Cocke–Jelinek–Raviv (BCJR) decoder for [terminated convolutional codes](/ref/TerminatedConvolutionalCode). This decoder computes the a posteriori L-value of each message bit or code bit over the trellis of the encoder, assuming equiprobable messages. Its hard decisions, the signs of the L-values, are the bitwise maximum a posteriori (MAP) decisions, and may not form a codeword. For more details, see <cite>LC04, Sec. 12.6</cite>.
 
     Parameters:
-        code: The block code to be used for decoding.
+        code: The terminated convolutional code to be used for decoding.
         output_type: The type of the output. Either `'hard'` or `'soft'`. The default value is `'soft'`.
 
     Notes:
@@ -27,7 +28,7 @@ class BCJRDecoder(abc.CodewordDecoder[abc.BlockCode]):
         - Output type: `hard` (bits) or `soft` (L-values).
     """
 
-    code: abc.BlockCode
+    code: TerminatedConvolutionalCode
     output_type: Literal["hard", "soft"] = "soft"
 
     def __post_init__(self) -> None:
@@ -37,7 +38,6 @@ class BCJRDecoder(abc.CodewordDecoder[abc.BlockCode]):
         self._num_input_bits = encoder.num_input_bits
         self._num_output_bits = encoder.num_output_bits
         self._kept = encoder.kept
-        self._message_positions = encoder.message_positions
         trellis, k, n = self._trellis, self._num_input_bits, self._num_output_bits
         # Symbols are LSB-first
         self._input_bits = int_to_bits(range(2**k), width=k).reshape(-1, k)
@@ -100,9 +100,6 @@ class BCJRDecoder(abc.CodewordDecoder[abc.BlockCode]):
 
     def decode(self, input: npt.ArrayLike) -> npt.NDArray[np.integer | np.floating]:
         r"""
-        Raises:
-            NotImplementedError: If the generator matrix is not systematic, unless the code is a terminated convolutional code.
-
         Examples:
             >>> code = komm.TerminatedConvolutionalCode(
             ...     convolutional_code=komm.ConvolutionalCode([[0b11, 0b1]], [0b11]),
@@ -118,8 +115,4 @@ class BCJRDecoder(abc.CodewordDecoder[abc.BlockCode]):
             >>> decoder.decode([-0.8, -0.1, -1.0, +0.5, +1.8, -1.1, -1.6, +1.6])
             array([1, 1, 0])
         """
-        if self._message_positions is None:
-            raise NotImplementedError(
-                "message L-values need a systematic generator matrix"
-            )
-        return self._decode(input, "input", self._message_positions)
+        return self._decode(input, "input", np.arange(self.code.dimension))

@@ -16,8 +16,6 @@
 
 - Added support for tail-biting to `ViterbiDecoder` and `BCJRDecoder`.
 
-- Added support for general block codes to `ViterbiDecoder` and `BCJRDecoder`.
-
 - Implemented [trellis codeword decoder](https://komm.dev/ref/TrellisCodewordDecoder) and [trellis bitwise decoder](https://komm.dev/ref/TrellisBitwiseDecoder).
 
 - Implemented [Markov source](https://komm.dev/ref/MarkovSource).
