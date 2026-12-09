@@ -18,6 +18,8 @@
 
 - Added support for general block codes to `ViterbiDecoder` and `BCJRDecoder`.
 
+- Implemented [trellis codeword decoder](https://komm.dev/ref/TrellisCodewordDecoder).
+
 - Implemented [Markov source](https://komm.dev/ref/MarkovSource).
 
 - Implemented [MacWilliams transform](https://komm.dev/ref/macwilliams_transform).

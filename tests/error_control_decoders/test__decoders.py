@@ -22,6 +22,7 @@ hard_decoders = [
     komm.BerlekampDecoder(bch),
     komm.BerlekampDecoder(reed_solomon),
     komm.ExhaustiveCodewordDecoder(block, input_type="hard"),
+    komm.TrellisCodewordDecoder(block, input_type="hard"),
     komm.ReedDecoder(reed_muller, input_type="hard"),
     komm.ViterbiDecoder(terminated, input_type="hard"),
     komm.ViterbiDecoder(block, input_type="hard"),
@@ -29,6 +30,7 @@ hard_decoders = [
 
 soft_decoders = [
     komm.ExhaustiveCodewordDecoder(block, input_type="soft"),
+    komm.TrellisCodewordDecoder(block, input_type="soft"),
     komm.ReedDecoder(reed_muller, input_type="soft"),
     komm.ViterbiDecoder(terminated, input_type="soft"),
     komm.ViterbiDecoder(block, input_type="soft"),
@@ -55,6 +57,7 @@ def decoding_methods(decoders):
         (block, komm.SyndromeTableDecoder, int),
         (block, komm.ExhaustiveCodewordDecoder, int),
         (block, komm.ExhaustiveBitwiseDecoder, float),
+        (block, komm.TrellisCodewordDecoder, int),
         (block, komm.GaussianEliminationDecoder, int),
         (block, komm.PeelingDecoder, int),
         (block, komm.ViterbiDecoder, int),
@@ -63,6 +66,7 @@ def decoding_methods(decoders):
         (terminated, komm.BCJRDecoder, float),
         (punctured, komm.ExhaustiveCodewordDecoder, int),
         (punctured, komm.ExhaustiveBitwiseDecoder, float),
+        (punctured, komm.TrellisCodewordDecoder, int),
         (punctured, komm.ViterbiDecoder, int),
         (punctured, komm.BCJRDecoder, float),
         (punctured, komm.SyndromeTableDecoder, int),
@@ -88,6 +92,7 @@ def test_decoders_shapes(code: komm.abc.BlockCode, decoder_class, dtype):
     [
         (block, komm.ExhaustiveCodewordDecoder, "input_type"),
         (block, komm.ExhaustiveBitwiseDecoder, "output_type"),
+        (block, komm.TrellisCodewordDecoder, "input_type"),
         (terminated, komm.ViterbiDecoder, "input_type"),
         (terminated, komm.BCJRDecoder, "output_type"),
         (reed_muller, komm.ReedDecoder, "input_type"),
@@ -133,6 +138,7 @@ def test_soft_decoders_input_not_float(decoder, method, dtype):
     [
         komm.ExhaustiveCodewordDecoder(block, input_type="soft"),
         komm.ExhaustiveBitwiseDecoder(block, output_type="hard"),
+        komm.TrellisCodewordDecoder(block, input_type="soft"),
         komm.ViterbiDecoder(terminated, input_type="soft"),
         komm.BCJRDecoder(terminated, output_type="hard"),
         komm.ReedDecoder(reed_muller, input_type="soft"),
