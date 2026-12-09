@@ -7,7 +7,6 @@ import numpy as np
 import numpy.typing as npt
 
 from .. import abc
-from .._error_control_block.util import TrellisEncoder
 from .._finite_state_machine.MealyMachine import MealyMachine
 from .._finite_state_machine.Trellis import Trellis
 from .._finite_state_machine.TrellisSection import TrellisSection
@@ -429,13 +428,22 @@ class TerminatedConvolutionalCode(abc.BlockCode):
         """
         return super().minimal_trellis()
 
-    def trellis_encoder(self) -> TrellisEncoder:
+    def trellis_encoder(self) -> "TrellisEncoder":
         return TrellisEncoder(
             trellis=self.strategy.trellis(),
             num_input_bits=self.convolutional_code.num_input_bits,
             num_output_bits=self.convolutional_code.num_output_bits,
             kept=self._kept,
         )
+
+
+@dataclass(slots=True)
+class TrellisEncoder:
+    # Message bits in, code bits out
+    trellis: Trellis
+    num_input_bits: int
+    num_output_bits: int
+    kept: Array1D[np.integer]  # Code bits kept after puncturing
 
 
 def reachable_sections(
