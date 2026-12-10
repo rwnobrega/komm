@@ -18,12 +18,12 @@ class BeaulieuPulse(abc.Pulse):
     $$
         \hat{p}(f) = \begin{cases}
             1, & |f| \leq f_1, \\\\[1ex]
-            \mathrm{e}^{-\beta (|f| - f_1)}, & f_1 \leq |f| \leq 1/2, \\\\[1ex]
-            1 - \mathrm{e}^{-\beta (f_2 - |f|)}, & 1/2 \leq |f| \leq f_2, \\\\[1ex]
+            \mathrm{e}^{-\lambda (|f| - f_1)}, & f_1 \leq |f| \leq 1/2, \\\\[1ex]
+            1 - \mathrm{e}^{-\lambda (f_2 - |f|)}, & 1/2 \leq |f| \leq f_2, \\\\[1ex]
             0, & \text{otherwise},
         \end{cases}
     $$
-    where $f_1 = (1 - \alpha) / 2$, $f_2 = (1 + \alpha) / 2$, and $\beta = (2 \ln 2) / \alpha$. It is also known as the *flipped-exponential (FE) pulse*, and as the *"better than raised-cosine" (BTRC) pulse*, since it is less sensitive to symbol timing errors than the [raised-cosine pulse](/ref/RaisedCosinePulse) with the same roll-off factor.
+    where $f_1 = (1 - \alpha) / 2$, $f_2 = (1 + \alpha) / 2$, and $\lambda = (2 \ln 2) / \alpha$. It is also known as the *flipped-exponential (FE) pulse*, and as the *"better than raised-cosine" (BTRC) pulse*, since it is less sensitive to symbol timing errors than the [raised-cosine pulse](/ref/RaisedCosinePulse) with the same roll-off factor.
 
     The waveform of the Beaulieu pulse is depicted below for $\alpha = 0.25$, and for $\alpha = 0.75$.
 
@@ -54,7 +54,7 @@ class BeaulieuPulse(abc.Pulse):
         r"""
         For the Beaulieu pulse, it is given by
         $$
-            p(t) = \sinc(t) \frac{4 \beta \pi t \sin(\pi \alpha t) + 2 \beta^2 \cos(\pi \alpha t) - \beta^2}{(2 \pi t)^2 + \beta^2}.
+            p(t) = \sinc(t) \frac{4 \lambda \pi t \sin(\pi \alpha t) + 2 \lambda^2 \cos(\pi \alpha t) - \lambda^2}{(2 \pi t)^2 + \lambda^2}.
         $$
 
         Examples:
@@ -68,13 +68,13 @@ class BeaulieuPulse(abc.Pulse):
         t = np.asarray(t, dtype=float)
         if α == 0:
             return np.sinc(t)
-        β = 2 * np.log(2) / α
+        λ = 2 * np.log(2) / α
         num = (
-            4 * β * np.pi * t * np.sin(np.pi * α * t)
-            + 2 * β**2 * np.cos(np.pi * α * t)
-            - β**2
+            4 * λ * np.pi * t * np.sin(np.pi * α * t)
+            + 2 * λ**2 * np.cos(np.pi * α * t)
+            - λ**2
         )
-        den = (2 * np.pi * t) ** 2 + β**2
+        den = (2 * np.pi * t) ** 2 + λ**2
         return np.sinc(t) * num / den
 
     def spectrum(self, f: npt.ArrayLike) -> npt.NDArray[np.complexfloating]:
@@ -90,7 +90,7 @@ class BeaulieuPulse(abc.Pulse):
         f = np.asarray(f)
         if α == 0:
             return rect(f).astype(complex)
-        β = 2 * np.log(2) / α
+        λ = 2 * np.log(2) / α
         f1 = (1 - α) / 2
         f2 = (1 + α) / 2
         band1 = abs(f) < f1
@@ -98,8 +98,8 @@ class BeaulieuPulse(abc.Pulse):
         band3 = (0.5 <= abs(f)) * (abs(f) < f2)
         spectrum = np.zeros_like(f, dtype=complex)
         spectrum[band1] = 1.0
-        spectrum[band2] = np.exp(-β * (abs(f[band2]) - f1))
-        spectrum[band3] = 1 - np.exp(-β * (f2 - abs(f[band3])))
+        spectrum[band2] = np.exp(-λ * (abs(f[band2]) - f1))
+        spectrum[band3] = 1 - np.exp(-λ * (f2 - abs(f[band3])))
         return spectrum
 
     def energy(self) -> float:
@@ -123,8 +123,8 @@ class BeaulieuPulse(abc.Pulse):
         $$
         \begin{aligned}
             R(\tau) = \sinc(\tau) \( 2 \cos(\pi \alpha \tau) - 1 \)
-            & + \frac{4 \beta \( \cos(2 \pi f_1 \tau) + \cos(2 \pi f_2 \tau) \) + 4 \pi \tau \( \sin(2 \pi f_2 \tau) - \sin(2 \pi f_1 \tau) \) - 2 \beta \cos(\pi \tau)}{4 \beta^2 + (2 \pi \tau)^2} \\\\[1ex]
-            & - \frac{4 \beta \cos(2 \pi f_2 \tau) + 8 \pi \tau \sin(2 \pi f_2 \tau) - 2 \beta \cos(\pi \tau) - 4 \pi \tau \sin(\pi \tau)}{\beta^2 + (2 \pi \tau)^2}.
+            & + \frac{4 \lambda \( \cos(2 \pi f_1 \tau) + \cos(2 \pi f_2 \tau) \) + 4 \pi \tau \( \sin(2 \pi f_2 \tau) - \sin(2 \pi f_1 \tau) \) - 2 \lambda \cos(\pi \tau)}{4 \lambda^2 + (2 \pi \tau)^2} \\\\[1ex]
+            & - \frac{4 \lambda \cos(2 \pi f_2 \tau) + 8 \pi \tau \sin(2 \pi f_2 \tau) - 2 \lambda \cos(\pi \tau) - 4 \pi \tau \sin(\pi \tau)}{\lambda^2 + (2 \pi \tau)^2}.
         \end{aligned}
         $$
 
@@ -139,18 +139,18 @@ class BeaulieuPulse(abc.Pulse):
         τ = np.asarray(tau, dtype=float)
         if α == 0:
             return np.sinc(τ)
-        β = 2 * np.log(2) / α
+        λ = 2 * np.log(2) / α
         f1 = (1 - α) / 2
         f2 = (1 + α) / 2
         c0, s0 = np.cos(np.pi * τ), np.sin(np.pi * τ)
         c1, s1 = np.cos(2 * np.pi * f1 * τ), np.sin(2 * np.pi * f1 * τ)
         c2, s2 = np.cos(2 * np.pi * f2 * τ), np.sin(2 * np.pi * f2 * τ)
         term0 = np.sinc(τ) * (2 * np.cos(np.pi * α * τ) - 1)
-        term1 = (4 * β * (c1 + c2) + 4 * np.pi * τ * (s2 - s1) - 2 * β * c0) / (
-            4 * β**2 + (2 * np.pi * τ) ** 2
+        term1 = (4 * λ * (c1 + c2) + 4 * np.pi * τ * (s2 - s1) - 2 * λ * c0) / (
+            4 * λ**2 + (2 * np.pi * τ) ** 2
         )
-        term2 = (4 * β * c2 + 8 * np.pi * τ * s2 - 2 * β * c0 - 4 * np.pi * τ * s0) / (
-            β**2 + (2 * np.pi * τ) ** 2
+        term2 = (4 * λ * c2 + 8 * np.pi * τ * s2 - 2 * λ * c0 - 4 * np.pi * τ * s0) / (
+            λ**2 + (2 * np.pi * τ) ** 2
         )
         return term0 + term1 - term2
 
@@ -160,8 +160,8 @@ class BeaulieuPulse(abc.Pulse):
         $$
             S(f) = \begin{cases}
                 1, & |f| \leq f_1, \\\\[1ex]
-                \mathrm{e}^{-2 \beta (|f| - f_1)}, & f_1 \leq |f| \leq 1/2, \\\\[1ex]
-                \( 1 - \mathrm{e}^{-\beta (f_2 - |f|)} \)^2, & 1/2 \leq |f| \leq f_2, \\\\[1ex]
+                \mathrm{e}^{-2 \lambda (|f| - f_1)}, & f_1 \leq |f| \leq 1/2, \\\\[1ex]
+                \( 1 - \mathrm{e}^{-\lambda (f_2 - |f|)} \)^2, & 1/2 \leq |f| \leq f_2, \\\\[1ex]
                 0, & \text{otherwise}.
             \end{cases}
         $$
@@ -240,7 +240,7 @@ class _RootBeaulieuPulse(RootPulse[BeaulieuPulse]):
         t = np.asarray(t, dtype=float)
         if α == 0:
             return np.sinc(t)
-        b = np.log(2) / α  # half of β
+        b = np.log(2) / α  # half of λ
         f1 = (1 - α) / 2
         f2 = (1 + α) / 2
         # Band [0, f1], where the square-root spectrum equals 1:
