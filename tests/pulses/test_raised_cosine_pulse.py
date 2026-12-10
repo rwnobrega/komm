@@ -12,11 +12,11 @@ def test_raised_cosine_pulse_repr():
 
 
 def test_raised_cosine_pulse_autocorrelation_scalar():
-    α = 0.25
-    pulse = komm.RaisedCosinePulse(rolloff=α)
-    assert np.isclose(pulse.autocorrelation(1 / α), pulse.autocorrelation([1 / α])[0])
-    pulse = komm.RaisedCosinePulse(rolloff=α).root()
-    assert np.isclose(pulse.waveform(0.0), 1 + α * (4 / np.pi - 1))
+    β = 0.25
+    pulse = komm.RaisedCosinePulse(rolloff=β)
+    assert np.isclose(pulse.autocorrelation(1 / β), pulse.autocorrelation([1 / β])[0])
+    pulse = komm.RaisedCosinePulse(rolloff=β).root()
+    assert np.isclose(pulse.waveform(0.0), 1 + β * (4 / np.pi - 1))
 
 
 @pytest.mark.parametrize("rolloff", [-0.1, 1.5, 2.0])

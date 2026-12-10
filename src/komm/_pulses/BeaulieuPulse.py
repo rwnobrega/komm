@@ -14,7 +14,7 @@ from .util import rect
 @dataclass
 class BeaulieuPulse(abc.Pulse):
     r"""
-    Beaulieu pulse. For a given *roll-off factor* $\alpha$ satisfying $0 \leq \alpha \leq 1$, it is a [pulse](/ref/Pulse) with spectrum given by
+    Beaulieu pulse. For a given *roll-off factor* $\beta$ satisfying $0 \leq \beta \leq 1$, it is a [pulse](/ref/Pulse) with spectrum given by
     $$
         \hat{p}(f) = \begin{cases}
             1, & |f| \leq f_1, \\\\[1ex]
@@ -23,9 +23,9 @@ class BeaulieuPulse(abc.Pulse):
             0, & \text{otherwise},
         \end{cases}
     $$
-    where $f_1 = (1 - \alpha) / 2$, $f_2 = (1 + \alpha) / 2$, and $\lambda = (2 \ln 2) / \alpha$. It is also known as the *flipped-exponential (FE) pulse*, and as the *"better than raised-cosine" (BTRC) pulse*, since it is less sensitive to symbol timing errors than the [raised-cosine pulse](/ref/RaisedCosinePulse) with the same roll-off factor.
+    where $f_1 = (1 - \beta) / 2$, $f_2 = (1 + \beta) / 2$, and $\lambda = (2 \ln 2) / \beta$. It is also known as the *flipped-exponential (FE) pulse*, and as the *"better than raised-cosine" (BTRC) pulse*, since it is less sensitive to symbol timing errors than the [raised-cosine pulse](/ref/RaisedCosinePulse) with the same roll-off factor.
 
-    The waveform of the Beaulieu pulse is depicted below for $\alpha = 0.25$, and for $\alpha = 0.75$.
+    The waveform of the Beaulieu pulse is depicted below for $\beta = 0.25$, and for $\beta = 0.75$.
 
     <div class="centered" markdown>
       <span>
@@ -39,10 +39,10 @@ class BeaulieuPulse(abc.Pulse):
     For more details, see <cite>BTD01</cite>.
 
     Notes:
-        - For $\alpha = 0$ it reduces to the [sinc pulse](/ref/SincPulse).
+        - For $\beta = 0$ it reduces to the [sinc pulse](/ref/SincPulse).
 
     Parameters:
-        rolloff: The roll-off factor $\alpha$ of the pulse. Must satisfy $0 \leq \alpha \leq 1$. The default value is `1.0`.
+        rolloff: The roll-off factor $\beta$ of the pulse. Must satisfy $0 \leq \beta \leq 1$. The default value is `1.0`.
     """
 
     rolloff: float = 1.0
@@ -54,7 +54,7 @@ class BeaulieuPulse(abc.Pulse):
         r"""
         For the Beaulieu pulse, it is given by
         $$
-            p(t) = \sinc(t) \frac{4 \lambda \pi t \sin(\pi \alpha t) + 2 \lambda^2 \cos(\pi \alpha t) - \lambda^2}{(2 \pi t)^2 + \lambda^2}.
+            p(t) = \sinc(t) \frac{4 \lambda \pi t \sin(\pi \beta t) + 2 \lambda^2 \cos(\pi \beta t) - \lambda^2}{(2 \pi t)^2 + \lambda^2}.
         $$
 
         Examples:
@@ -64,14 +64,14 @@ class BeaulieuPulse(abc.Pulse):
             ... ).round(3)
             array([0.   , 0.28 , 0.618, 0.894, 1.   , 0.894, 0.618, 0.28 , 0.   ])
         """
-        α = self.rolloff
+        β = self.rolloff
         t = np.asarray(t, dtype=float)
-        if α == 0:
+        if β == 0:
             return np.sinc(t)
-        λ = 2 * np.log(2) / α
+        λ = 2 * np.log(2) / β
         num = (
-            4 * λ * np.pi * t * np.sin(np.pi * α * t)
-            + 2 * λ**2 * np.cos(np.pi * α * t)
+            4 * λ * np.pi * t * np.sin(np.pi * β * t)
+            + 2 * λ**2 * np.cos(np.pi * β * t)
             - λ**2
         )
         den = (2 * np.pi * t) ** 2 + λ**2
@@ -86,13 +86,13 @@ class BeaulieuPulse(abc.Pulse):
             ... ))
             array([0. , 0. , 0.5, 1. , 1. , 1. , 0.5, 0. , 0. ])
         """
-        α = self.rolloff
+        β = self.rolloff
         f = np.asarray(f)
-        if α == 0:
+        if β == 0:
             return rect(f).astype(complex)
-        λ = 2 * np.log(2) / α
-        f1 = (1 - α) / 2
-        f2 = (1 + α) / 2
+        λ = 2 * np.log(2) / β
+        f1 = (1 - β) / 2
+        f2 = (1 + β) / 2
         band1 = abs(f) < f1
         band2 = (f1 <= abs(f)) * (abs(f) < 0.5)
         band3 = (0.5 <= abs(f)) * (abs(f) < f2)
@@ -106,7 +106,7 @@ class BeaulieuPulse(abc.Pulse):
         r"""
         For the Beaulieu pulse, it is given by
         $$
-            E = 1 - \frac{\alpha}{4 \ln 2}.
+            E = 1 - \frac{\beta}{4 \ln 2}.
         $$
 
         Examples:
@@ -114,15 +114,15 @@ class BeaulieuPulse(abc.Pulse):
             >>> pulse.energy()  # doctest: +FLOAT_CMP
             0.9098315599444398
         """
-        α = self.rolloff
-        return float(1 - α / (4 * np.log(2)))
+        β = self.rolloff
+        return float(1 - β / (4 * np.log(2)))
 
     def autocorrelation(self, tau: npt.ArrayLike) -> npt.NDArray[np.floating]:
         r"""
         For the Beaulieu pulse, it is given by
         $$
         \begin{aligned}
-            R(\tau) = \sinc(\tau) \( 2 \cos(\pi \alpha \tau) - 1 \)
+            R(\tau) = \sinc(\tau) \( 2 \cos(\pi \beta \tau) - 1 \)
             & + \frac{4 \lambda \( \cos(2 \pi f_1 \tau) + \cos(2 \pi f_2 \tau) \) + 4 \pi \tau \( \sin(2 \pi f_2 \tau) - \sin(2 \pi f_1 \tau) \) - 2 \lambda \cos(\pi \tau)}{4 \lambda^2 + (2 \pi \tau)^2} \\\\[1ex]
             & - \frac{4 \lambda \cos(2 \pi f_2 \tau) + 8 \pi \tau \sin(2 \pi f_2 \tau) - 2 \lambda \cos(\pi \tau) - 4 \pi \tau \sin(\pi \tau)}{\lambda^2 + (2 \pi \tau)^2}.
         \end{aligned}
@@ -135,17 +135,17 @@ class BeaulieuPulse(abc.Pulse):
             ... ).round(3)
             array([0.084, 0.341, 0.618, 0.83 , 0.91 , 0.83 , 0.618, 0.341, 0.084])
         """
-        α = self.rolloff
+        β = self.rolloff
         τ = np.asarray(tau, dtype=float)
-        if α == 0:
+        if β == 0:
             return np.sinc(τ)
-        λ = 2 * np.log(2) / α
-        f1 = (1 - α) / 2
-        f2 = (1 + α) / 2
+        λ = 2 * np.log(2) / β
+        f1 = (1 - β) / 2
+        f2 = (1 + β) / 2
         c0, s0 = np.cos(np.pi * τ), np.sin(np.pi * τ)
         c1, s1 = np.cos(2 * np.pi * f1 * τ), np.sin(2 * np.pi * f1 * τ)
         c2, s2 = np.cos(2 * np.pi * f2 * τ), np.sin(2 * np.pi * f2 * τ)
-        term0 = np.sinc(τ) * (2 * np.cos(np.pi * α * τ) - 1)
+        term0 = np.sinc(τ) * (2 * np.cos(np.pi * β * τ) - 1)
         term1 = (4 * λ * (c1 + c2) + 4 * np.pi * τ * (s2 - s1) - 2 * λ * c0) / (
             4 * λ**2 + (2 * np.pi * τ) ** 2
         )
@@ -224,27 +224,27 @@ class BeaulieuPulse(abc.Pulse):
 class _RootBeaulieuPulse(RootPulse[BeaulieuPulse]):
     @cached_property
     def _quadrature(self) -> tuple[Array1D[np.float64], Array1D[np.float64]]:
-        # Gauss–Legendre nodes and weights on [0, sqrt(α/2)], used to integrate
+        # Gauss–Legendre nodes and weights on [0, sqrt(β/2)], used to integrate
         # the outer band of the square-root spectrum after the substitution
         # f = f2 - v², which removes the square-root cusp at f = f2.
-        α = self.base_pulse.rolloff
+        β = self.base_pulse.rolloff
         nodes, weights = np.polynomial.legendre.leggauss(256)
-        v_max = np.sqrt(α / 2)
+        v_max = np.sqrt(β / 2)
         return (nodes + 1) * (v_max / 2), weights * (v_max / 2)
 
     def waveform(self, t: npt.ArrayLike) -> npt.NDArray[np.floating]:
         # The waveform is the inverse Fourier transform of the square root of
         # the spectrum of the base pulse. The bands [0, f1] and [f1, 1/2] are
         # integrated in closed form; the band [1/2, f2] is integrated numerically.
-        α = self.base_pulse.rolloff
+        β = self.base_pulse.rolloff
         t = np.asarray(t, dtype=float)
-        if α == 0:
+        if β == 0:
             return np.sinc(t)
-        b = np.log(2) / α  # half of λ
-        f1 = (1 - α) / 2
-        f2 = (1 + α) / 2
+        b = np.log(2) / β  # half of λ
+        f1 = (1 - β) / 2
+        f2 = (1 + β) / 2
         # Band [0, f1], where the square-root spectrum equals 1:
-        band1 = (1 - α) * np.sinc((1 - α) * t)
+        band1 = (1 - β) * np.sinc((1 - β) * t)
         # Band [f1, 1/2], where the square-root spectrum equals e^{-b (f - f1)}:
         num = (
             b * np.cos(2 * np.pi * f1 * t)

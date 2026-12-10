@@ -14,7 +14,7 @@ from .util import raised_cosine, rect
 @dataclass
 class RaisedCosinePulse(abc.Pulse):
     r"""
-    Raised-cosine pulse. For a given *roll-off factor* $\alpha$ satisfying $0 \leq \alpha \leq 1$, it is a [pulse](/ref/Pulse)
+    Raised-cosine pulse. For a given *roll-off factor* $\beta$ satisfying $0 \leq \beta \leq 1$, it is a [pulse](/ref/Pulse)
     with spectrum given by
     $$
         \hat{p}(f) = \begin{cases}
@@ -23,9 +23,9 @@ class RaisedCosinePulse(abc.Pulse):
             0, & \text{otherwise}.
         \end{cases}
     $$
-    where $f_1 = (1 - \alpha) / 2$ and $f_2 = (1 + \alpha) / 2$.
+    where $f_1 = (1 - \beta) / 2$ and $f_2 = (1 + \beta) / 2$.
 
-    The waveform of the raised-cosine pulse is depicted below for $\alpha = 0.25$, and for $\alpha = 0.75$.
+    The waveform of the raised-cosine pulse is depicted below for $\beta = 0.25$, and for $\beta = 0.75$.
 
     <div class="centered" markdown>
       <span>
@@ -39,11 +39,11 @@ class RaisedCosinePulse(abc.Pulse):
     For more details, see [Wikipedia: Raised-cosine filter](https://en.wikipedia.org/wiki/Raised-cosine_filter) and [Wikipedia: Root-raised-cosine filter](https://en.wikipedia.org/wiki/Root-raised-cosine_filter).
 
     Notes:
-        - For $\alpha = 0$ it reduces to the [sinc pulse](/ref/SincPulse).
-        - For $\alpha = 1$ it becomes what is known as the _full cosine roll-off pulse_.
+        - For $\beta = 0$ it reduces to the [sinc pulse](/ref/SincPulse).
+        - For $\beta = 1$ it becomes what is known as the _full cosine roll-off pulse_.
 
     Parameters:
-        rolloff: The roll-off factor $\alpha$ of the pulse. Must satisfy $0 \leq \alpha \leq 1$. The default value is `1.0`.
+        rolloff: The roll-off factor $\beta$ of the pulse. Must satisfy $0 \leq \beta \leq 1$. The default value is `1.0`.
     """
 
     rolloff: float = 1.0
@@ -55,7 +55,7 @@ class RaisedCosinePulse(abc.Pulse):
         r"""
         For the raised-cosine pulse, it is given by
         $$
-            p(t) = \sinc(t) \frac{\cos(\pi \alpha t)}{1 - (2 \alpha t)^2}.
+            p(t) = \sinc(t) \frac{\cos(\pi \beta t)}{1 - (2 \beta t)^2}.
         $$
 
         Examples:
@@ -76,24 +76,24 @@ class RaisedCosinePulse(abc.Pulse):
             ... ))
             array([0. , 0. , 0.5, 1. , 1. , 1. , 0.5, 0. , 0. ])
         """
-        α = self.rolloff
+        β = self.rolloff
         f = np.asarray(f)
-        if α == 0:
+        if β == 0:
             return rect(f).astype(complex)
-        f1 = (1 - α) / 2
-        f2 = (1 + α) / 2
+        f1 = (1 - β) / 2
+        f2 = (1 + β) / 2
         band1 = abs(f) < f1
         band2 = (f1 <= abs(f)) * (abs(f) < f2)
         spectrum = np.zeros_like(f, dtype=complex)
         spectrum[band1] = 1.0
-        spectrum[band2] = 0.5 * (1 + np.cos(np.pi * (abs(f[band2]) - f1) / α))
+        spectrum[band2] = 0.5 * (1 + np.cos(np.pi * (abs(f[band2]) - f1) / β))
         return spectrum
 
     def energy(self) -> float:
         r"""
         For the raised-cosine pulse, it is given by
         $$
-            E = 1 - \frac{\alpha}{4}.
+            E = 1 - \frac{\beta}{4}.
         $$
 
         Examples:
@@ -101,14 +101,14 @@ class RaisedCosinePulse(abc.Pulse):
             >>> pulse.energy()
             0.9375
         """
-        α = self.rolloff
-        return 1 - α / 4
+        β = self.rolloff
+        return 1 - β / 4
 
     def autocorrelation(self, tau: npt.ArrayLike) -> npt.NDArray[np.floating]:
         r"""
         For the raised-cosine pulse, it is given by
         $$
-            R(\tau) = \sinc(\tau) \frac{\cos(\pi \alpha \tau)}{1 - (2 \alpha \tau)^2} - \frac{\alpha}{4} \sinc(\alpha \tau) \frac{\cos(\pi \tau)}{1 - (\alpha \tau)^2}.
+            R(\tau) = \sinc(\tau) \frac{\cos(\pi \beta \tau)}{1 - (2 \beta \tau)^2} - \frac{\beta}{4} \sinc(\beta \tau) \frac{\cos(\pi \tau)}{1 - (\beta \tau)^2}.
         $$
 
         Examples:
@@ -118,18 +118,18 @@ class RaisedCosinePulse(abc.Pulse):
             ... ).round(3)
             array([0.06 , 0.334, 0.627, 0.853, 0.938, 0.853, 0.627, 0.334, 0.06 ])
         """
-        α = self.rolloff
+        β = self.rolloff
         tau = np.asarray(tau, dtype=float)
         scalar_input = tau.ndim == 0
         tau = np.atleast_1d(tau)
-        if α == 0:
+        if β == 0:
             result = np.sinc(tau)
             return result[0] if scalar_input else result
         with np.errstate(divide="ignore", invalid="ignore"):
-            term = np.sinc(α * tau) * np.cos(np.pi * tau) / (1 - (α * tau) ** 2)
-        singularity = np.isclose(np.abs(tau), 1 / α)
-        term[singularity] = np.cos(np.pi / α) / 2
-        result = raised_cosine(tau, α) - α / 4 * term
+            term = np.sinc(β * tau) * np.cos(np.pi * tau) / (1 - (β * tau) ** 2)
+        singularity = np.isclose(np.abs(tau), 1 / β)
+        term[singularity] = np.cos(np.pi / β) / 2
+        result = raised_cosine(tau, β) - β / 4 * term
         return result[0] if scalar_input else result
 
     def energy_spectral_density(self, f: npt.ArrayLike) -> npt.NDArray[np.floating]:
@@ -183,7 +183,7 @@ class RaisedCosinePulse(abc.Pulse):
         r"""
         For the raised-cosine pulse, the square-root version is known as the *root-raised-cosine (RRC)* pulse, whose waveform is given by
         $$
-          p(t) = \frac{\sin \( 2 \pi f_1 t \) + 4 \alpha t \cos \( 2 \pi f_2 t \)}{\pi t \( 1 - (4 \alpha t)^2 \)}.
+          p(t) = \frac{\sin \( 2 \pi f_1 t \) + 4 \beta t \cos \( 2 \pi f_2 t \)}{\pi t \( 1 - (4 \beta t)^2 \)}.
         $$
 
         Examples:
@@ -203,23 +203,23 @@ class RaisedCosinePulse(abc.Pulse):
 
 class _RootRaisedCosinePulse(RootPulse[RaisedCosinePulse]):
     def waveform(self, t: npt.ArrayLike) -> npt.NDArray[np.floating]:
-        α = self.base_pulse.rolloff
+        β = self.base_pulse.rolloff
         t = np.asarray(t, dtype=float)
         scalar_input = t.ndim == 0
         t = np.atleast_1d(t)
-        if α == 0:
+        if β == 0:
             result = np.sinc(t)
             return result[0] if scalar_input else result
-        f1 = (1 - α) / 2
-        f2 = (1 + α) / 2
-        num = np.sin(2 * np.pi * f1 * t) + 4 * α * t * np.cos(2 * np.pi * f2 * t)
-        den = np.pi * t * (1 - (4 * α * t) ** 2)
+        f1 = (1 - β) / 2
+        f2 = (1 + β) / 2
+        num = np.sin(2 * np.pi * f1 * t) + 4 * β * t * np.cos(2 * np.pi * f2 * t)
+        den = np.pi * t * (1 - (4 * β * t) ** 2)
         with np.errstate(divide="ignore", invalid="ignore"):
             waveform = num / den
         singularity = np.isclose(t, 0)
-        waveform[singularity] = 1 + α * (4 / np.pi - 1)
-        singularity = np.isclose(np.abs(t), 1 / (4 * α))
-        lhs = (1 + 2 / np.pi) * np.sin(np.pi / (4 * α))
-        rhs = (1 - 2 / np.pi) * np.cos(np.pi / (4 * α))
-        waveform[singularity] = α / np.sqrt(2) * (lhs + rhs)
+        waveform[singularity] = 1 + β * (4 / np.pi - 1)
+        singularity = np.isclose(np.abs(t), 1 / (4 * β))
+        lhs = (1 + 2 / np.pi) * np.sin(np.pi / (4 * β))
+        rhs = (1 - 2 / np.pi) * np.cos(np.pi / (4 * β))
+        waveform[singularity] = β / np.sqrt(2) * (lhs + rhs)
         return waveform[0] if scalar_input else waveform
