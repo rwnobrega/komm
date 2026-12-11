@@ -37,7 +37,7 @@ class LempelZivSSCode(abc.TokenCode[Token]):
     Parameters:
         search_size: The search buffer size $S$. Must satisfy $S \geq 1$.
         lookahead_size: The lookahead buffer size $L$. Must satisfy $L \geq 1$.
-        source_cardinality: The source cardinality $|\mathcal{X}|$. Must satisfy $|\mathcal{X}| \geq 2$.
+        source_cardinality: The source cardinality $|\mathcal{X}|$. Must satisfy $2 \leq |\mathcal{X}| \leq 256$.
         target_cardinality: The target cardinality $|\mathcal{Y}|$. Must satisfy $|\mathcal{Y}| \geq 2$. The default value is $2$ (binary).
         search_buffer: The initial state of the search buffer. Must be a 1D-array of length $S$ with elements in $\mathcal{X}$. The default value corresponds to $(0, \ldots, 0) \in \mathcal{X}^S$.
 
@@ -61,7 +61,9 @@ class LempelZivSSCode(abc.TokenCode[Token]):
     ):
         self.search_size = validate_positive_integer(search_size)
         self.lookahead_size = validate_positive_integer(lookahead_size)
-        self.source_cardinality = validate_integer(source_cardinality, low=2)
+        self.source_cardinality = validate_integer(
+            source_cardinality, low=2, high=257, rule="2 <= source_cardinality <= 256"
+        )
         self.target_cardinality = validate_integer(target_cardinality, low=2)
         if search_buffer is None:
             self.search_buffer = [0] * self.search_size

@@ -177,19 +177,23 @@ def test_lz77_invalid_construction():
             source_cardinality=2,
         )
 
-    with pytest.raises(ValueError, match="'source_cardinality' must be at least 2"):
-        komm.LempelZiv77Code(
-            search_size=4,
-            lookahead_size=4,
-            source_cardinality=1,
-        )
-
     with pytest.raises(ValueError, match="'target_cardinality' must be at least 2"):
         komm.LempelZiv77Code(
             search_size=4,
             lookahead_size=4,
             source_cardinality=2,
             target_cardinality=1,
+        )
+
+
+@pytest.mark.parametrize("source_cardinality", [1, 257])
+def test_lz77_invalid_source_cardinality(source_cardinality):
+    message = "'source_cardinality' must satisfy 2 <= source_cardinality <= 256"
+    with pytest.raises(ValueError, match=message):
+        komm.LempelZiv77Code(
+            search_size=4,
+            lookahead_size=4,
+            source_cardinality=source_cardinality,
         )
 
 
