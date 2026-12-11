@@ -48,6 +48,37 @@ def test_lz78_cover():
     np.testing.assert_equal(code.decode(code.encode(source)), source)
 
 
+def test_lz78_abrantes():
+    # [Abr00, pp. 22–23]
+    code = komm.LempelZiv78Code(3, preloaded=True)
+    alphabet = "ABC"
+    source = [alphabet.index(x) for x in "AAAABABCCAABACCAAAABC"]
+    expected = [
+        (1, "A"),
+        (4, "B"),
+        (1, "B"),
+        (3, "C"),
+        (5, "A"),
+        (7, "A"),
+        (4, "A"),
+        (2, "C"),
+    ]
+    tokens = [(p, alphabet.index(x)) for p, x in expected]
+    np.testing.assert_equal(code.source_to_tokens(source), tokens)
+    np.testing.assert_equal(code.tokens_to_source(tokens), source)
+    np.testing.assert_equal(code.decode(code.encode(source)), source)
+
+
+def test_lz78_haykin():
+    # [Hay04, Fig. 9.6, p. 580]
+    code = komm.LempelZiv78Code(2, preloaded=True)
+    source = [int(x) for x in "000101110010100101"]
+    tokens = [(1, 0), (1, 1), (4, 1), (2, 0), (4, 0), (6, 0), (6, 1)]
+    np.testing.assert_equal(code.source_to_tokens(source), tokens)
+    np.testing.assert_equal(code.tokens_to_source(tokens), source)
+    np.testing.assert_equal(code.decode(code.encode(source)), source)
+
+
 #
 def test_lz78_shor():
     # Prof. Peter Shor: Lempel–Ziv Notes - 18.310C, Spring 2010
@@ -114,12 +145,16 @@ def test_lz78_mackay(message, compressed):
 
 @pytest.mark.parametrize("source_cardinality", range(2, 21))
 @pytest.mark.parametrize("target_cardinality", range(2, 21))
-def test_lz78_general(source_cardinality, target_cardinality, rng):
-    code = komm.LempelZiv78Code(source_cardinality, target_cardinality)
+@pytest.mark.parametrize("preloaded", [False, True])
+def test_lz78_general(source_cardinality, target_cardinality, preloaded, rng):
+    code = komm.LempelZiv78Code(
+        source_cardinality, target_cardinality, preloaded=preloaded
+    )
 
     # Check code parameters
     assert code.source_cardinality == source_cardinality
     assert code.target_cardinality == target_cardinality
+    assert code.preloaded == preloaded
 
     # Encode and decode empty input
     np.testing.assert_equal(code.encode([]), [])
@@ -132,6 +167,23 @@ def test_lz78_general(source_cardinality, target_cardinality, rng):
     # Random message
     message = rng.integers(0, source_cardinality, 1000)
     np.testing.assert_equal(code.decode(code.encode(message)), message)
+
+
+@pytest.mark.parametrize("source_cardinality", [2, 3, 5, 256])
+@pytest.mark.parametrize("target_cardinality", [2, 3, 8])
+def test_lz78_preloaded_prefix(source_cardinality, target_cardinality, rng):
+    # Same as encoding the alphabet first
+    code = komm.LempelZiv78Code(source_cardinality, target_cardinality)
+    preloaded = komm.LempelZiv78Code(
+        source_cardinality, target_cardinality, preloaded=True
+    )
+    alphabet = list(range(source_cardinality))
+    source = rng.integers(0, source_cardinality, 1000).tolist()
+    tokens = code.source_to_tokens(alphabet + source)
+    assert preloaded.source_to_tokens(source) == tokens[source_cardinality:]
+    offset = code.encode(alphabet).size
+    target = code.encode(alphabet + source)[offset:]
+    np.testing.assert_equal(preloaded.encode(source), target)
 
 
 @pytest.mark.parametrize("k", range(2, 13))
@@ -187,5 +239,13 @@ def test_lz78_invalid_input():
 )
 def test_lz78_invalid_tokens(method, tokens):
     code = komm.LempelZiv78Code(source_cardinality=3)
+    with pytest.raises(ValueError, match="invalid token"):
+        getattr(code, method)(tokens)
+
+
+@pytest.mark.parametrize("method", ["tokens_to_source", "tokens_to_target"])
+@pytest.mark.parametrize("tokens", [[(4, 0)], [(1, 1), (5, 0)]])
+def test_lz78_preloaded_invalid_tokens(method, tokens):
+    code = komm.LempelZiv78Code(source_cardinality=3, preloaded=True)
     with pytest.raises(ValueError, match="invalid token"):
         getattr(code, method)(tokens)

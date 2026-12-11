@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Added parameter `preloaded` to `LempelZiv78Code`.
+
 ## v0.38.0 (2026-12-08)
 
 ### Added

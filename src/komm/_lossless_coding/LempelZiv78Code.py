@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import chain
 
 import numpy as np
@@ -18,7 +18,7 @@ class LempelZiv78Code(abc.TokenCode[Token]):
     r"""
     Lempel–Ziv 78 (LZ78 or LZ2) code. It is a lossless data compression algorithm based on a dictionary. For more details, see <cite>MacK03, Sec. 6.4</cite>, <cite>Say06, Sec. 5.4.2</cite> and <cite>CT06, Sec. 13.4.2</cite>.
 
-    Let $\mathcal{X}$ be the source alphabet. The source sequence is parsed into *phrases*, one per token, which are kept in a *dictionary* whose entry $0$ is the empty word. The token format is $(p, x)$, where $p \in [0 : i)$ is the index of the longest dictionary entry $w_p$ matching the source, $x \in \mathcal{X}$ is the source symbol following the match, and $i$ is the size of the dictionary at the moment. The phrase of a token is $w_p$ followed by $x$, with $k = |w_p| + 1$ symbols, and becomes entry $i$ of the dictionary. If no symbol follows the match, the last token is $(p, -1)$, whose phrase is $w_p$, with $k = |w_p|$ symbols.
+    Let $\mathcal{X}$ be the source alphabet. The source sequence is parsed into *phrases*, one per token, which are kept in a *dictionary* whose entry $0$ is the empty word. If the dictionary is *preloaded*, entries $1$ to $|\mathcal{X}|$ are the one-symbol words, entry $x + 1$ being $(x)$. The token format is $(p, x)$, where $p \in [0 : i)$ is the index of the longest dictionary entry $w_p$ matching the source, $x \in \mathcal{X}$ is the source symbol following the match, and $i$ is the size of the dictionary at the moment. The phrase of a token is $w_p$ followed by $x$, with $k = |w_p| + 1$ symbols, and becomes entry $i$ of the dictionary. If no symbol follows the match, the last token is $(p, -1)$, whose phrase is $w_p$, with $k = |w_p|$ symbols.
 
     Let $\mathcal{Y}$ be the target alphabet. A token is represented as a word in $\mathcal{Y}^n$, consisting of $p$ followed by $x$, where $$n = \lceil \log i \rceil + \lceil \log |\mathcal{X}| \rceil$$ and all logs are to base $|\mathcal{Y}|$. The last token $(p, -1)$ is represented by $p$ alone, with $n = \lceil \log i \rceil$. Integers are written most significant digit first.
 
@@ -28,6 +28,7 @@ class LempelZiv78Code(abc.TokenCode[Token]):
     Parameters:
         source_cardinality: The source cardinality $|\mathcal{X}|$. Must satisfy $|\mathcal{X}| \geq 2$.
         target_cardinality: The target cardinality $|\mathcal{Y}|$. Must satisfy $|\mathcal{Y}| \geq 2$. The default value is $2$ (binary).
+        preloaded: Whether the dictionary starts with the one-symbol words. The default value is `False`.
 
     Examples:
         >>> lz78 = komm.LempelZiv78Code(2)  # Binary source, binary target
@@ -36,10 +37,15 @@ class LempelZiv78Code(abc.TokenCode[Token]):
 
     source_cardinality: int
     target_cardinality: int = 2
+    preloaded: bool = field(default=False, kw_only=True)
 
     def __post_init__(self) -> None:
         self.source_cardinality = validate_integer(self.source_cardinality, low=2)
         self.target_cardinality = validate_integer(self.target_cardinality, low=2)
+
+    def _size(self, i: int) -> int:
+        # Dictionary size at the i-th token
+        return i + (self.source_cardinality + 1 if self.preloaded else 1)
 
     def source_to_tokens(self, source: npt.ArrayLike) -> list[Token]:
         r"""
@@ -53,6 +59,8 @@ class LempelZiv78Code(abc.TokenCode[Token]):
         )
         # Entry p extended by x
         children: dict[Token, int] = {}
+        if self.preloaded:
+            children = {(0, x): x + 1 for x in range(self.source_cardinality)}
         tokens: list[Token] = []
         p = 0
         for x in tqdm_chunked(source.tolist(), "Compressing LZ78"):
@@ -75,6 +83,8 @@ class LempelZiv78Code(abc.TokenCode[Token]):
         """
         calX = self.source_cardinality
         dictionary: dict[int, Word] = {0: ()}
+        if self.preloaded:
+            dictionary |= {x + 1: (x,) for x in range(calX)}
         source: list[int] = []
         for i, (p, x) in enumerate(tokens):
             pointer_only = x == -1 and p > 0 and i == len(tokens) - 1
@@ -99,9 +109,9 @@ class LempelZiv78Code(abc.TokenCode[Token]):
         target: list[int] = []
         for i, (p, x) in enumerate(tokens):
             pointer_only = x == -1 and p > 0 and i == len(tokens) - 1
-            if not (0 <= p <= i and (0 <= x < calX or pointer_only)):
+            if not (0 <= p < self._size(i) and (0 <= x < calX or pointer_only)):
                 raise ValueError(f"invalid token: {(p, x)}")
-            k = ceil_log(i + 1, calY)
+            k = ceil_log(self._size(i), calY)
             target.extend(integer_to_symbols(p, base=calY, width=k))
             if x >= 0:
                 target.extend(integer_to_symbols(x, base=calY, width=M))
@@ -125,7 +135,7 @@ class LempelZiv78Code(abc.TokenCode[Token]):
         it = iter(target.tolist())
         for first in it:
             symbols = chain([first], it)
-            k = ceil_log(len(tokens) + 1, calY)
+            k = ceil_log(self._size(len(tokens)), calY)
             p = symbols_to_integer(take(symbols, k), base=calY)
             head = next(symbols, None)
             if head is None:  # Last token may lack symbol
