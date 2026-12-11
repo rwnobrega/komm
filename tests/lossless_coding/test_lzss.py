@@ -166,17 +166,41 @@ def test_lzss_invalid_source_cardinality(source_cardinality):
         )
 
 
-def test_lzss_invalid_construction_search_buffer():
-    komm.LempelZivSSCode(
-        search_size=4,
-        lookahead_size=3,
-        source_cardinality=2,
-        search_buffer=[0, 0, 0, 0],
-    )
-    with pytest.raises(ValueError, match="length of 'search_buffer' must"):
+@pytest.mark.parametrize(
+    "search_buffer, error, message",
+    [
+        (
+            [0, 0, 0],
+            ValueError,
+            "'search_buffer' must have shape (4,) (got (3,))",
+        ),
+        (
+            [[0], [0], [0], [0]],
+            ValueError,
+            "'search_buffer' must have shape (4,) (got (4, 1))",
+        ),
+        (
+            [0, 0, 0, 256],
+            ValueError,
+            "elements of 'search_buffer' must be in [0:256)",
+        ),
+        (
+            [0, 0, 0, -1],
+            ValueError,
+            "elements of 'search_buffer' must be in [0:256)",
+        ),
+        (
+            [0.0, 0.0, 0.0, 1.0],
+            TypeError,
+            "'search_buffer' must contain only integers",
+        ),
+    ],
+)
+def test_lzss_invalid_search_buffer(search_buffer, error, message):
+    with pytest.raises(error, match=escape(message)):
         komm.LempelZivSSCode(
             search_size=4,
             lookahead_size=3,
             source_cardinality=2,
-            search_buffer=[0, 0, 0],
+            search_buffer=search_buffer,
         )

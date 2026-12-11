@@ -39,7 +39,7 @@ class LempelZivSSCode(abc.TokenCode[Token]):
         lookahead_size: The lookahead buffer size $L$. Must satisfy $L \geq 1$.
         source_cardinality: The source cardinality $|\mathcal{X}|$. Must satisfy $2 \leq |\mathcal{X}| \leq 256$.
         target_cardinality: The target cardinality $|\mathcal{Y}|$. Must satisfy $|\mathcal{Y}| \geq 2$. The default value is $2$ (binary).
-        search_buffer: The initial state of the search buffer. Must be a 1D-array of length $S$ with elements in $\mathcal{X}$. The default value corresponds to $(0, \ldots, 0) \in \mathcal{X}^S$.
+        search_buffer: The initial state of the search buffer. Must be a 1D-array of length $S$ with elements in $[0 : 256)$. Elements outside $\mathcal{X}$ never match the source, so they emulate an empty buffer. The default value corresponds to $(0, \ldots, 0) \in \mathcal{X}^S$.
 
     Examples:
         >>> lzss = komm.LempelZivSSCode(
@@ -68,12 +68,9 @@ class LempelZivSSCode(abc.TokenCode[Token]):
         if search_buffer is None:
             self.search_buffer = [0] * self.search_size
         else:
-            self.search_buffer = np.asarray(search_buffer, dtype=int).tolist()
-            if len(self.search_buffer) != self.search_size:
-                raise ValueError(
-                    "length of 'search_buffer' must be S ="
-                    f" {self.search_size} (got {len(self.search_buffer)})"
-                )
+            self.search_buffer = validate_integer_array(
+                search_buffer, low=0, high=256, shape=(self.search_size,)
+            ).tolist()
 
     def __repr__(self) -> str:
         args = ", ".join([
