@@ -8,7 +8,7 @@
 
 ### Fixed
 
-- Fixed `ExhaustiveCodewordDecoder`, whose ties favored the all-zero message.
+- Fixed `ExhaustiveCodewordDecoder` and `TrellisCodewordDecoder`, whose ties favored the all-zero message.
 
 ## v0.38.0 (2026-12-08)
 

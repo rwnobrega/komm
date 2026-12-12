@@ -6,6 +6,7 @@ import numpy.typing as npt
 
 from .. import abc
 from .._util.decorators import blockwise, chunkwise
+from .._util.matrices import matmul
 from .._util.validators import (
     validate_binary_array,
     validate_decision_type,
@@ -18,6 +19,8 @@ from .util import branch_costs
 class TrellisCodewordDecoder(abc.CodewordDecoder[abc.BlockCode]):
     r"""
     Trellis codeword decoder for general [block codes](/ref/BlockCode). This decoder runs the [Viterbi algorithm](/ref/Trellis#viterbi) on the [minimal trellis](/ref/BlockCode#minimal_trellis) of the code to find the maximum-likelihood (ML) codeword, which is also the maximum a posteriori (MAP) codeword when messages are equiprobable. For more details, see <cite>LC04, Sec. 14.1</cite> and <cite>MacK03, Ch. 25</cite>.
+
+    Ties are broken so that the error probability does not depend on the transmitted codeword.
 
     Compared with the [exhaustive codeword decoder](/ref/ExhaustiveCodewordDecoder), its cost grows with the width of the trellis, instead of with the number of codewords.
 
@@ -36,6 +39,8 @@ class TrellisCodewordDecoder(abc.CodewordDecoder[abc.BlockCode]):
     def __post_init__(self) -> None:
         self.input_type = validate_decision_type(self.input_type)
         self._trellis = self.code.minimal_trellis()
+        G = self.code.generator_matrix
+        self._projector = matmul(self.code.generator_matrix_right_inverse, G)
         # About 64 MiB of decisions and metrics
         section_bytes = int(self._trellis.widths.max()) + 8 * 2
         self._chunk_size = max(1, 2**26 // (len(self._trellis) * section_bytes))
@@ -61,9 +66,10 @@ class TrellisCodewordDecoder(abc.CodewordDecoder[abc.BlockCode]):
         @blockwise(self.code.length)
         @chunkwise(self._chunk_size, "Decoding with Viterbi algorithm")
         def decode_to_codeword(x: npt.NDArray[np.floating]):
-            branch_metrics = branch_costs(x[..., np.newaxis])
+            shift = matmul((x < 0).astype(int), self._projector)
+            branch_metrics = branch_costs(np.where(shift, -x, x)[..., np.newaxis])
             v_hat = self._trellis.viterbi(branch_metrics)
-            return v_hat
+            return v_hat ^ shift
 
         if self.input_type == "hard":
             return decode_to_codeword((-1.0) ** validate_binary_array(input))

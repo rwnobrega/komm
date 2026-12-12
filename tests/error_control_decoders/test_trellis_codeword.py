@@ -40,3 +40,18 @@ def test_trellis_codeword_exhaustive(code, rng):
         np.count_nonzero(v_hat != r, axis=-1),
         np.count_nonzero(v_ml != r, axis=-1),
     )
+
+
+@pytest.mark.parametrize(
+    "code", [komm.HammingCode(3, extended=True), komm.ReedMullerCode(4, 1)]
+)
+@pytest.mark.parametrize("input_type", ["hard", "soft"])
+def test_trellis_codeword_shift(code, input_type, rng):
+    # Adding a codeword adds its message
+    decoder = komm.TrellisCodewordDecoder(code, input_type=input_type)
+    u = rng.integers(2, size=(1000, code.dimension))
+    r = rng.integers(2, size=(1000, code.length))
+    r_shift = (r + code.encode(u)) % 2
+    if input_type == "soft":  # Equal magnitudes, as in the BSC
+        r, r_shift = (-1.0) ** r, (-1.0) ** r_shift
+    np.testing.assert_equal(decoder.decode(r_shift), (decoder.decode(r) + u) % 2)
