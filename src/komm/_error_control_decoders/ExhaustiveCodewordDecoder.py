@@ -6,6 +6,7 @@ import numpy.typing as npt
 
 from .. import abc
 from .._util.decorators import blockwise, chunkwise
+from .._util.matrices import matmul
 from .._util.validators import (
     validate_binary_array,
     validate_decision_type,
@@ -18,6 +19,8 @@ from .util import codeword_correlations
 class ExhaustiveCodewordDecoder(abc.CodewordDecoder[abc.BlockCode]):
     r"""
     Exhaustive codeword decoder for general [block codes](/ref/BlockCode). This decoder implements a brute-force search over all possible codewords to find the one that is closest (in terms of Hamming distance, for hard-decision decoding, or Euclidean distance, for soft-decision decoding) to the received word. This is the maximum-likelihood (ML) codeword, which is also the maximum a posteriori (MAP) codeword when messages are equiprobable. For more details, see <cite>MacK03, Sec. 25.1</cite>.
+
+    Ties are broken so that the error probability does not depend on the transmitted codeword.
 
     Parameters:
         code: The block code to be used for decoding.
@@ -36,6 +39,8 @@ class ExhaustiveCodewordDecoder(abc.CodewordDecoder[abc.BlockCode]):
         k = self.code.dimension
         self._codewords = self.code.codewords()
         self._polar = (-1.0) ** self._codewords
+        G = self.code.generator_matrix
+        self._projector = matmul(self.code.generator_matrix_right_inverse, G)
         # About 64 MiB of metrics
         self._chunk_size = max(1, 2**26 // (8 * 2**k))
 
@@ -60,9 +65,10 @@ class ExhaustiveCodewordDecoder(abc.CodewordDecoder[abc.BlockCode]):
         @blockwise(self.code.length)
         @chunkwise(self._chunk_size, "Decoding with exhaustive codeword algorithm")
         def decode_to_codeword(x: npt.NDArray[np.floating]):
-            metrics = codeword_correlations(x, self._polar)
+            shift = matmul((x < 0).astype(int), self._projector)
+            metrics = codeword_correlations(np.where(shift, -x, x), self._polar)
             v_hat = self._codewords[np.argmax(metrics, axis=-1)]
-            return v_hat
+            return v_hat ^ shift
 
         if self.input_type == "hard":
             return decode_to_codeword((-1.0) ** validate_binary_array(input))

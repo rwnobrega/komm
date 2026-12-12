@@ -6,6 +6,10 @@
 
 - Added parameter `preloaded` to `LempelZiv78Code`.
 
+### Fixed
+
+- Fixed `ExhaustiveCodewordDecoder`, whose ties favored the all-zero message.
+
 ## v0.38.0 (2026-12-08)
 
 ### Added
