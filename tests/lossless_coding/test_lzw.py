@@ -50,6 +50,18 @@ def test_lzw_literature(alphabet, message, dict_size):
     np.testing.assert_equal(code.decode(compressed), message)
 
 
+def test_lzw_abrantes():
+    # [Abr00, Table III, p. 28]
+    code = komm.LempelZivWelchCode(3)
+    alphabet = "ABC"
+    source = [alphabet.index(x) for x in "AAAABABCCAABACCAAAABC"]
+    # Unlike the book, indices start at 0
+    tokens = [p - 1 for p in [1, 4, 1, 2, 6, 3, 3, 4, 7, 9, 5, 8]]
+    np.testing.assert_equal(code.source_to_tokens(source), tokens)
+    np.testing.assert_equal(code.tokens_to_source(tokens), source)
+    np.testing.assert_equal(code.decode(code.encode(source)), source)
+
+
 @pytest.mark.parametrize("source_cardinality", range(2, 21))
 @pytest.mark.parametrize("target_cardinality", range(2, 21))
 def test_lzw_encode_decode(source_cardinality, target_cardinality, rng):
