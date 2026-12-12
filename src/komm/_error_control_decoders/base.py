@@ -15,7 +15,7 @@ class BlockDecoder(ABC, Generic[T]):
     @abstractmethod
     def decode(self, input: npt.ArrayLike) -> npt.NDArray[np.integer | np.floating]:
         r"""
-        Decode received words. This method takes one or more sequences of received words and returns their corresponding estimated message sequences.
+        Decodes received words. This method takes one or more sequences of received words and returns their corresponding estimated message sequences.
 
         Parameters:
             input: The input sequence(s). Can be either a single sequence whose length is a multiple of $n$, or a multidimensional array where the last dimension is a multiple of $n$.
@@ -32,7 +32,7 @@ class CodewordDecoder(BlockDecoder[T]):
         self, input: npt.ArrayLike
     ) -> npt.NDArray[np.integer | np.floating]:
         r"""
-        Decode received words to estimates of the $n$ code bits. This method takes one or more sequences of received words and returns their corresponding estimated sequences. Depending on the decoder, the estimates may be bits, erasure-marked bits, or [L-values](/conventions#l-values), and need not form a valid codeword.
+        Decodes received words to estimates of the $n$ code bits. This method takes one or more sequences of received words and returns their corresponding estimated sequences. Depending on the decoder, the estimates may be bits, erasure-marked bits, or [L-values](/conventions#l-values), and need not form a valid codeword.
 
         Parameters:
             input: The input sequence(s). Can be either a single sequence whose length is a multiple of $n$, or a multidimensional array where the last dimension is a multiple of $n$.

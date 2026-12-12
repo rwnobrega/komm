@@ -13,35 +13,35 @@ class Pulse(ABC):
     @abstractmethod
     def waveform(self, t: npt.ArrayLike) -> npt.NDArray[np.floating]:
         r"""
-        The waveform $p(t)$ of the pulse.
+        Returns the waveform $p(t)$ of the pulse.
         """
         raise NotImplementedError
 
     @abstractmethod
     def spectrum(self, f: npt.ArrayLike) -> npt.NDArray[np.complexfloating]:
         r"""
-        The spectrum $\hat{p}(f)$ of the pulse.
+        Returns the spectrum $\hat{p}(f)$ of the pulse.
         """
         raise NotImplementedError
 
     @abstractmethod
     def energy(self) -> float:
         r"""
-        The energy $E$ of the pulse.
+        Returns the energy $E$ of the pulse.
         """
         raise NotImplementedError
 
     @abstractmethod
     def autocorrelation(self, tau: npt.ArrayLike) -> npt.NDArray[np.floating]:
         r"""
-        The autocorrelation function $R(\tau)$ of the pulse.
+        Returns the autocorrelation function $R(\tau)$ of the pulse.
         """
         raise NotImplementedError
 
     @abstractmethod
     def energy_spectral_density(self, f: npt.ArrayLike) -> npt.NDArray[np.floating]:
         r"""
-        The energy spectral density $S(f)$ of the pulse.
+        Returns the energy spectral density $S(f)$ of the pulse.
         """
         raise NotImplementedError
 

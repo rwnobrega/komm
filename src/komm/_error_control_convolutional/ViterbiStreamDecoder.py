@@ -21,7 +21,7 @@ from ..types import Array1D
 @dataclass
 class ViterbiStreamDecoder:
     r"""
-    Convolutional stream decoder using Viterbi algorithm. Decode a (hard or soft) bit stream given a [convolutional code](/ref/ConvolutionalCode), assuming a traceback length (path memory) of $\tau$. At time $t$, the decoder chooses the survivor with best metric and outputs its information bits from time $t - \tau$. The output stream has a delay equal to $k \tau$, where $k$ is the number of input bits of the convolutional code. As a rule of thumb, the traceback length is chosen as $\tau = 5\mu$, where $\mu$ is the memory order of the convolutional code. For more details, see <cite>LC04, Sec. 12.4</cite>.
+    Convolutional stream decoder using Viterbi algorithm. It decodes a (hard or soft) bit stream given a [convolutional code](/ref/ConvolutionalCode), assuming a traceback length (path memory) of $\tau$. At time $t$, the decoder chooses the survivor with best metric and outputs its information bits from time $t - \tau$. The output stream has a delay equal to $k \tau$, where $k$ is the number of input bits of the convolutional code. As a rule of thumb, the traceback length is chosen as $\tau = 5\mu$, where $\mu$ is the memory order of the convolutional code. For more details, see <cite>LC04, Sec. 12.4</cite>.
 
     Parameters:
         convolutional_code: The convolutional code.
@@ -71,6 +71,8 @@ class ViterbiStreamDecoder:
 
     def decode(self, input: npt.ArrayLike) -> Array1D[np.integer]:
         r"""
+        Decodes the next segment of the bit stream.
+
         Parameters:
             input: The (hard or soft) bit sequence to be decoded. Must be a 1D-array whose length is a multiple of $n$, the number of output bits of the convolutional code.
 

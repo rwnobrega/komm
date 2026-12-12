@@ -95,7 +95,7 @@ class ReedMullerCode(BlockCode):
     @cache
     def reed_partitions(self) -> list[Array2D[np.integer]]:
         r"""
-        The Reed partitions of the code. See <cite>LC04, Sec. 4.3</cite>.
+        Returns the Reed partitions of the code. See <cite>LC04, Sec. 4.3</cite>.
 
         Examples:
             >>> code = komm.ReedMullerCode(4, 2)

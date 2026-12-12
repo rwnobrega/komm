@@ -46,7 +46,7 @@ class ConvolutionalCode(ABC):
     @abstractmethod
     def generator_matrix(self) -> Array2D[np.object_]:
         r"""
-        Returns the (transform-domain) *generator matrix* (also known as *transfer function matrix*) $G(D)$ of the encoder. This is a $k \times n$ array of [binary polynomial fractions](/ref/BinaryPolynomialFraction).
+        The (transform-domain) *generator matrix* (also known as *transfer function matrix*) $G(D)$ of the encoder. This is a $k \times n$ array of [binary polynomial fractions](/ref/BinaryPolynomialFraction).
         """
         raise NotImplementedError
 

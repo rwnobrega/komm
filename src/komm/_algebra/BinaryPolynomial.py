@@ -244,7 +244,7 @@ class BinaryPolynomial:
 
     def is_irreducible(self) -> bool:
         r"""
-        Checks whether the binary polynomial is irreducible. A binary polynomial is *irreducible* if it is not divisible by any other nonconstant binary polynomial of smaller degree.
+        Returns whether the binary polynomial is irreducible. A binary polynomial is *irreducible* if it is not divisible by any other nonconstant binary polynomial of smaller degree.
 
         This method checks the irreducibility using [Rabin's irreducibility test](https://en.wikipedia.org/wiki/Factorization_of_polynomials_over_finite_fields#Rabin's_test_of_irreducibility).
 
@@ -272,7 +272,7 @@ class BinaryPolynomial:
 
     def is_primitive(self) -> bool:
         r"""
-        Checks whether the binary polynomial is primitive. A binary polynomial of degree $m$ is *primitive* if it is irreducible and if the smallest positive integer $n$ such that the polynomial divides $X^n + 1$ is $n = 2^m - 1$.
+        Returns whether the binary polynomial is primitive. A binary polynomial of degree $m$ is *primitive* if it is irreducible and if the smallest positive integer $n$ such that the polynomial divides $X^n + 1$ is $n = 2^m - 1$.
 
         Returns:
             result: `True`, if the binary polynomial is primitive; `False`, otherwise.
