@@ -97,23 +97,22 @@ def cumulative_code(
     pmf: Array1D[np.floating],
     lengths: Array1D[np.integer],
 ) -> list[Word]:
-    pbar = tqdm_bar(pmf.size, "Generating Shannon code")
     # Exact sums, slack of epsilon per symbol.
     eps = Fraction(np.finfo(float).eps)
     slack = min(pmf.size * eps, Fraction(float(pmf.min())) / 2)
     codewords: list[Word] = [()] * pmf.size
     total = end = Fraction(0)
-    for x, p in sorted(enumerate(pmf), key=itemgetter(1), reverse=True):
-        length = int(lengths[x])
-        # Clamp, since float sums may exceed one.
-        value = min(floor((total + slack) * 2**length), 2**length - 1)
-        if not value >= end * 2**length:
-            raise ValueError("'pmf' must sum to 1.0")
-        codewords[x] = integer_to_symbols(value, base=2, width=length)
-        total += Fraction(float(p))
-        end = Fraction(value + 1, 2**length)
-        pbar.update()
-    pbar.close()
+    with tqdm_bar(pmf.size, "Generating Shannon code") as pbar:
+        for x, p in sorted(enumerate(pmf), key=itemgetter(1), reverse=True):
+            length = int(lengths[x])
+            # Clamp, since float sums may exceed one.
+            value = min(floor((total + slack) * 2**length), 2**length - 1)
+            if not value >= end * 2**length:
+                raise ValueError("'pmf' must sum to 1.0")
+            codewords[x] = integer_to_symbols(value, base=2, width=length)
+            total += Fraction(float(p))
+            end = Fraction(value + 1, 2**length)
+            pbar.update()
     return codewords
 
 
