@@ -105,6 +105,7 @@ from ._lossless_coding.LempelZivSSCode import LempelZivSSCode
 from ._lossless_coding.LempelZivWelchCode import LempelZivWelchCode
 from ._lossless_coding.RunLengthCode import RunLengthCode
 from ._lossless_coding.ShannonCode import ShannonCode
+from ._lossless_coding.ShannonFanoEliasCode import ShannonFanoEliasCode
 from ._lossless_coding.SymbolCode import SymbolCode
 from ._lossless_coding.TruncatedBinaryCode import TruncatedBinaryCode
 from ._lossless_coding.TunstallCode import TunstallCode
@@ -243,6 +244,7 @@ __all__ = [
     "LempelZivWelchCode",
     "RunLengthCode",
     "ShannonCode",
+    "ShannonFanoEliasCode",
     "SymbolCode",
     "TruncatedBinaryCode",
     "TunstallCode",

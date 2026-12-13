@@ -6,6 +6,8 @@
 
 - Added parameter `preloaded` to `LempelZiv78Code`.
 
+- Implemented [Shannon–Fano–Elias code](https://komm.dev/ref/ShannonFanoEliasCode).
+
 ### Fixed
 
 - Fixed `ExhaustiveCodewordDecoder` and `TrellisCodewordDecoder`, whose ties favored the all-zero message.

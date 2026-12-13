@@ -73,6 +73,7 @@ Lossless coding:
     - SymbolCode
     - ShannonCode
     - FanoCode
+    - ShannonFanoEliasCode
     - HuffmanCode
     - TruncatedBinaryCode
     - FixedToVariableCode

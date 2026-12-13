@@ -17,6 +17,7 @@ from .util import extended_pmf
         komm.HuffmanCode([0.2, 0.4, 0.2, 0.1, 0.1]),
         komm.FanoCode([0.2, 0.4, 0.2, 0.1, 0.1]),
         komm.ShannonCode([0.2, 0.4, 0.2, 0.1, 0.1]),
+        komm.ShannonFanoEliasCode([0.2, 0.4, 0.2, 0.1, 0.1]),
         komm.TruncatedBinaryCode(5),
     ],
     ids=lambda code: type(code).__name__,
@@ -35,6 +36,7 @@ def code(request: pytest.FixtureRequest):
         partial(komm.FanoCode, assignment="canonical"),
         partial(komm.ShannonCode, assignment="cumulative"),
         partial(komm.ShannonCode, assignment="canonical"),
+        partial(komm.ShannonFanoEliasCode),
     ],
     ids=[
         "HuffmanCode-high-tree",
@@ -45,6 +47,7 @@ def code(request: pytest.FixtureRequest):
         "FanoCode-canonical",
         "ShannonCode-cumulative",
         "ShannonCode-canonical",
+        "ShannonFanoEliasCode",
     ],
 )
 def constructor(request: pytest.FixtureRequest):
@@ -63,6 +66,8 @@ def test_symbol_codes_encode_decode(code: komm.abc.SymbolCode, rng):
 @pytest.mark.parametrize("S", range(2, 7))
 @pytest.mark.parametrize("k", range(1, 4))
 def test_symbol_codes_random_pmf(constructor, S, k, rng):
+    # Shannon–Fano–Elias spends one bit more
+    excess = 2 if constructor.func is komm.ShannonFanoEliasCode else 1
     # Extended source of order k
     for _ in range(10):
         pmf = rng.dirichlet(np.ones(S))
@@ -72,7 +77,7 @@ def test_symbol_codes_random_pmf(constructor, S, k, rng):
         rate = code.average_length(pmf_k) / k
         assert is_prefix_free(code.codewords)
         assert code.kraft_parameter() <= 1
-        assert entropy <= rate <= entropy + 1 / k
+        assert entropy <= rate <= entropy + excess / k
         pmf1_k = extended_pmf(rng.permutation(pmf), k)
         code1: komm.abc.SymbolCode = constructor(pmf1_k)
         np.testing.assert_allclose(rate, code1.average_length(pmf1_k) / k)
@@ -104,7 +109,7 @@ def test_symbol_codes_random_single(constructor, S, k, rng):
 
 @pytest.mark.parametrize("S", range(2, 7))
 def test_symbol_codes_deterministic(constructor, S):
-    if constructor.func is komm.ShannonCode:
+    if constructor.func in (komm.ShannonCode, komm.ShannonFanoEliasCode):
         return
     for i in range(S):
         pmf = np.eye(S)[i]
