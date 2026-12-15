@@ -16,6 +16,8 @@ class LFSRSequence(BinarySequence):
 
     The start state of the machine is specified by the so called *start state polynomial*. More specifically, the coefficient of $X^i$ in the start state polynomial is equal to the initial value of bit $i$ of the LFSR. For more details, see [Wikipedia: Linear-feedback shift register](https://en.wikipedia.org/wiki/Linear-feedback_shift_register) and [Wikipedia: Maximum-length sequence](https://en.wikipedia.org/wiki/Maximum_length_sequence).
 
+    The output of the LFSR is periodic, and this class takes exactly one period. Its length $L$ is at most $2^n - 1$, with equality if and only if $p(X)$ is primitive.
+
     The default constructor of this takes the following parameters:
 
     Parameters:

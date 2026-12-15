@@ -12,6 +12,8 @@
 
 - Fixed `ExhaustiveCodewordDecoder` and `TrellisCodewordDecoder`, whose ties favored the all-zero message.
 
+- Fixed the length of `LFSRSequence` for non-primitive feedback polynomials.
+
 ## v0.38.0 (2026-12-08)
 
 ### Added

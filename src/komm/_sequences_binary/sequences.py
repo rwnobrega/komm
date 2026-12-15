@@ -32,7 +32,7 @@ def lfsr_sequence(
 ) -> Array1D[np.integer]:
     n = feedback_polynomial.degree
     taps = (feedback_polynomial + BinaryPolynomial(1)).exponents()
-    length = 2**n - 1
+    length = 2**n - 1 + n
     sequence = np.empty(length, dtype=int)
     sequence[:n] = start_state_polynomial.coefficients(width=n)[::-1]
     # Since p(X)^2 = p(X^2), tap positions can be doubled
@@ -43,4 +43,6 @@ def lfsr_sequence(
         stop = min(k + taps[0] * s, length)
         sequence[k:stop] = sum(sequence[k - s * i : stop - s * i] for i in taps) % 2
         k = stop
-    return sequence
+    data = sequence.astype(np.uint8).tobytes()
+    period = data.index(data[:n], 1)
+    return sequence[:period]
