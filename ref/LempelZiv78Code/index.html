@@ -2990,8 +2990,6 @@
       
         
       
-        
-      
     
     
     
@@ -3106,34 +3104,6 @@
     
   
     FanoCode
-  
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-              
-            
-              
-                
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="../ShannonFanoEliasCode/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-    ShannonFanoEliasCode
   
 
     
@@ -6563,7 +6533,7 @@
 
 
 
-<div><a href="https://github.com/rwnobrega/komm/blob/v0.38.0/src/komm/_lossless_coding/LempelZiv78Code.py#L16-L172" title="View source" class="md-content__button md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 3a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2H3v2h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2v-2H8v-5a2 2 0 0 0-2-2 2 2 0 0 0 2-2V5h2V3m6 0a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1v2h-1a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2v-2h2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5h-2V3z"/></svg></a></div>
+<div><a href="https://github.com/rwnobrega/komm/blob/v0.38.0/src/komm/_lossless_coding/LempelZiv78Code.py#L16-L162" title="View source" class="md-content__button md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 3a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2H3v2h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2v-2H8v-5a2 2 0 0 0-2-2 2 2 0 0 0 2-2V5h2V3m6 0a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1v2h-1a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2v-2h2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5h-2V3z"/></svg></a></div>
 
 <h1 id="kommlempelziv78code">komm.LempelZiv78Code</h1>
 
@@ -6578,7 +6548,7 @@
 
 
         <p>Lempel–Ziv 78 (LZ78 or LZ2) code. It is a lossless data compression algorithm based on a dictionary. For more details, see <cite><abbr title="David J. C. MacKay. Information Theory, Inference, and Learning Algorithms. Cambridge University Press, 2003. ISBN 978-0521642989.">MacK03</abbr>, Sec. 6.4</cite>, <cite><abbr title="Khalid Sayood. Introduction to Data Compression. Elsevier, 3rd edition, 2006. ISBN 978-0126208627.">Say06</abbr>, Sec. 5.4.2</cite> and <cite><abbr title="Thomas M. Cover and Joy A. Thomas. Elements of Information Theory. Wiley-Interscience, 2nd edition, 2006. ISBN 978-0471241959.">CT06</abbr>, Sec. 13.4.2</cite>.</p>
-<p>Let $\mathcal{X}$ be the source alphabet. The source sequence is parsed into <em>phrases</em>, one per token, which are kept in a <em>dictionary</em> whose entry $0$ is the empty word. If the dictionary is <em>preloaded</em>, entries $1$ to $|\mathcal{X}|$ are the one-symbol words, entry $x + 1$ being $(x)$. The token format is $(p, x)$, where $p \in [0 : i)$ is the index of the longest dictionary entry $w_p$ matching the source, $x \in \mathcal{X}$ is the source symbol following the match, and $i$ is the size of the dictionary at the moment. The phrase of a token is $w_p$ followed by $x$, with $k = |w_p| + 1$ symbols, and becomes entry $i$ of the dictionary. If no symbol follows the match, the last token is $(p, -1)$, whose phrase is $w_p$, with $k = |w_p|$ symbols.</p>
+<p>Let $\mathcal{X}$ be the source alphabet. The source sequence is parsed into <em>phrases</em>, one per token, which are kept in a <em>dictionary</em> whose entry $0$ is the empty word. The token format is $(p, x)$, where $p \in [0 : i)$ is the index of the longest dictionary entry $w_p$ matching the source, $x \in \mathcal{X}$ is the source symbol following the match, and $i$ is the size of the dictionary at the moment. The phrase of a token is $w_p$ followed by $x$, with $k = |w_p| + 1$ symbols, and becomes entry $i$ of the dictionary. If no symbol follows the match, the last token is $(p, -1)$, whose phrase is $w_p$, with $k = |w_p|$ symbols.</p>
 <p>Let $\mathcal{Y}$ be the target alphabet. A token is represented as a word in $\mathcal{Y}^n$, consisting of $p$ followed by $x$, where $$n = \lceil \log i \rceil + \lceil \log |\mathcal{X}| \rceil$$ and all logs are to base $|\mathcal{Y}|$. The last token $(p, -1)$ is represented by $p$ alone, with $n = \lceil \log i \rceil$. Integers are written most significant digit first.</p>
 
 
@@ -6602,14 +6572,6 @@
         –
         <div class="doc-md-description">
           <p>The target cardinality $|\mathcal{Y}|$. Must satisfy $|\mathcal{Y}| \geq 2$. The default value is $2$ (binary).</p>
-        </div>
-      </li>
-      <li class="field-body">
-        <b><code>preloaded</code></b>
-            <span class="doc-param-annotation">(<code><span title="bool">bool</span></code>)</span>
-        –
-        <div class="doc-md-description">
-          <p>Whether the dictionary starts with the one-symbol words. The default value is <code>False</code>.</p>
         </div>
       </li>
   </ul>
