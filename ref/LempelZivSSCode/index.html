@@ -2990,6 +2990,8 @@
       
         
       
+        
+      
     
     
     
@@ -3104,6 +3106,34 @@
     
   
     FanoCode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ShannonFanoEliasCode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ShannonFanoEliasCode
   
 
     
@@ -6577,7 +6607,7 @@
 
 
 
-<div><a href="https://github.com/rwnobrega/komm/blob/v0.37.0/src/komm/_lossless_coding/LempelZivSSCode.py#L26-L256" title="View source" class="md-content__button md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 3a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2H3v2h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2v-2H8v-5a2 2 0 0 0-2-2 2 2 0 0 0 2-2V5h2V3m6 0a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1v2h-1a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2v-2h2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5h-2V3z"/></svg></a></div>
+<div><a href="https://github.com/rwnobrega/komm/blob/v0.37.0/src/komm/_lossless_coding/LempelZivSSCode.py#L26-L255" title="View source" class="md-content__button md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 3a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2H3v2h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2v-2H8v-5a2 2 0 0 0-2-2 2 2 0 0 0 2-2V5h2V3m6 0a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1v2h-1a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2v-2h2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5h-2V3z"/></svg></a></div>
 
 <h1 id="kommlempelzivsscode">komm.LempelZivSSCode</h1>
 
@@ -6623,7 +6653,7 @@
             <span class="doc-param-annotation">(<code><span title="int">int</span></code>)</span>
         –
         <div class="doc-md-description">
-          <p>The source cardinality $|\mathcal{X}|$. Must satisfy $|\mathcal{X}| \geq 2$.</p>
+          <p>The source cardinality $|\mathcal{X}|$. Must satisfy $2 \leq |\mathcal{X}| \leq 256$.</p>
         </div>
       </li>
       <li class="field-body">
@@ -6639,7 +6669,7 @@
             <span class="doc-param-annotation">(<code><span title="numpy.typing.ArrayLike">ArrayLike</span> | None</code>)</span>
         –
         <div class="doc-md-description">
-          <p>The initial state of the search buffer. Must be a 1D-array of length $S$ with elements in $\mathcal{X}$. The default value corresponds to $(0, \ldots, 0) \in \mathcal{X}^S$.</p>
+          <p>The initial state of the search buffer. Must be a 1D-array of length $S$ with elements in $[0 : 256)$. Elements outside $\mathcal{X}$ never match the source, so they emulate an empty buffer. The default value corresponds to $(0, \ldots, 0) \in \mathcal{X}^S$.</p>
         </div>
       </li>
   </ul>

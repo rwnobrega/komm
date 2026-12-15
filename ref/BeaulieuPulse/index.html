@@ -2988,6 +2988,8 @@
       
         
       
+        
+      
     
     
     
@@ -3102,6 +3104,34 @@
     
   
     FanoCode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ShannonFanoEliasCode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ShannonFanoEliasCode
   
 
     
@@ -6659,7 +6689,7 @@ where $f_1 = (1 - \beta) / 2$, $f_2 = (1 + \beta) / 2$, and $\lambda = (2 \ln 2)
 
   <div class="doc doc-contents ">
 
-        <p>The waveform $p(t)$ of the pulse.</p>
+        <p>Returns the waveform $p(t)$ of the pulse.</p>
 <p>For the Beaulieu pulse, it is given by
 $$
     p(t) = \sinc(t) \frac{4 \lambda \pi t \sin(\pi \beta t) + 2 \lambda^2 \cos(\pi \beta t) - \lambda^2}{(2 \pi t)^2 + \lambda^2}.
@@ -6699,7 +6729,7 @@ pulse.waveform(
 
   <div class="doc doc-contents ">
 
-        <p>The spectrum $\hat{p}(f)$ of the pulse.</p>
+        <p>Returns the spectrum $\hat{p}(f)$ of the pulse.</p>
 
 
 <p><span class="doc-section-title">Examples:</span></p>
@@ -6735,7 +6765,7 @@ np.abs(pulse.spectrum(
 
   <div class="doc doc-contents ">
 
-        <p>The energy $E$ of the pulse.</p>
+        <p>Returns the energy $E$ of the pulse.</p>
 <p>For the Beaulieu pulse, it is given by
 $$
     E = 1 - \frac{\beta}{4 \ln 2}.
@@ -6771,7 +6801,7 @@ pulse.energy()
 
   <div class="doc doc-contents ">
 
-        <p>The autocorrelation function $R(\tau)$ of the pulse.</p>
+        <p>Returns the autocorrelation function $R(\tau)$ of the pulse.</p>
 <p>For the Beaulieu pulse, it is given by
 $$
 \begin{aligned}
@@ -6815,7 +6845,7 @@ pulse.autocorrelation(
 
   <div class="doc doc-contents ">
 
-        <p>The energy spectral density $S(f)$ of the pulse.</p>
+        <p>Returns the energy spectral density $S(f)$ of the pulse.</p>
 <p>For the Beaulieu pulse, it is given by
 $$
     S(f) = \begin{cases}

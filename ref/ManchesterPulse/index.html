@@ -2988,6 +2988,8 @@
       
         
       
+        
+      
     
     
     
@@ -3102,6 +3104,34 @@
     
   
     FanoCode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ShannonFanoEliasCode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ShannonFanoEliasCode
   
 
     
@@ -6613,7 +6643,7 @@ $$</p>
 
   <div class="doc doc-contents ">
 
-        <p>The waveform $p(t)$ of the pulse.</p>
+        <p>Returns the waveform $p(t)$ of the pulse.</p>
 <p>For the Manchester pulse, it is given by
 $$
     p(t) = -\rect\left(\frac{t - 1/4}{1/2}\right) + \rect\left(\frac{t - 3/4}{1/2}\right).
@@ -6653,7 +6683,7 @@ pulse.waveform(
 
   <div class="doc doc-contents ">
 
-        <p>The spectrum $\hat{p}(f)$ of the pulse.</p>
+        <p>Returns the spectrum $\hat{p}(f)$ of the pulse.</p>
 <p>For the Manchester pulse, it is given by
 $$
     \hat{p}(f) = \sinc \left( \frac{f}{2} \right) \, \sin \left( 2 \pi \frac{f}{4} \right) \mathrm{e}^{-\mathrm{j} 2 \pi (f/2\,+\,1/4)}.
@@ -6693,7 +6723,7 @@ np.abs(pulse.spectrum(
 
   <div class="doc doc-contents ">
 
-        <p>The energy $E$ of the pulse.</p>
+        <p>Returns the energy $E$ of the pulse.</p>
 <p>For the Manchester pulse, it is given by
 $$
     E = 1.
@@ -6729,7 +6759,7 @@ pulse.energy()
 
   <div class="doc doc-contents ">
 
-        <p>The autocorrelation function $R(\tau)$ of the pulse.</p>
+        <p>Returns the autocorrelation function $R(\tau)$ of the pulse.</p>
 <p>For the Manchester pulse, it is given by
 $$
     R(\tau) = \tri \left( \frac{\tau}{1/2} \right) - \frac{1}{2} \tri \left( \frac{\tau + 1/2}{1/2} \right) - \frac{1}{2} \tri \left( \frac{\tau - 1/2}{1/2} \right).
@@ -6769,7 +6799,7 @@ pulse.autocorrelation(
 
   <div class="doc doc-contents ">
 
-        <p>The energy spectral density $S(f)$ of the pulse.</p>
+        <p>Returns the energy spectral density $S(f)$ of the pulse.</p>
 <p>For the Manchester pulse, it is given by
 $$
     S(f) = \sinc^2 \left( \frac{f}{2} \right) \, \sin^2 \left( 2 \pi \frac{f}{4} \right).

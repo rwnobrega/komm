@@ -3061,6 +3061,8 @@
       
         
       
+        
+      
     
     
     
@@ -3175,6 +3177,34 @@
     
   
     FanoCode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ShannonFanoEliasCode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ShannonFanoEliasCode
   
 
     
@@ -6445,7 +6475,7 @@
 
 
 
-<div><a href="https://github.com/rwnobrega/komm/blob/v0.37.0/src/komm/_error_control_decoders/ExhaustiveCodewordDecoder.py#L17-L89" title="View source" class="md-content__button md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 3a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2H3v2h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2v-2H8v-5a2 2 0 0 0-2-2 2 2 0 0 0 2-2V5h2V3m6 0a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1v2h-1a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2v-2h2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5h-2V3z"/></svg></a></div>
+<div><a href="https://github.com/rwnobrega/komm/blob/v0.37.0/src/komm/_error_control_decoders/ExhaustiveCodewordDecoder.py#L18-L95" title="View source" class="md-content__button md-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 3a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2H3v2h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2v-2H8v-5a2 2 0 0 0-2-2 2 2 0 0 0 2-2V5h2V3m6 0a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1v2h-1a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2v-2h2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5h-2V3z"/></svg></a></div>
 
 <h1 id="kommexhaustivecodeworddecoder">komm.ExhaustiveCodewordDecoder</h1>
 
@@ -6460,6 +6490,7 @@
 
 
         <p>Exhaustive codeword decoder for general <a href="/ref/BlockCode">block codes</a>. This decoder implements a brute-force search over all possible codewords to find the one that is closest (in terms of Hamming distance, for hard-decision decoding, or Euclidean distance, for soft-decision decoding) to the received word. This is the maximum-likelihood (<abbr title="maximum likelihood">ML</abbr>) codeword, which is also the maximum a posteriori (<abbr title="maximum a posteriori">MAP</abbr>) codeword when messages are equiprobable. For more details, see <cite><abbr title="David J. C. MacKay. Information Theory, Inference, and Learning Algorithms. Cambridge University Press, 2003. ISBN 978-0521642989.">MacK03</abbr>, Sec. 25.1</cite>.</p>
+<p>Ties are broken so that the error probability does not depend on the transmitted codeword.</p>
 
   <p><span class="doc-section-title">Parameters:</span></p>
   <ul>
@@ -6519,7 +6550,7 @@
 
   <div class="doc doc-contents ">
 
-        <p>Decode received words to estimates of the $n$ code bits. This method takes one or more sequences of received words and returns their corresponding estimated sequences. Depending on the decoder, the estimates may be bits, erasure-marked bits, or <a href="/conventions#l-values">L-values</a>, and need not form a valid codeword.</p>
+        <p>Decodes received words to estimates of the $n$ code bits. This method takes one or more sequences of received words and returns their corresponding estimated sequences. Depending on the decoder, the estimates may be bits, erasure-marked bits, or <a href="/conventions#l-values">L-values</a>, and need not form a valid codeword.</p>
 
   <p><span class="doc-section-title">Parameters:</span></p>
   <ul>
@@ -6590,7 +6621,7 @@ decoder.decode_to_codeword([-1.3, -0.8, +1.1, -0.8, +1.2, -0.2, -1.4])
 
   <div class="doc doc-contents ">
 
-        <p>Decode received words. This method takes one or more sequences of received words and returns their corresponding estimated message sequences.</p>
+        <p>Decodes received words. This method takes one or more sequences of received words and returns their corresponding estimated message sequences.</p>
 
   <p><span class="doc-section-title">Parameters:</span></p>
   <ul>

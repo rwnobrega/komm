@@ -2988,6 +2988,8 @@
       
         
       
+        
+      
     
     
     
@@ -3102,6 +3104,34 @@
     
   
     FanoCode
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../ShannonFanoEliasCode/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    ShannonFanoEliasCode
   
 
     
@@ -6636,7 +6666,7 @@ where $w$ is the <em>relative width</em> of the pulse, which must satisfy $0 &lt
 
   <div class="doc doc-contents ">
 
-        <p>The waveform $p(t)$ of the pulse.</p>
+        <p>Returns the waveform $p(t)$ of the pulse.</p>
 <p>For the rectangular pulse, it is given by
 $$
     p(t) = \rect\left(\frac{t - w/2}{w}\right).
@@ -6686,7 +6716,7 @@ pulse.waveform(
 
   <div class="doc doc-contents ">
 
-        <p>The spectrum $\hat{p}(f)$ of the pulse.</p>
+        <p>Returns the spectrum $\hat{p}(f)$ of the pulse.</p>
 <p>For the rectangular pulse, it is given by
 $$
     \hat{p}(f) = w \sinc(w f) \mathrm{e}^{-\mathrm{j} 2 \pi (w/2) f}.
@@ -6736,7 +6766,7 @@ np.abs(pulse.spectrum(
 
   <div class="doc doc-contents ">
 
-        <p>The energy $E$ of the pulse.</p>
+        <p>Returns the energy $E$ of the pulse.</p>
 <p>For the rectangular pulse, it is given by
 $$
     E = w.
@@ -6778,7 +6808,7 @@ pulse.energy()
 
   <div class="doc doc-contents ">
 
-        <p>The autocorrelation function $R(\tau)$ of the pulse.</p>
+        <p>Returns the autocorrelation function $R(\tau)$ of the pulse.</p>
 <p>For the rectangular pulse, it is given by
 $$
     R(\tau) = w \tri\left(\frac{\tau}{w}\right).
@@ -6828,7 +6858,7 @@ pulse.autocorrelation(
 
   <div class="doc doc-contents ">
 
-        <p>The energy spectral density $S(f)$ of the pulse.</p>
+        <p>Returns the energy spectral density $S(f)$ of the pulse.</p>
 <p>For the rectangular pulse, it is given by
 $$
     S(f) = w^2 \sinc^2(w f).
