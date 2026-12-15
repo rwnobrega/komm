@@ -25,14 +25,21 @@ class ComplexSequence:
         if not sequence.ndim == 1:
             shape = sequence.shape
             raise ValueError(f"'sequence' must be a 1D-array (got shape {shape})")
-        self.sequence = sequence
+        self._sequence = sequence
 
     def __repr__(self) -> str:
         args = f"sequence={self.sequence.tolist()}"
         return f"{self.__class__.__name__}({args})"
 
+    @property
+    def sequence(self) -> Array1D[np.complexfloating]:
+        r"""
+        The complex sequence, $x[n]$.
+        """
+        return self._sequence
+
     @cached_property
-    def length(self):
+    def length(self) -> int:
         r"""
         The length (or period) $L$ of the complex sequence.
         """

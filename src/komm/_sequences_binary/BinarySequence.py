@@ -39,20 +39,34 @@ class BinarySequence:
     ) -> None:
         if bit_sequence is not None and polar_sequence is None:
             bit_sequence = validate_binary_array(bit_sequence, ndim=1)
-            self.bit_sequence = bit_sequence.astype(int)
-            self.polar_sequence = (-1) ** self.bit_sequence
+            self._bit_sequence = bit_sequence.astype(int)
+            self._polar_sequence = (-1) ** self._bit_sequence
         elif polar_sequence is not None and bit_sequence is None:
             polar_sequence = validate_integer_array(polar_sequence, ndim=1)
             if not np.all(np.abs(polar_sequence) == 1):
                 raise ValueError("elements of 'polar_sequence' must be 1 or -1")
-            self.polar_sequence = polar_sequence.astype(int)
-            self.bit_sequence = 1 * (self.polar_sequence < 0)
+            self._polar_sequence = polar_sequence.astype(int)
+            self._bit_sequence = 1 * (self._polar_sequence < 0)
         else:
             raise ValueError("either specify 'bit_sequence' or 'polar_sequence'")
 
     def __repr__(self) -> str:
         args = f"bit_sequence={self.bit_sequence.tolist()}"
         return f"{self.__class__.__name__}({args})"
+
+    @property
+    def bit_sequence(self) -> Array1D[np.integer]:
+        r"""
+        The binary sequence in bit format, $b[n]$.
+        """
+        return self._bit_sequence
+
+    @property
+    def polar_sequence(self) -> Array1D[np.integer]:
+        r"""
+        The binary sequence in polar format, $x[n]$.
+        """
+        return self._polar_sequence
 
     @cached_property
     def length(self) -> int:
