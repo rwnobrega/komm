@@ -8,6 +8,12 @@
 
 - Implemented [Shannon–Fano–Elias code](https://komm.dev/ref/ShannonFanoEliasCode).
 
+- Implemented [maximum-length sequence](https://komm.dev/ref/MaximumLengthSequence).
+
+### Breaking changes
+
+- Removed class method `maximum_length_sequence` from `LFSRSequence`; use `MaximumLengthSequence`.
+
 ### Fixed
 
 - Fixed `ExhaustiveCodewordDecoder` and `TrellisCodewordDecoder`, whose ties favored the all-zero message.

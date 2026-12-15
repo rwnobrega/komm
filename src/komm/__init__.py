@@ -131,6 +131,7 @@ from ._sequences_binary.BinarySequence import BinarySequence
 from ._sequences_binary.GoldSequence import GoldSequence
 from ._sequences_binary.KasamiSequence import KasamiSequence
 from ._sequences_binary.LFSRSequence import LFSRSequence
+from ._sequences_binary.MaximumLengthSequence import MaximumLengthSequence
 from ._sequences_binary.WalshHadamardSequence import WalshHadamardSequence
 
 # Sequences - complex
@@ -267,6 +268,7 @@ __all__ = [
     "GoldSequence",
     "KasamiSequence",
     "LFSRSequence",
+    "MaximumLengthSequence",
     "WalshHadamardSequence",
     # _sequences_complex
     "ComplexSequence",

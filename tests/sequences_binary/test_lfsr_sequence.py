@@ -65,34 +65,3 @@ def test_lfsr_sequence_one_period(degree):
 def test_lfsr_sequence_invalid(args, message):
     with pytest.raises(ValueError, match=escape(message)):
         komm.LFSRSequence(*args)
-
-
-@pytest.mark.parametrize("degree", range(2, 21))
-def test_lfsr_mls(degree):
-    lfsr = komm.LFSRSequence.maximum_length_sequence(degree)
-    assert degree == lfsr.feedback_polynomial.degree
-    assert lfsr.length == 2**lfsr.feedback_polynomial.degree - 1
-    cyclic_autocorrelation = np.full(lfsr.length, fill_value=-1, dtype=int)
-    cyclic_autocorrelation[0] = lfsr.length
-    np.testing.assert_equal(lfsr.cyclic_autocorrelation(), cyclic_autocorrelation)
-
-
-@pytest.mark.parametrize("degree", range(1, 21))
-def test_lfsr_mls_recurrence(degree):
-    lfsr = komm.LFSRSequence.maximum_length_sequence(degree)
-    taps = lfsr.feedback_polynomial.exponents()[1:]
-    x = lfsr.bit_sequence
-    np.testing.assert_equal(x[:degree], [0] * (degree - 1) + [1])
-    feedback = sum(x[degree - i : x.size - i] for i in taps) % 2
-    np.testing.assert_equal(x[degree:], feedback)
-
-
-@pytest.mark.parametrize("degree", [-10, 0, 25])
-def test_lfsr_mls_invalid(degree):
-    with pytest.raises(ValueError, match=r"only degrees in the range \[1 : 24\]"):
-        komm.LFSRSequence.maximum_length_sequence(degree)
-
-
-def test_lfsr_mls_degree_not_integer():
-    with pytest.raises(TypeError, match=r"'degree' must be an integer \(got float\)"):
-        komm.LFSRSequence.maximum_length_sequence(4.0)  # type: ignore

@@ -18,6 +18,7 @@
 *[LUT]: lookup table
 *[MAP]: maximum a posteriori
 *[ML]: maximum likelihood
+*[MLS]: maximum-length sequence
 *[MSB]: most significant bit
 *[MSE]: mean squared error
 *[NRZ]: non-return-to-zero
