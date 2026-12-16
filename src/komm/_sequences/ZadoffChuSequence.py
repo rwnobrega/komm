@@ -46,6 +46,11 @@ class ZadoffChuSequence(Sequence[np.complexfloating]):
                 0.309017-0.951057j,  1.      +0.j      ])
         >>> zadoff_chu.cyclic_autocorrelation(normalized=True).round(15) + 0.0
         array([1.+0.j, 0.+0.j, 0.+0.j, 0.+0.j, 0.+0.j])
+
+        >>> zadoff_chu1 = komm.ZadoffChuSequence(5, root_index=1)
+        >>> zadoff_chu2 = komm.ZadoffChuSequence(5, root_index=2)
+        >>> np.abs(zadoff_chu1.cyclic_cross_correlation(zadoff_chu2)).round(6)
+        array([2.236068, 2.236068, 2.236068, 2.236068, 2.236068])
     """
 
     def __init__(self, length: int, root_index: int = 1) -> None:
