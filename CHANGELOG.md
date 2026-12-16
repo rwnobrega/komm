@@ -10,6 +10,8 @@
 
 - Implemented [maximum-length sequence](https://komm.dev/ref/MaximumLengthSequence).
 
+- Added methods `cross_correlation` and `cyclic_cross_correlation` to [sequences](https://komm.dev/ref/Sequence/#cross_correlation).
+
 ### Breaking changes
 
 - Removed class method `maximum_length_sequence` from `LFSRSequence`; use `MaximumLengthSequence`.

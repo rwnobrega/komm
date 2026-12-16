@@ -1,5 +1,5 @@
 from functools import cached_property
-from typing import Generic, TypeVar
+from typing import Any, Generic, TypeVar
 
 import numpy as np
 import numpy.typing as npt
@@ -101,4 +101,67 @@ class Sequence(Generic[T]):
         """
         return cyclic_cross_correlation(
             self.sequence, self.sequence, shifts, normalized
+        )
+
+    def cross_correlation(
+        self,
+        other: "Sequence[Any]",
+        shifts: npt.ArrayLike | None = None,
+        normalized: bool = False,
+    ) -> Array1D[Any]:
+        r"""
+        Returns the cross-correlation $R_{xy}[\ell]$ of the sequence with another one. It is given by
+        $$
+            R_{xy}[\ell] = \sum_{n \in \mathbb{Z}} x[n] y^\*[n - \ell],
+        $$
+        where $y[n]$ is the other sequence, of length $M$, with $x[n] = 0$ for $n \notin [0 : L)$ and $y[n] = 0$ for $n \notin [0 : M)$. The cross-correlation satisfies $R_{xy}[-\ell] = R_{yx}^\*[\ell]$, and $R_{xy}[\ell] = 0$ for $\ell \leq -M$ and for $\ell \geq L$.
+
+        Parameters:
+            other: The other sequence, $y[n]$.
+            shifts: The shifts $\ell$ at which to evaluate the cross-correlation. Must be a 1D-array. The default value is $[0 : L)$.
+            normalized: If `True`, returns the cross-correlation divided by $\sqrt{E_x E_y}$, where $E_x$ and $E_y$ are the sequence energies, so that $|R_{xy}[\ell]| \leq 1$. The default value is `False`.
+
+        Returns:
+            The cross-correlation $R_{xy}[\ell]$ of the sequences.
+
+        Examples:
+            >>> seq1 = komm.Sequence([1, 1j, -1, -1j])
+            >>> seq2 = komm.Sequence([1, 1j])
+            >>> seq1.cross_correlation(seq2, shifts=[-1, 0, 1, 2, 3])
+            array([ 0.-1.j,  2.+0.j,  0.+2.j, -2.+0.j,  0.-1.j])
+        """
+        return cross_correlation(self.sequence, other.sequence, shifts, normalized)
+
+    def cyclic_cross_correlation(
+        self,
+        other: "Sequence[Any]",
+        shifts: npt.ArrayLike | None = None,
+        normalized: bool = False,
+    ) -> Array1D[Any]:
+        r"""
+        Returns the cyclic cross-correlation $\tilde{R}\_{xy}[\ell]$ of the sequence with another one. It is given by
+        $$
+            \tilde{R}\_{xy}[\ell] = \sum_{n \in [0 : L)} x[n] \tilde{y}^\*[n - \ell],
+        $$
+        where $\tilde{y}[n]$ is the periodic extension of the other sequence $y[n]$, with period $L$. The cyclic cross-correlation satisfies $\tilde{R}\_{xy}[-\ell] = \tilde{R}\_{yx}^\*[\ell]$ and is periodic with period $L$.
+
+        Parameters:
+            other: The other sequence, $y[n]$. Must have length $L$.
+            shifts: The shifts $\ell$ at which to evaluate the cyclic cross-correlation. Must be a 1D-array. The default value is $[0 : L)$.
+            normalized: If `True`, returns the cyclic cross-correlation divided by $\sqrt{E_x E_y}$, where $E_x$ and $E_y$ are the sequence energies, so that $|\tilde{R}\_{xy}[\ell]| \leq 1$. The default value is `False`.
+
+        Returns:
+            The cyclic cross-correlation $\tilde{R}\_{xy}[\ell]$ of the sequences.
+
+        Raises:
+            ValueError: If the sequences are empty.
+
+        Examples:
+            >>> seq1 = komm.Sequence([1, 1j, -1, -1j])
+            >>> seq2 = komm.Sequence([1, 1, -1, -1])
+            >>> seq1.cyclic_cross_correlation(seq2)
+            array([ 2.+2.j, -2.+2.j, -2.-2.j,  2.-2.j])
+        """
+        return cyclic_cross_correlation(
+            self.sequence, other.sequence, shifts, normalized
         )

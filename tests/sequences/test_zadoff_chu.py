@@ -72,11 +72,10 @@ def test_zadoff_chu_constant_cyclic_xcorr(length):
             continue
         zc1 = komm.ZadoffChuSequence(length, root_index=q1)
         zc2 = komm.ZadoffChuSequence(length, root_index=q2)
-        for shift in range(length):
-            np.testing.assert_allclose(
-                np.abs(np.vdot(zc1.sequence, np.roll(zc2.sequence, shift))),
-                np.sqrt(length),
-            )
+        np.testing.assert_allclose(
+            np.abs(zc1.cyclic_cross_correlation(zc2)),
+            np.sqrt(length),
+        )
 
 
 def test_zadoff_chu_repr():

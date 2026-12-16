@@ -51,6 +51,12 @@ def test_lfsr_sequence_one_period(degree):
         assert np.all(lfsr.cyclic_autocorrelation()[1:] < lfsr.length)
 
 
+def test_lfsr_sequence_preferred_pair():
+    lfsr1 = komm.LFSRSequence(0b100101)
+    lfsr2 = komm.LFSRSequence(0b111101)
+    assert set(lfsr1.cyclic_cross_correlation(lfsr2)) == {-9, -1, 7}
+
+
 @pytest.mark.parametrize(
     "args, message",
     [
