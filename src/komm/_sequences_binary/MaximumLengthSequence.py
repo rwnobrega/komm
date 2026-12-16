@@ -5,7 +5,13 @@ from .LFSRSequence import LFSRSequence
 
 class MaximumLengthSequence(LFSRSequence):
     r"""
-    Maximum-length sequence (MLS). It is an [LFSR sequence](/ref/LFSRSequence) whose feedback polynomial $p(X)$ is primitive. If $p(X)$ has degree $n$, then the sequence has length $L = 2^n - 1$, the maximum possible, and cyclic autocorrelation
+    Maximum-length sequence (MLS). It is an [LFSR sequence](/ref/LFSRSequence) whose feedback polynomial $p(X)$ is primitive. If $p(X)$ has degree $n$, then the sequence has length $L = 2^n - 1$, the maximum possible.
+
+    Maximum-length sequences have the following properties:
+
+    1. *Balance:* In bit format, the sequence has $2^{n - 1}$ ones and $2^{n - 1} - 1$ zeros.
+
+    2. *Autocorrelation:* The cyclic autocorrelation of the sequence satisfies
     $$
         \tilde{R}[\ell] =
         \begin{cases}
@@ -13,9 +19,17 @@ class MaximumLengthSequence(LFSRSequence):
             -1, & \text{otherwise}.
         \end{cases}
     $$
+
+    3. *Shift-and-add:* In bit format, the modulo-$2$ sum of two distinct cyclic shifts of the sequence is another cyclic shift of it.
+
     For more details, see [Wikipedia: Maximum-length sequence](https://en.wikipedia.org/wiki/Maximum_length_sequence).
 
     Of all primitive polynomials of degree $n$, this class takes the one in [the list of default primitive polynomials](/tables/primitive-polynomials).
+
+    Notes:
+        - These sequences are also called *m-sequences*.
+        - Different start states yield cyclic shifts of the same sequence.
+        - The cyclic shifts of the sequence, together with the all-zero word, form a code equivalent to the [simplex code](/ref/SimplexCode) with parameter $\mu = n$.
 
     Parameters:
         degree: The degree $n$ of the feedback polynomial. Only degrees in the range $[1 : 24]$ are implemented.
