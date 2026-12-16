@@ -125,18 +125,16 @@ from ._quantization.LloydMaxQuantizer import LloydMaxQuantizer
 from ._quantization.ScalarQuantizer import ScalarQuantizer
 from ._quantization.UniformQuantizer import UniformQuantizer
 
-# Sequences - binary
-from ._sequences_binary.BarkerSequence import BarkerSequence
-from ._sequences_binary.BinarySequence import BinarySequence
-from ._sequences_binary.GoldSequence import GoldSequence
-from ._sequences_binary.KasamiSequence import KasamiSequence
-from ._sequences_binary.LFSRSequence import LFSRSequence
-from ._sequences_binary.MaximumLengthSequence import MaximumLengthSequence
-from ._sequences_binary.WalshHadamardSequence import WalshHadamardSequence
-
-# Sequences - complex
-from ._sequences_complex.ComplexSequence import ComplexSequence
-from ._sequences_complex.ZadoffChuSequence import ZadoffChuSequence
+# Sequences
+from ._sequences.BarkerSequence import BarkerSequence
+from ._sequences.BinarySequence import BinarySequence
+from ._sequences.ComplexSequence import ComplexSequence
+from ._sequences.GoldSequence import GoldSequence
+from ._sequences.KasamiSequence import KasamiSequence
+from ._sequences.LFSRSequence import LFSRSequence
+from ._sequences.MaximumLengthSequence import MaximumLengthSequence
+from ._sequences.WalshHadamardSequence import WalshHadamardSequence
+from ._sequences.ZadoffChuSequence import ZadoffChuSequence
 
 # Sources
 from ._sources.DiscreteMemorylessSource import DiscreteMemorylessSource
@@ -261,16 +259,15 @@ __all__ = [
     "LloydMaxQuantizer",
     "ScalarQuantizer",
     "UniformQuantizer",
-    # _sequences_binary
+    # _sequences
     "BarkerSequence",
     "BinarySequence",
+    "ComplexSequence",
     "GoldSequence",
     "KasamiSequence",
     "LFSRSequence",
     "MaximumLengthSequence",
     "WalshHadamardSequence",
-    # _sequences_complex
-    "ComplexSequence",
     "ZadoffChuSequence",
     # _sources
     "DiscreteMemorylessSource",
