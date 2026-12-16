@@ -5,25 +5,21 @@ import komm
 
 
 def test_binary_sequence_construction():
-    sequence = komm.BinarySequence(bit_sequence=[0, 1, 1, 0])
-    np.testing.assert_equal(sequence.bit_sequence, [0, 1, 1, 0])
-    np.testing.assert_equal(sequence.polar_sequence, [1, -1, -1, 1])
+    sequence = komm.BinarySequence([0, 1, 1, 0])
+    np.testing.assert_equal(sequence.bits, [0, 1, 1, 0])
+    np.testing.assert_equal(sequence.sequence, [1, -1, -1, 1])
     assert sequence.length == 4
 
 
 def test_binary_sequence_invalid_construction():
-    with pytest.raises(ValueError, match="'bit_sequence' must be a 1D-array"):
-        komm.BinarySequence(bit_sequence=[[0, 1], [1, 0]])
-    with pytest.raises(ValueError, match="elements of 'bit_sequence' must be 0 or 1"):
-        komm.BinarySequence(bit_sequence=[0, 2])
-    with pytest.raises(ValueError, match="'polar_sequence' must be a 1D-array"):
-        komm.BinarySequence(polar_sequence=[[1, -1], [-1, 1]])
-    with pytest.raises(ValueError, match="elements of 'polar_sequence' must be"):
-        komm.BinarySequence(polar_sequence=[1, 0])
+    with pytest.raises(ValueError, match="'bits' must be a 1D-array"):
+        komm.BinarySequence([[0, 1], [1, 0]])
+    with pytest.raises(ValueError, match="elements of 'bits' must be 0 or 1"):
+        komm.BinarySequence([1, -1])
 
 
 def test_binary_sequence_autocorrelation():
-    sequence = komm.BinarySequence(bit_sequence=[0, 1, 1, 0])
+    sequence = komm.BinarySequence([0, 1, 1, 0])
     np.testing.assert_equal(
         sequence.autocorrelation(),
         [4, -1, -2, 1],
@@ -47,7 +43,7 @@ def test_binary_sequence_autocorrelation():
 
 
 def test_binary_sequence_cyclic_autocorrelation():
-    sequence = komm.BinarySequence(bit_sequence=[0, 1, 1, 0])
+    sequence = komm.BinarySequence([0, 1, 1, 0])
     np.testing.assert_equal(
         sequence.cyclic_autocorrelation(),
         [4, 0, -4, 0],

@@ -9,7 +9,7 @@ class MaximumLengthSequence(LFSRSequence):
 
     Maximum-length sequences have the following properties:
 
-    1. *Balance:* In bit format, the sequence has $2^{n - 1}$ ones and $2^{n - 1} - 1$ zeros.
+    1. *Balance:* The bits have $2^{n - 1}$ ones and $2^{n - 1} - 1$ zeros.
 
     2. *Autocorrelation:* The cyclic autocorrelation of the sequence satisfies
     $$
@@ -20,7 +20,7 @@ class MaximumLengthSequence(LFSRSequence):
         \end{cases}
     $$
 
-    3. *Shift-and-add:* In bit format, the modulo-$2$ sum of two distinct cyclic shifts of the sequence is another cyclic shift of it.
+    3. *Shift-and-add:* The modulo-$2$ sum of two distinct cyclic shifts of the bits is another cyclic shift of them.
 
     For more details, see [Wikipedia: Maximum-length sequence](https://en.wikipedia.org/wiki/Maximum_length_sequence).
 
@@ -29,7 +29,7 @@ class MaximumLengthSequence(LFSRSequence):
     Notes:
         - These sequences are also called *m-sequences*.
         - Different start states yield cyclic shifts of the same sequence.
-        - The cyclic shifts of the sequence, together with the all-zero word, form a code equivalent to the [simplex code](/ref/SimplexCode) with parameter $\mu = n$.
+        - The cyclic shifts of the bits, together with the all-zero word, form a code equivalent to the [simplex code](/ref/SimplexCode) with parameter $\mu = n$.
 
     Parameters:
         degree: The degree $n$ of the feedback polynomial. Only degrees in the range $[1 : 24]$ are implemented.
@@ -40,7 +40,7 @@ class MaximumLengthSequence(LFSRSequence):
         >>> mls = komm.MaximumLengthSequence(degree=4)
         >>> mls.feedback_polynomial
         BinaryPolynomial(0b10011)
-        >>> mls.bit_sequence
+        >>> mls.bits
         array([0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1])
         >>> mls.cyclic_autocorrelation()
         array([15, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])

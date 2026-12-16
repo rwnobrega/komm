@@ -7,7 +7,7 @@ class BarkerSequence(BinarySequence):
     r"""
     Barker sequence. A Barker sequence is a [binary sequence](/ref/BinarySequence) with autocorrelation $R[\ell]$ satisfying $|R[\ell]| \leq 1$, for $\ell \neq 0$. The only known Barker sequences (up to negation and reversion) are shown in the table below. For more details, see [Wikipedia: Barker code](https://en.wikipedia.org/wiki/Barker_code).
 
-    | Length $L$ | Barker sequence $b[n]$ |
+    | Length $L$ | Bits $b[n]$            |
     | :--------: | ---------------------- |
     | $2$        | $01$ and $00$          |
     | $3$        | $001$                  |
@@ -22,7 +22,7 @@ class BarkerSequence(BinarySequence):
 
     Examples:
         >>> barker = komm.BarkerSequence(length=13)
-        >>> barker.polar_sequence
+        >>> barker.sequence
         array([ 1,  1,  1,  1,  1, -1, -1,  1,  1, -1,  1, -1,  1])
         >>> barker.autocorrelation()
         array([13,  0,  1,  0,  1,  0,  1,  0,  1,  0,  1,  0,  1])
@@ -30,7 +30,7 @@ class BarkerSequence(BinarySequence):
 
     def __init__(self, length: int) -> None:
         length = validate_choice(length, (2, 3, 4, 5, 7, 11, 13))
-        super().__init__(bit_sequence=barker_sequence(length))
+        super().__init__(barker_sequence(length))
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}(length={self.length})"

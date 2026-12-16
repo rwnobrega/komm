@@ -12,7 +12,7 @@ from .sequences import hadamard_matrix
 
 class WalshHadamardSequence(BinarySequence):
     r"""
-    Walsh–Hadamard sequence. The Walsh–Hadamard sequence of *length* $L$ and *index* $i \in [0 : L)$ is a [binary sequence](/ref/BinarySequence) whose polar format is the $i$-th row of $H_L$, $H_L^{\mathrm{d}}$, or $H_L^{\mathrm{s}}$, for natural, dyadic, or sequency *ordering*, respectively. These are $L \times L$ matrices with the same rows, in different orders.
+    Walsh–Hadamard sequence. The Walsh–Hadamard sequence of *length* $L$ and *index* $i \in [0 : L)$ is a [binary sequence](/ref/BinarySequence) given by the $i$-th row of $H_L$, $H_L^{\mathrm{d}}$, or $H_L^{\mathrm{s}}$, for natural, dyadic, or sequency *ordering*, respectively. These are $L \times L$ matrices with the same rows, in different orders.
 
     In *natural ordering* (also known as *Hadamard ordering*), the matrix $H_L$ is defined recursively by
     $$
@@ -78,15 +78,15 @@ class WalshHadamardSequence(BinarySequence):
 
     Examples:
         >>> walsh_hadamard = komm.WalshHadamardSequence(8, ordering='natural', index=6)
-        >>> walsh_hadamard.polar_sequence
+        >>> walsh_hadamard.sequence
         array([ 1,  1, -1, -1, -1, -1,  1,  1])
 
         >>> walsh_hadamard = komm.WalshHadamardSequence(8, ordering='sequency', index=6)
-        >>> walsh_hadamard.polar_sequence
+        >>> walsh_hadamard.sequence
         array([ 1, -1,  1, -1, -1,  1, -1,  1])
 
         >>> walsh_hadamard = komm.WalshHadamardSequence(8, ordering='dyadic', index=6)
-        >>> walsh_hadamard.polar_sequence
+        >>> walsh_hadamard.sequence
         array([ 1, -1, -1,  1,  1, -1, -1,  1])
     """
 
@@ -113,7 +113,7 @@ class WalshHadamardSequence(BinarySequence):
 
         self.index = index
         self.ordering = ordering
-        super().__init__(polar_sequence=hadamard_matrix(length)[natural_index])
+        super().__init__(hadamard_matrix(length)[natural_index] < 0)
 
     def __repr__(self) -> str:
         args = f"length={self.length}, ordering={self.ordering!r}, index={self.index}"

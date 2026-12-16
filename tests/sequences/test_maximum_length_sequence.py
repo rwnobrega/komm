@@ -18,17 +18,17 @@ def test_mls(degree):
 def test_mls_recurrence(degree):
     mls = komm.MaximumLengthSequence(degree)
     taps = mls.feedback_polynomial.exponents()[1:]
-    x = mls.bit_sequence
+    x = mls.bits
     np.testing.assert_equal(x[:degree], [0] * (degree - 1) + [1])
     feedback = sum(x[degree - i : x.size - i] for i in taps) % 2
     np.testing.assert_equal(x[degree:], feedback)
 
 
 def test_mls_start_state():
-    x = komm.MaximumLengthSequence(4).bit_sequence
+    x = komm.MaximumLengthSequence(4).bits
     shifts = {tuple(np.roll(x, i)) for i in range(15)}
     sequences = [komm.MaximumLengthSequence(4, i) for i in range(1, 16)]
-    assert {tuple(mls.bit_sequence) for mls in sequences} == shifts
+    assert {tuple(mls.bits) for mls in sequences} == shifts
 
 
 def test_mls_repr():

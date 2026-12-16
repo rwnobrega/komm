@@ -22,7 +22,7 @@ class LFSRSequence(BinarySequence):
 
     Examples:
         >>> lfsr = komm.LFSRSequence(feedback_polynomial=0b100101)
-        >>> lfsr.bit_sequence
+        >>> lfsr.bits
         array([0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1,
                0, 0, 1, 1, 0, 1, 0, 0, 1])
         >>> lfsr.cyclic_autocorrelation()
@@ -30,11 +30,11 @@ class LFSRSequence(BinarySequence):
                -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
 
         >>> lfsr = komm.LFSRSequence(feedback_polynomial=0b10101)  # Not primitive
-        >>> lfsr.bit_sequence
+        >>> lfsr.bits
         array([0, 0, 0, 1, 0, 1])
 
         >>> lfsr = komm.LFSRSequence(0b10101, start_state_polynomial=0b110)
-        >>> lfsr.bit_sequence
+        >>> lfsr.bits
         array([0, 1, 1])
     """
 
@@ -64,9 +64,7 @@ class LFSRSequence(BinarySequence):
                 f" (got {self.start_state_polynomial})"
             )
         super().__init__(
-            bit_sequence=lfsr_sequence(
-                self.feedback_polynomial, self.start_state_polynomial
-            )
+            lfsr_sequence(self.feedback_polynomial, self.start_state_polynomial)
         )
 
     def __repr__(self) -> str:

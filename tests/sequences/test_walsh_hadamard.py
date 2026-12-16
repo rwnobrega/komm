@@ -10,7 +10,7 @@ import komm
 def test_walsh_hadamard_index_0(length):
     walsh_hadamard = komm.WalshHadamardSequence(length, index=0)
     np.testing.assert_equal(
-        walsh_hadamard.polar_sequence,
+        walsh_hadamard.sequence,
         [1] * length,
     )
 
@@ -19,7 +19,7 @@ def test_walsh_hadamard_index_0(length):
 def test_walsh_hadamard_index_1(length):
     walsh_hadamard = komm.WalshHadamardSequence(length, index=1)
     np.testing.assert_equal(
-        walsh_hadamard.polar_sequence,
+        walsh_hadamard.sequence,
         [1, -1] * (length // 2),
     )
 
@@ -28,7 +28,7 @@ def test_walsh_hadamard_index_1(length):
 def test_walsh_hadamard_index_2(length):
     walsh_hadamard = komm.WalshHadamardSequence(length, index=2)
     np.testing.assert_equal(
-        walsh_hadamard.polar_sequence,
+        walsh_hadamard.sequence,
         [1, 1, -1, -1] * (length // 4),
     )
 
@@ -40,8 +40,8 @@ def test_walsh_hadamard_orthogonality(length, ordering):
     for i in range(length):
         walsh_hadamard.append(komm.WalshHadamardSequence(length, ordering, index=i))
     for i1, i2 in combinations(range(length), 2):
-        seq1 = walsh_hadamard[i1].polar_sequence
-        seq2 = walsh_hadamard[i2].polar_sequence
+        seq1 = walsh_hadamard[i1].sequence
+        seq2 = walsh_hadamard[i2].sequence
         assert np.correlate(seq1, seq2) == (length if i1 == i2 else 0)
 
 
@@ -50,7 +50,7 @@ def test_walsh_hadamard_sequency_sign_changes(length):
     # Row $i$ must have exactly $i$ sign changes
     for index in range(length):
         walsh_hadamard = komm.WalshHadamardSequence(length, "sequency", index=index)
-        assert np.sum(np.abs(np.diff(walsh_hadamard.bit_sequence))) == index
+        assert np.sum(np.abs(np.diff(walsh_hadamard.bits))) == index
 
 
 @pytest.mark.parametrize("length", [2, 4, 8, 16, 32, 64])
@@ -59,7 +59,7 @@ def test_walsh_hadamard_dyadic_sign_changes(length):
     for i in range(length):
         index = i ^ (i >> 1)
         walsh_hadamard = komm.WalshHadamardSequence(length, "dyadic", index=index)
-        assert np.sum(np.abs(np.diff(walsh_hadamard.bit_sequence))) == i
+        assert np.sum(np.abs(np.diff(walsh_hadamard.bits))) == i
 
 
 @pytest.mark.parametrize(
@@ -110,7 +110,7 @@ def test_walsh_hadamard_wikipedia(ordering, matrix):
     # [https://en.wikipedia.org/wiki/Walsh_matrix]
     for index, row in enumerate(matrix):
         walsh_hadamard = komm.WalshHadamardSequence(8, ordering, index=index)
-        np.testing.assert_equal(walsh_hadamard.polar_sequence, row)
+        np.testing.assert_equal(walsh_hadamard.sequence, row)
 
 
 def test_walsh_hadamard_invalid():

@@ -12,14 +12,14 @@ def test_lfsr_sequence():
         feedback_polynomial=komm.BinaryPolynomial.from_exponents([5, 2, 0])
     )
     np.testing.assert_equal(
-        lfsr.bit_sequence,
+        lfsr.bits,
         # fmt: off
         [0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0, 1, 1, 0, 1, 0, 0, 1],
         # fmt: on
     )
     lfsr = komm.LFSRSequence(feedback_polynomial=0b10000001001)
     np.testing.assert_equal(
-        lfsr.bit_sequence[:200],
+        lfsr.bits[:200],
         komm.to_binary(0xCD698970BD55FE82A5E2BDD4DC8E3FF01C3F713E33EB2C9200, 200),
     )
 
@@ -43,7 +43,7 @@ def test_lfsr_sequence_one_period(degree):
     start_states = range(1, 2**degree)
     for args in product(feedback_polynomials, start_states):
         lfsr = komm.LFSRSequence(*args)
-        x = lfsr.bit_sequence
+        x = lfsr.bits
         # The recurrence holds cyclically
         taps = lfsr.feedback_polynomial.exponents()[1:]
         np.testing.assert_equal(x, sum(np.roll(x, i) for i in taps) % 2)
