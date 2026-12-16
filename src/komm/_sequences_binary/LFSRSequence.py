@@ -13,7 +13,7 @@ class LFSRSequence(BinarySequence):
 
     The start state of the machine is specified by the so-called *start state polynomial*. More specifically, the coefficient of $X^i$ in the start state polynomial is equal to the initial value of bit $i$ of the LFSR. For more details, see [Wikipedia: Linear-feedback shift register](https://en.wikipedia.org/wiki/Linear-feedback_shift_register).
 
-    The output of the LFSR is periodic, and this class takes exactly one period. Its length $L$ is at most $2^n - 1$, with equality if and only if $p(X)$ is primitive, in which case the sequence is a [maximum-length sequence](/ref/MaximumLengthSequence).
+    The output of the LFSR is periodic, and this class takes exactly one period. Its length $L$ is at most $2^n - 1$, with equality if and only if $p(X)$ is primitive, in which case the sequence is a [maximum-length sequence](/ref/MaximumLengthSequence). Otherwise, $L$ may also depend on the start state.
 
     Parameters:
         feedback_polynomial: The feedback polynomial $p(X)$ of the LFSR, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must have degree $n \geq 1$ and constant term $1$.
@@ -28,6 +28,14 @@ class LFSRSequence(BinarySequence):
         >>> lfsr.cyclic_autocorrelation()
         array([31, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
                -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+
+        >>> lfsr = komm.LFSRSequence(feedback_polynomial=0b10101)  # Not primitive
+        >>> lfsr.bit_sequence
+        array([0, 0, 0, 1, 0, 1])
+
+        >>> lfsr = komm.LFSRSequence(0b10101, start_state_polynomial=0b110)
+        >>> lfsr.bit_sequence
+        array([0, 1, 1])
     """
 
     def __init__(
