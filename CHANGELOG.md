@@ -14,7 +14,9 @@
 
 - Removed class method `maximum_length_sequence` from `LFSRSequence`; use `MaximumLengthSequence`.
 
-- Removed functions `autocorrelation` and `cyclic_autocorrelation`; use the methods of `BinarySequence` and `ComplexSequence`.
+- Removed functions `autocorrelation` and `cyclic_autocorrelation`; use the methods of `BinarySequence` and `Sequence`.
+
+- Renamed `ComplexSequence` to `Sequence`, which keeps real sequences as real.
 
 ### Fixed
 

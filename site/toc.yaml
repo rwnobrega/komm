@@ -108,17 +108,15 @@ Quantization:
   - UniformQuantizer
   - LloydMaxQuantizer
 Sequences:
-  Binary sequences:
-    - BinarySequence
-    - BarkerSequence
-    - WalshHadamardSequence
-    - LFSRSequence
-    - MaximumLengthSequence
-    - GoldSequence
-    - KasamiSequence
-  Complex sequences:
-    - ComplexSequence
-    - ZadoffChuSequence
+  - Sequence
+  - BinarySequence
+  - BarkerSequence
+  - WalshHadamardSequence
+  - LFSRSequence
+  - MaximumLengthSequence
+  - GoldSequence
+  - KasamiSequence
+  - ZadoffChuSequence
 Sources:
   - DiscreteMemorylessSource
   - MarkovChain

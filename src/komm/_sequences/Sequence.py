@@ -1,4 +1,5 @@
 from functools import cached_property
+from typing import Generic, TypeVar
 
 import numpy as np
 import numpy.typing as npt
@@ -6,25 +7,29 @@ import numpy.typing as npt
 from .._util.sequences import autocorrelation, cyclic_autocorrelation
 from ..types import Array1D
 
+T = TypeVar("T", np.integer, np.floating, np.complexfloating)
 
-class ComplexSequence:
+
+class Sequence(Generic[T]):
     r"""
-    General complex sequence. It is denoted by $x[n]$, with elements in $\\mathbb{C}$. Its length (or period) is denoted by $L$.
+    General real or complex sequence. It is denoted by $x[n]$, and its length (or period) is denoted by $L$.
 
     Parameters:
-        sequence: The complex sequence. Must be a 1D-array of length $L$ with elements in $\\mathbb{C}$.
+        sequence: The sequence $x[n]$. Must be a 1D-array with real or complex elements.
 
     Examples:
-        >>> seq = ComplexSequence([1, 1j, -1, -1j])
+        >>> seq = komm.Sequence([1, 1j, -1, -1j])
         >>> seq.sequence
         array([ 1.+0.j,  0.+1.j, -1.+0.j, -0.-1.j])
     """
 
     def __init__(self, sequence: npt.ArrayLike) -> None:
-        sequence = np.asarray(sequence, dtype=complex)
+        sequence = np.asarray(sequence)
         if not sequence.ndim == 1:
             shape = sequence.shape
             raise ValueError(f"'sequence' must be a 1D-array (got shape {shape})")
+        if not np.issubdtype(sequence.dtype, np.inexact):
+            sequence = sequence.astype(int)
         self._sequence = sequence
 
     def __repr__(self) -> str:
@@ -32,24 +37,24 @@ class ComplexSequence:
         return f"{self.__class__.__name__}({args})"
 
     @property
-    def sequence(self) -> Array1D[np.complexfloating]:
+    def sequence(self) -> Array1D[T]:
         r"""
-        The complex sequence, $x[n]$.
+        The sequence, $x[n]$.
         """
         return self._sequence
 
     @cached_property
     def length(self) -> int:
         r"""
-        The length (or period) $L$ of the complex sequence.
+        The length (or period) $L$ of the sequence.
         """
         return self.sequence.size
 
     def autocorrelation(
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
-    ) -> Array1D[np.complexfloating]:
+    ) -> Array1D[T | np.floating]:
         r"""
-        Returns the autocorrelation $R[\ell]$ of the complex sequence. It is given by
+        Returns the autocorrelation $R[\ell]$ of the sequence. It is given by
         $$
             R[\ell] = \sum_{n \in \mathbb{Z}} x[n] x^*[n - \ell],
         $$
@@ -60,10 +65,10 @@ class ComplexSequence:
             normalized: If `True`, returns the autocorrelation divided by the sequence energy, so that $R[0] = 1$. The default value is `False`.
 
         Returns:
-            The autocorrelation $R[\ell]$ of the complex sequence.
+            The autocorrelation $R[\ell]$ of the sequence.
 
         Examples:
-            >>> seq = ComplexSequence([1, 1j, -1, -1j])
+            >>> seq = komm.Sequence([1, 1j, -1, -1j])
             >>> seq.autocorrelation(shifts=[-2, -1, 0, 1, 2])
             array([-2.+0.j,  0.-3.j,  4.+0.j,  0.+3.j, -2.+0.j])
         """
@@ -71,9 +76,9 @@ class ComplexSequence:
 
     def cyclic_autocorrelation(
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
-    ) -> Array1D[np.complexfloating]:
+    ) -> Array1D[T | np.floating]:
         r"""
-        Returns the cyclic autocorrelation $\tilde{R}[\ell]$ of the complex sequence. It is given by
+        Returns the cyclic autocorrelation $\tilde{R}[\ell]$ of the sequence. It is given by
         $$
             \tilde{R}[\ell] = \sum_{n \in [0 : L)} x[n] \tilde{x}^*[n - \ell],
         $$
@@ -84,13 +89,13 @@ class ComplexSequence:
             normalized: If `True`, returns the cyclic autocorrelation divided by the sequence energy, so that $\tilde{R}[0] = 1$. The default value is `False`.
 
         Returns:
-            The cyclic autocorrelation $\tilde{R}[\ell]$ of the complex sequence.
+            The cyclic autocorrelation $\tilde{R}[\ell]$ of the sequence.
 
         Raises:
             ValueError: If the sequence is empty.
 
         Examples:
-            >>> seq = ComplexSequence([1, 1j, -1, -1j])
+            >>> seq = komm.Sequence([1, 1j, -1, -1j])
             >>> seq.cyclic_autocorrelation(shifts=[-2, -1, 0, 1, 2])
             array([-4.+0.j,  0.-4.j,  4.+0.j,  0.+4.j, -4.+0.j])
         """

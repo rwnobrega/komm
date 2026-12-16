@@ -1,11 +1,13 @@
+import numpy as np
+
 from .._util.validators import validate_integer
-from .ComplexSequence import ComplexSequence
+from .Sequence import Sequence
 from .sequences import zadoff_chu_sequence
 
 
-class ZadoffChuSequence(ComplexSequence):
+class ZadoffChuSequence(Sequence[np.complexfloating]):
     r"""
-    Zadoff–Chu sequence. It is a periodic, [complex sequence](/ref/ComplexSequence) given by
+    Zadoff–Chu sequence. It is a periodic, complex [sequence](/ref/Sequence) given by
     $$
         z_{L,q}[n] = \mathrm{e}^{-\mathrm{j} \pi q n (n + 1) / L},
     $$
