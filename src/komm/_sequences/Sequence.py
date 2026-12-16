@@ -4,7 +4,7 @@ from typing import Generic, TypeVar
 import numpy as np
 import numpy.typing as npt
 
-from .._util.sequences import autocorrelation, cyclic_autocorrelation
+from .._util.sequences import cross_correlation, cyclic_cross_correlation
 from ..types import Array1D
 
 T = TypeVar("T", np.integer, np.floating, np.complexfloating)
@@ -72,7 +72,7 @@ class Sequence(Generic[T]):
             >>> seq.autocorrelation(shifts=[-2, -1, 0, 1, 2])
             array([-2.+0.j,  0.-3.j,  4.+0.j,  0.+3.j, -2.+0.j])
         """
-        return autocorrelation(self.sequence, shifts, normalized)
+        return cross_correlation(self.sequence, self.sequence, shifts, normalized)
 
     def cyclic_autocorrelation(
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
@@ -99,4 +99,6 @@ class Sequence(Generic[T]):
             >>> seq.cyclic_autocorrelation(shifts=[-2, -1, 0, 1, 2])
             array([-4.+0.j,  0.-4.j,  4.+0.j,  0.+4.j, -4.+0.j])
         """
-        return cyclic_autocorrelation(self.sequence, shifts, normalized)
+        return cyclic_cross_correlation(
+            self.sequence, self.sequence, shifts, normalized
+        )

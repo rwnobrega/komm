@@ -7,42 +7,50 @@ from ..types import Array1D
 from .validators import validate_bool, validate_integer_array
 
 
-def autocorrelation(
+def cross_correlation(
     sequence: npt.ArrayLike,
+    other: npt.ArrayLike,
     shifts: npt.ArrayLike | None = None,
     normalized: bool = False,
 ) -> Array1D[Any]:
-    sequence = np.asarray(sequence)
+    x, y = np.asarray(sequence), np.asarray(other)
     if shifts is None:
-        shifts = np.arange(sequence.size)
-    shifts = validate_integer_array(shifts, ndim=1)
-    normalized = validate_bool(normalized)
-    size = 2 ** (2 * sequence.size - 1).bit_length()
-    padded = np.pad(sequence, (0, size - sequence.size))
-    acorr = cyclic_autocorrelation(padded, shifts)
-    acorr[np.abs(shifts.astype(int)) >= sequence.size] = 0
-    energy = np.dot(sequence, sequence.conj())
-    return acorr / energy if normalized else acorr
+        shifts = np.arange(x.size)
+    shifts = validate_integer_array(shifts, ndim=1).astype(int)
+    size = 2 ** (x.size + y.size - 1).bit_length()
+    corr = cyclic_cross_correlation(
+        np.pad(x, (0, size - x.size)),
+        np.pad(y, (0, size - y.size)),
+        shifts,
+        normalized,
+    )
+    corr[(shifts <= -y.size) | (shifts >= x.size)] = 0
+    return corr
 
 
-def cyclic_autocorrelation(
+def cyclic_cross_correlation(
     sequence: npt.ArrayLike,
+    other: npt.ArrayLike,
     shifts: npt.ArrayLike | None = None,
     normalized: bool = False,
 ) -> Array1D[Any]:
-    sequence = np.asarray(sequence)
-    if not sequence.size > 0:
+    x, y = np.asarray(sequence), np.asarray(other)
+    if not x.size > 0:
         raise ValueError("'sequence' must be non-empty")
+    if not y.size == x.size:
+        raise ValueError(f"'other' must have length {x.size} (got {y.size})")
     if shifts is None:
-        shifts = np.arange(sequence.size)
-    shifts = validate_integer_array(shifts, ndim=1)
+        shifts = np.arange(x.size)
+    shifts = validate_integer_array(shifts, ndim=1).astype(int)
     normalized = validate_bool(normalized)
-    # The DFT of the cyclic autocorrelation is |X|^2
-    spectrum = np.fft.fft(sequence)
-    acorr = np.fft.ifft(np.abs(spectrum) ** 2)[shifts.astype(int) % sequence.size]
-    if np.isrealobj(sequence):
-        acorr = np.real(acorr)
-    if np.issubdtype(sequence.dtype, np.integer):
-        acorr = np.rint(acorr).astype(sequence.dtype)
-    energy = np.dot(sequence, sequence.conj())
-    return acorr / energy if normalized else acorr
+    # The DFT of the cyclic cross-correlation is X Y^*
+    if np.isrealobj(x) and np.isrealobj(y):
+        corr = np.fft.irfft(np.fft.rfft(x) * np.fft.rfft(y).conj(), x.size)
+    else:
+        corr = np.fft.ifft(np.fft.fft(x) * np.fft.fft(y).conj())
+    corr = corr[shifts % x.size]
+    if np.issubdtype(np.result_type(x, y), np.integer):
+        corr = np.rint(corr).astype(int)
+    if normalized:
+        corr = corr / np.sqrt(np.vdot(x, x) * np.vdot(y, y))
+    return corr
