@@ -138,8 +138,6 @@ Utilities:
   - gaussian_q_inv
   - marcum_q
   - marcum_q_inv
-  - autocorrelation
-  - cyclic_autocorrelation
   - entropy
   - binary_entropy
   - binary_entropy_inv

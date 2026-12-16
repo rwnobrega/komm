@@ -79,11 +79,15 @@ class BinarySequence:
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
     ) -> Array1D[np.integer | np.floating]:
         r"""
-        Returns the autocorrelation $R[\ell]$ of the binary sequence in polar format. See [`komm.autocorrelation`](/ref/autocorrelation) for more details.
+        Returns the autocorrelation $R[\ell]$ of the binary sequence in polar format. It is given by
+        $$
+            R[\ell] = \sum_{n \in \mathbb{Z}} x[n] x[n - \ell],
+        $$
+        where $x[n] = 0$ for $n \notin [0 : L)$. The autocorrelation is even symmetric and satisfies $R[\ell] = 0$ for $|\ell| \geq L$.
 
         Parameters:
-            shifts: See the corresponding parameter in [`komm.autocorrelation`](/ref/autocorrelation).
-            normalized: See the corresponding parameter in [`komm.autocorrelation`](/ref/autocorrelation).
+            shifts: The shifts $\ell$ at which to evaluate the autocorrelation. Must be a 1D-array. The default value is $[0 : L)$.
+            normalized: If `True`, returns the autocorrelation divided by the sequence energy, so that $R[0] = 1$. The default value is `False`.
 
         Returns:
             The autocorrelation $R[\ell]$ of the binary sequence.
@@ -101,14 +105,21 @@ class BinarySequence:
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
     ) -> Array1D[np.integer | np.floating]:
         r"""
-        Returns the cyclic autocorrelation $\tilde{R}[\ell]$ of the binary sequence in polar format. See [`komm.cyclic_autocorrelation`](/ref/cyclic_autocorrelation) for more details.
+        Returns the cyclic autocorrelation $\tilde{R}[\ell]$ of the binary sequence in polar format. It is given by
+        $$
+            \tilde{R}[\ell] = \sum_{n \in [0 : L)} x[n] \tilde{x}[n - \ell],
+        $$
+        where $\tilde{x}[n]$ is the periodic extension of $x[n]$, with period $L$. The cyclic autocorrelation is even symmetric and periodic with period $L$.
 
         Parameters:
-            shifts: See the corresponding parameter in [`komm.cyclic_autocorrelation`](/ref/cyclic_autocorrelation).
-            normalized: See the corresponding parameter in [`komm.cyclic_autocorrelation`](/ref/cyclic_autocorrelation).
+            shifts: The shifts $\ell$ at which to evaluate the cyclic autocorrelation. Must be a 1D-array. The default value is $[0 : L)$.
+            normalized: If `True`, returns the cyclic autocorrelation divided by the sequence energy, so that $\tilde{R}[0] = 1$. The default value is `False`.
 
         Returns:
             The cyclic autocorrelation $\tilde{R}[\ell]$ of the binary sequence.
+
+        Raises:
+            ValueError: If the sequence is empty.
 
         Examples:
             >>> seq = komm.BinarySequence(bit_sequence=[0, 1, 1, 0])

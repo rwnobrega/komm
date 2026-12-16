@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-import komm
+from komm._util.sequences import autocorrelation, cyclic_autocorrelation
 
 
 @pytest.mark.parametrize(
@@ -27,12 +27,12 @@ def test_autocorrelation_general(seq, answer):
         else:
             extra = max_lag - L + 1
             expected = np.concatenate((np.zeros(extra), answer, np.zeros(extra)))
-        assert np.allclose(komm.autocorrelation(seq, shifts), expected)
+        assert np.allclose(autocorrelation(seq, shifts), expected)
 
 
 @pytest.mark.parametrize(
     "function",
-    [komm.autocorrelation, komm.cyclic_autocorrelation],
+    [autocorrelation, cyclic_autocorrelation],
 )
 def test_autocorrelation_normalized_not_bool(function):
     with pytest.raises(TypeError, match=r"'normalized' must be a boolean \(got int\)"):
@@ -41,7 +41,7 @@ def test_autocorrelation_normalized_not_bool(function):
 
 @pytest.mark.parametrize(
     "function",
-    [komm.autocorrelation, komm.cyclic_autocorrelation],
+    [autocorrelation, cyclic_autocorrelation],
 )
 def test_autocorrelation_invalid_shifts(function):
     with pytest.raises(TypeError, match="'shifts' must contain only integers"):
@@ -52,7 +52,7 @@ def test_autocorrelation_invalid_shifts(function):
 
 @pytest.mark.parametrize(
     "function",
-    [komm.autocorrelation, komm.cyclic_autocorrelation],
+    [autocorrelation, cyclic_autocorrelation],
 )
 def test_autocorrelation_unsigned_shifts(function):
     shifts = np.array([0, 1, 2], dtype=np.uint8)
@@ -62,7 +62,7 @@ def test_autocorrelation_unsigned_shifts(function):
 
 @pytest.mark.parametrize(
     "function",
-    [komm.autocorrelation, komm.cyclic_autocorrelation],
+    [autocorrelation, cyclic_autocorrelation],
 )
 @pytest.mark.parametrize("dtype", [np.int8, np.uint8])
 def test_autocorrelation_small_dtype_shifts(function, dtype):
@@ -74,19 +74,19 @@ def test_autocorrelation_small_dtype_shifts(function, dtype):
 
 def test_autocorrelation_wikipedia():
     assert np.allclose(
-        komm.autocorrelation([2, 3, -1]),
+        autocorrelation([2, 3, -1]),
         [14, 3, -2],
     )
     assert np.allclose(
-        komm.autocorrelation([2, 3, -1], normalized=True),
+        autocorrelation([2, 3, -1], normalized=True),
         [1, 3 / 14, -1 / 7],
     )
     assert np.allclose(
-        komm.autocorrelation([2, 3, -1], shifts=[-1, 0, 1]),
+        autocorrelation([2, 3, -1], shifts=[-1, 0, 1]),
         [3, 14, 3],
     )
     assert np.allclose(
-        komm.autocorrelation([2, 3, -1], shifts=[-11, 2, 0, 6]),
+        autocorrelation([2, 3, -1], shifts=[-11, 2, 0, 6]),
         [0, -2, 14, 0],
     )
 
@@ -103,7 +103,7 @@ def test_autocorrelation_wikipedia():
 )
 def test_autocorrelation_shifts(shifts, answer):
     seq = [0.7, 0.2, 0.4]
-    assert np.allclose(komm.autocorrelation(seq, shifts), answer)
+    assert np.allclose(autocorrelation(seq, shifts), answer)
 
 
 @pytest.mark.parametrize(
@@ -133,24 +133,24 @@ def test_cyclic_autocorrelation_general(seq, answer):
             expected = np.concatenate(
                 (answer[L - extra : L], answer, answer[L - 1 : L - 1 + extra])
             )
-        assert np.allclose(komm.cyclic_autocorrelation(seq, shifts), expected)
+        assert np.allclose(cyclic_autocorrelation(seq, shifts), expected)
 
 
 def test_cyclic_autocorrelation_wikipedia():
     assert np.allclose(
-        komm.cyclic_autocorrelation([2, 3, -1]),
+        cyclic_autocorrelation([2, 3, -1]),
         [14, 1, 1],
     )
     assert np.allclose(
-        komm.cyclic_autocorrelation([2, 3, -1], normalized=True),
+        cyclic_autocorrelation([2, 3, -1], normalized=True),
         [1, 1 / 14, 1 / 14],
     )
     assert np.allclose(
-        komm.cyclic_autocorrelation([2, 3, -1], shifts=[-1, 0, 1]),
+        cyclic_autocorrelation([2, 3, -1], shifts=[-1, 0, 1]),
         [1, 14, 1],
     )
     assert np.allclose(
-        komm.cyclic_autocorrelation([2, 3, -1], shifts=[-11, 2, 0, 6]),
+        cyclic_autocorrelation([2, 3, -1], shifts=[-11, 2, 0, 6]),
         [1, 1, 14, 14],
     )
 
@@ -167,9 +167,9 @@ def test_cyclic_autocorrelation_wikipedia():
 )
 def test_cyclic_autocorrelation_shifts(shifts, answer):
     seq = [0.7, 0.2, 0.4]
-    assert np.allclose(komm.cyclic_autocorrelation(seq, shifts), answer)
+    assert np.allclose(cyclic_autocorrelation(seq, shifts), answer)
 
 
 def test_cyclic_autocorrelation_empty():
     with pytest.raises(ValueError, match="'sequence' must be non-empty"):
-        komm.cyclic_autocorrelation([])
+        cyclic_autocorrelation([])

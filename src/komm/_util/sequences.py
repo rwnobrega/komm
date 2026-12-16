@@ -12,27 +12,6 @@ def autocorrelation(
     shifts: npt.ArrayLike | None = None,
     normalized: bool = False,
 ) -> Array1D[Any]:
-    r"""
-    Computes the autocorrelation $R[\ell]$ of a real or complex sequence $x[n]$. This is defined as
-    $$
-        R[\ell] = \sum_{n \in \mathbb{Z}} x[n] x^*_\ell[n],
-    $$
-    where $x^\*\_\ell[n] = x^\*[n - \ell]$ is the complex conjugate of $x[n]$ shifted by $\ell$ positions. The autocorrelation $R[\ell]$ is conjugate symmetric and satisfies $R[\ell] = 0$ for $|\ell| \geq L$, where $L$ is the length of the sequence.
-
-    Parameters:
-        sequence: A 1D-array containing the sequence $x[n]$, of length $L$.
-
-        shifts: A 1D-array containing the values of $\ell$ for which the autocorrelation will be computed. The default value is `range(len(sequence))`, that is, $[0 : L)$.
-
-        normalized: If `True`, returns the autocorrelation divided by the sequence energy, so that $R[0] = 1$. The default value is `False`.
-
-    Returns:
-        The autocorrelation $R[\ell]$ of the sequence.
-
-    Examples:
-        >>> komm.autocorrelation([1.0, 2.0, 3.0, 4.0], shifts=[-2, -1, 0, 1, 2])
-        array([11., 20., 30., 20., 11.])
-    """
     sequence = np.asarray(sequence)
     if shifts is None:
         shifts = np.arange(sequence.size)
@@ -51,27 +30,6 @@ def cyclic_autocorrelation(
     shifts: npt.ArrayLike | None = None,
     normalized: bool = False,
 ) -> Array1D[Any]:
-    r"""
-    Computes the cyclic autocorrelation $\tilde{R}[\ell]$ of a real or complex sequence $x[n]$. This is defined as
-    $$
-        \tilde{R}[\ell] = \sum_{n \in [0:L)} x[n] \tilde{x}^*_\ell[n],
-    $$
-    where $\tilde{x}^\*\_\ell[n]$ is the complex conjugate of $x[n]$ cyclic-shifted by $\ell$ positions, and $L$ is the period of the sequence. The cyclic autocorrelation $\tilde{R}[\ell]$ is conjugate symmetric and periodic with period $L$.
-
-    Parameters:
-        sequence: A 1D-array containing the sequence $x[n]$, of length $L$. Must be non-empty.
-
-        shifts: A 1D-array containing the values of $\ell$ for which the cyclic autocorrelation will be computed. The default value is `range(len(sequence))`, that is, $[0 : L)$.
-
-        normalized: If `True`, returns the cyclic autocorrelation divided by the sequence energy, so that $R[0] = 1$. The default value is `False`.
-
-    Returns:
-        The cyclic autocorrelation $\tilde{R}[\ell]$ of the sequence.
-
-    Examples:
-        >>> komm.cyclic_autocorrelation([1.0, 2.0, 3.0, 4.0], shifts=[-2, -1, 0, 1, 2])
-        array([22., 24., 30., 24., 22.])
-    """
     sequence = np.asarray(sequence)
     if not sequence.size > 0:
         raise ValueError("'sequence' must be non-empty")

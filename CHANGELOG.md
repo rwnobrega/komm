@@ -14,6 +14,8 @@
 
 - Removed class method `maximum_length_sequence` from `LFSRSequence`; use `MaximumLengthSequence`.
 
+- Removed functions `autocorrelation` and `cyclic_autocorrelation`; use the methods of `BinarySequence` and `ComplexSequence`.
+
 ### Fixed
 
 - Fixed `ExhaustiveCodewordDecoder` and `TrellisCodewordDecoder`, whose ties favored the all-zero message.
