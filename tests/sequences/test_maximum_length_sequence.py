@@ -1,3 +1,6 @@
+from collections import Counter
+from itertools import groupby
+
 import numpy as np
 import pytest
 
@@ -12,6 +15,17 @@ def test_mls(degree):
     cyclic_autocorrelation = np.full(mls.length, fill_value=-1, dtype=int)
     cyclic_autocorrelation[0] = mls.length
     np.testing.assert_equal(mls.cyclic_autocorrelation(), cyclic_autocorrelation)
+
+
+@pytest.mark.parametrize("degree", range(2, 21))
+def test_mls_runs(degree):
+    # [Hay04, pp. 482–483]
+    x = komm.MaximumLengthSequence(degree).bits
+    runs = Counter((bit, len(list(run))) for bit, run in groupby(x.tolist()))
+    expected = {(0, degree - 1): 1, (1, degree): 1}
+    for k in range(1, degree - 1):
+        expected[0, k] = expected[1, k] = 2 ** (degree - 2 - k)
+    assert runs == expected
 
 
 @pytest.mark.parametrize("degree", range(1, 21))

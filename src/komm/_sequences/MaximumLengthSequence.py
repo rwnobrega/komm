@@ -11,7 +11,9 @@ class MaximumLengthSequence(LFSRSequence):
 
     1. *Balance:* The bits have $2^{n - 1}$ ones and $2^{n - 1} - 1$ zeros.
 
-    2. *Autocorrelation:* The cyclic autocorrelation of the sequence satisfies
+    2. *Runs:* Cyclically, the bits have $2^{n - 1 - k}$ runs of length $k$, for $k \in [1 : n)$, and one run of length $n$.
+
+    3. *Autocorrelation:* The cyclic autocorrelation of the sequence satisfies
     $$
         \tilde{R}[\ell] =
         \begin{cases}
@@ -20,9 +22,9 @@ class MaximumLengthSequence(LFSRSequence):
         \end{cases}
     $$
 
-    3. *Shift-and-add:* The modulo-$2$ sum of two distinct cyclic shifts of the bits is another cyclic shift of them.
+    4. *Shift-and-add:* The modulo-$2$ sum of two distinct cyclic shifts of the bits is another cyclic shift of them.
 
-    For more details, see [Wikipedia: Maximum-length sequence](https://en.wikipedia.org/wiki/Maximum_length_sequence).
+    For more details, see <cite>Hay04, Sec. 7.2</cite> and [Wikipedia: Maximum-length sequence](https://en.wikipedia.org/wiki/Maximum_length_sequence).
 
     Of all primitive polynomials of degree $n$, this class takes the one in [the list of default primitive polynomials](/tables/primitive-polynomials).
 
