@@ -70,7 +70,7 @@ def test_lfsr_sequence_mls_autocorrelation(degree):
 
 @pytest.mark.parametrize("degree", range(2, 21))
 def test_lfsr_sequence_mls_runs(degree):
-    # [Hay04, pp. 482–483]
+    # [Gol67, p. 44]
     x = komm.LFSRSequence(default_primitive_polynomial(degree)).bits
     runs = Counter((bit, len(list(run))) for bit, run in groupby(x.tolist()))
     expected = {(0, degree - 1): 1, (1, degree): 1}
