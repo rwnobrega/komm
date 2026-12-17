@@ -76,6 +76,28 @@ class LFSRSequence(BinarySequence):
         )
         return f"{self.__class__.__name__}({args})"
 
+    def is_maximum_length(self) -> bool:
+        r"""
+        Returns whether the sequence is a maximum-length sequence (MLS). An LFSR sequence is a *maximum-length sequence* if its length is $L = 2^n - 1$, where $n$ is the degree of the feedback polynomial.
+
+        Returns:
+            result: `True`, if the sequence is a maximum-length sequence; `False`, otherwise.
+
+        Examples:
+            >>> lfsr = komm.LFSRSequence(0b10011)
+            >>> lfsr.length
+            15
+            >>> lfsr.is_maximum_length()
+            True
+
+            >>> lfsr = komm.LFSRSequence(0b11111)
+            >>> lfsr.length
+            5
+            >>> lfsr.is_maximum_length()
+            False
+        """
+        return self.length == 2**self.feedback_polynomial.degree - 1
+
 
 def lfsr_sequence(
     feedback_polynomial: BinaryPolynomial,

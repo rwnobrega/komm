@@ -51,6 +51,13 @@ def test_lfsr_sequence_one_period(degree):
         assert np.all(lfsr.cyclic_autocorrelation()[1:] < lfsr.length)
 
 
+@pytest.mark.parametrize("degree", range(1, 9))
+def test_lfsr_sequence_is_maximum_length(degree):
+    for value in range(2**degree + 1, 2 ** (degree + 1), 2):
+        lfsr = komm.LFSRSequence(value)
+        assert lfsr.is_maximum_length() == lfsr.feedback_polynomial.is_primitive()
+
+
 def test_lfsr_sequence_preferred_pair():
     lfsr1 = komm.LFSRSequence(0b100101)
     lfsr2 = komm.LFSRSequence(0b111101)
