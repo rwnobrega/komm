@@ -17,7 +17,7 @@ class KasamiSequence(BinarySequence):
     $$
     where $L = 2^n - 1$ is the length of the LFSR sequence.
 
-    The $2^{n/2} - 1$ Kasami sequences of an LFSR sequence, together with the LFSR sequence itself, form a family of $2^{n/2}$ sequences, known as the *small set* of Kasami sequences. The [cyclic cross-correlation](/ref/Sequence/#cyclic_cross_correlation) between any two of them takes only the values $-1$ and $-1 \pm 2^{n/2}$. For more details, see <cite>PS08, Sec. 12.2–5</cite> and [Wikipedia: Kasami code](https://en.wikipedia.org/wiki/Kasami_code).
+    The $2^{n/2} - 1$ Kasami sequences of an LFSR sequence, together with the LFSR sequence itself, form a family of $2^{n/2}$ sequences, known as the *small set* of Kasami sequences. The [cyclic cross-correlation](/ref/Sequence/#cyclic_cross_correlation) between any two of them takes values in $\\{ -1, -1 \pm 2^{n/2} \\}$. For more details, see <cite>PS08, Sec. 12.2–5</cite>, <cite>Gol05, Sec. 13.4.1</cite>, and [Wikipedia: Kasami code](https://en.wikipedia.org/wiki/Kasami_code).
 
     Parameters:
         lfsr: The LFSR sequence, with bits $u[i]$.

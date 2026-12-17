@@ -106,7 +106,7 @@ class LFSRSequence(BinarySequence):
     @staticmethod
     def is_preferred_pair(lfsr1: "LFSRSequence", lfsr2: "LFSRSequence") -> bool:
         r"""
-        Returns whether two LFSR sequences form a preferred pair. Two [maximum-length sequences](./#is_maximum_length) of the same degree $n$ form a *preferred pair* if their [cyclic cross-correlation](/ref/Sequence/#cyclic_cross_correlation) takes only the values $-1$ and $-1 \pm 2^{\lfloor (n + 2) / 2 \rfloor}$. There are no preferred pairs if $n$ is a multiple of $4$. For more details, see <cite>PS08, Sec. 12.2–5</cite>.
+        Returns whether two LFSR sequences form a preferred pair. Two [maximum-length sequences](./#is_maximum_length) of the same degree $n$ form a *preferred pair* if their [cyclic cross-correlation](/ref/Sequence/#cyclic_cross_correlation) takes exactly the values $-1$ and $-1 \pm 2^{\lfloor (n + 2) / 2 \rfloor}$. There are no preferred pairs if $n$ is a multiple of $4$. For more details, see <cite>PS08, Sec. 12.2–5</cite>.
 
         Parameters:
             lfsr1: The first LFSR sequence.
