@@ -301,21 +301,73 @@ class BinaryPolynomial:
         poly1: "BinaryPolynomial", poly2: "BinaryPolynomial"
     ) -> "tuple[BinaryPolynomial, BinaryPolynomial, BinaryPolynomial]":
         r"""
-        Performs the extended Euclidean algorithm on two given binary polynomials.
+        Returns the greatest common divisor (gcd) of two binary polynomials, together with their Bézout coefficients. If $d(X)$ is the gcd of $a(X)$ and $b(X)$, the *Bézout coefficients* are two binary polynomials $s(X)$ and $t(X)$ such that
+        $$
+            s(X) a(X) + t(X) b(X) = d(X).
+        $$
+        For more details, see [Wikipedia: Extended Euclidean algorithm](https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm).
+
+        Of all such pairs, this method returns the one of lowest degree.
+
+        Parameters:
+            poly1: The first binary polynomial $a(X)$.
+            poly2: The second binary polynomial $b(X)$.
+
+        Returns:
+            d: The greatest common divisor $d(X)$.
+            s: The Bézout coefficient $s(X)$ of `poly1`.
+            t: The Bézout coefficient $t(X)$ of `poly2`.
+
+        Examples:
+            >>> poly1 = komm.BinaryPolynomial(0b1001)  # (X + 1) (X^2 + X + 1)
+            >>> poly2 = komm.BinaryPolynomial(0b11101)  # (X + 1) (X^3 + X + 1)
+            >>> d, s, t = komm.BinaryPolynomial.xgcd(poly1, poly2)
+            >>> d  # X + 1
+            BinaryPolynomial(0b11)
+            >>> s  # X^2
+            BinaryPolynomial(0b100)
+            >>> t  # X + 1
+            BinaryPolynomial(0b11)
+            >>> s * poly1 + t * poly2 == d
+            True
         """
         return domain.xgcd(poly1, poly2)
 
     @staticmethod
     def gcd(*poly_list: "BinaryPolynomial") -> "BinaryPolynomial":
         r"""
-        Computes the greatest common divisor (gcd) of the arguments.
+        Returns the greatest common divisor (gcd) of the given binary polynomials, that is, the binary polynomial of highest degree that divides all of them.
+
+        Parameters:
+            *poly_list: The binary polynomials. At least one polynomial is required.
+
+        Returns:
+            result: The greatest common divisor.
+
+        Examples:
+            >>> poly1 = komm.BinaryPolynomial(0b1001)  # (X + 1) (X^2 + X + 1)
+            >>> poly2 = komm.BinaryPolynomial(0b11101)  # (X + 1) (X^3 + X + 1)
+            >>> komm.BinaryPolynomial.gcd(poly1, poly2)  # X + 1
+            BinaryPolynomial(0b11)
         """
         return reduce(domain.gcd, poly_list)
 
     @staticmethod
     def lcm(*poly_list: "BinaryPolynomial") -> "BinaryPolynomial":
         r"""
-        Computes the least common multiple (lcm) of the arguments.
+        Returns the least common multiple (lcm) of the given binary polynomials, that is, the nonzero binary polynomial of lowest degree that is a multiple of all of them.
+
+        Parameters:
+            *poly_list: The binary polynomials. At least one polynomial is required.
+
+        Returns:
+            result: The least common multiple.
+
+        Examples:
+            >>> poly1 = komm.BinaryPolynomial(0b1001)  # (X + 1) (X^2 + X + 1)
+            >>> poly2 = komm.BinaryPolynomial(0b11101)  # (X + 1) (X^3 + X + 1)
+            >>> komm.BinaryPolynomial.lcm(poly1, poly2)  # X^6 + X^4 + X + 1
+            BinaryPolynomial(0b1010011)
         """
         return reduce(domain.lcm, poly_list)
 

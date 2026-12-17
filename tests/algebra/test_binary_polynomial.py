@@ -1,3 +1,5 @@
+from itertools import permutations
+
 import numpy as np
 import pytest
 
@@ -201,11 +203,14 @@ def test_binary_polynomial_gcd_lcm_properties():
 
 
 def test_binary_polynomial_xgcd():
-    poly1 = komm.BinaryPolynomial(0b1101)
-    poly2 = komm.BinaryPolynomial(0b111)
-    d, s, t = komm.BinaryPolynomial.xgcd(poly1, poly2)
-    assert s * poly1 + t * poly2 == d  # Bézout's identity
-    assert d == komm.BinaryPolynomial.gcd(poly1, poly2)
+    polys = [komm.BinaryPolynomial(value) for value in range(1, 64)]
+    for poly1, poly2 in permutations(polys, 2):
+        d, s, t = komm.BinaryPolynomial.xgcd(poly1, poly2)
+        assert s * poly1 + t * poly2 == d  # Bézout's identity
+        assert d == komm.BinaryPolynomial.gcd(poly1, poly2)
+        # Lowest degree
+        assert s == s % (poly2 // d)
+        assert t == t % (poly1 // d)
 
 
 def test_binary_polynomial_string_representations():
