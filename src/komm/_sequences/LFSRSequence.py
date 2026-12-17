@@ -102,6 +102,42 @@ class LFSRSequence(BinarySequence):
         """
         return self.length == 2**self.feedback_polynomial.degree - 1
 
+    @staticmethod
+    def is_preferred_pair(lfsr1: "LFSRSequence", lfsr2: "LFSRSequence") -> bool:
+        r"""
+        Returns whether two LFSR sequences form a preferred pair. Two [maximum-length sequences](./#is_maximum_length) of the same degree $n$ form a *preferred pair* if their [cyclic cross-correlation](/ref/Sequence/#cyclic_cross_correlation) takes only the values $-1$ and $-1 \pm 2^{\lfloor (n + 2) / 2 \rfloor}$. There are no preferred pairs if $n$ is a multiple of $4$. For more details, see <cite>PS08, Sec. 12.2–5</cite>.
+
+        Parameters:
+            lfsr1: The first LFSR sequence.
+            lfsr2: The second LFSR sequence.
+
+        Returns:
+            result: `True`, if the sequences form a preferred pair; `False`, otherwise.
+
+        Examples:
+            >>> lfsr1 = komm.LFSRSequence(0b100101)
+            >>> lfsr2 = komm.LFSRSequence(0b111101)
+            >>> np.unique(lfsr1.cyclic_cross_correlation(lfsr2))
+            array([-9, -1,  7])
+            >>> komm.LFSRSequence.is_preferred_pair(lfsr1, lfsr2)
+            True
+
+            >>> lfsr1 = komm.LFSRSequence(0b100101)
+            >>> lfsr2 = komm.LFSRSequence(0b101001)
+            >>> np.unique(lfsr1.cyclic_cross_correlation(lfsr2))
+            array([-9, -5, -1,  3,  7, 11])
+            >>> komm.LFSRSequence.is_preferred_pair(lfsr1, lfsr2)
+            False
+        """
+        if not (lfsr1.is_maximum_length() and lfsr2.is_maximum_length()):
+            return False
+        if not lfsr1.length == lfsr2.length:
+            return False
+        n = lfsr1.feedback_polynomial.degree
+        s = 2 ** ((n + 2) // 2)
+        values = np.unique(lfsr1.cyclic_cross_correlation(lfsr2))
+        return values.tolist() == [-1 - s, -1, -1 + s]
+
 
 def lfsr_sequence(
     feedback_polynomial: BinaryPolynomial,

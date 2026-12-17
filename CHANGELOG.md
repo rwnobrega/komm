@@ -10,7 +10,7 @@
 
 - Added methods `cross_correlation` and `cyclic_cross_correlation` to [sequences](https://komm.dev/ref/Sequence/#cross_correlation).
 
-- Added method `is_maximum_length` to [LFSR sequences](https://komm.dev/ref/LFSRSequence/#is_maximum_length).
+- Added methods `is_maximum_length` and `is_preferred_pair` to [LFSR sequences](https://komm.dev/ref/LFSRSequence/#is_maximum_length).
 
 ### Breaking changes
 

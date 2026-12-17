@@ -1,5 +1,5 @@
 from collections import Counter
-from itertools import groupby, product
+from itertools import combinations, groupby, product
 from re import escape
 
 import numpy as np
@@ -96,10 +96,50 @@ def test_lfsr_sequence_mls_start_state():
     assert {tuple(mls.bits) for mls in sequences} == shifts
 
 
-def test_lfsr_sequence_preferred_pair():
-    lfsr1 = komm.LFSRSequence(0b100101)
-    lfsr2 = komm.LFSRSequence(0b111101)
-    assert set(lfsr1.cyclic_cross_correlation(lfsr2)) == {-9, -1, 7}
+@pytest.mark.parametrize(
+    "exponents1, exponents2",
+    [
+        # MATLAB help, Gold Sequence Generator
+        ([5, 2, 0], [5, 4, 3, 2, 0]),
+        ([6, 1, 0], [6, 5, 2, 1, 0]),
+        ([7, 3, 0], [7, 3, 2, 1, 0]),
+        ([9, 4, 0], [9, 6, 4, 3, 0]),
+        ([10, 3, 0], [10, 8, 3, 2, 0]),
+        ([11, 2, 0], [11, 8, 5, 2, 0]),
+        # GPS C/A code
+        ([10, 3, 0], [10, 9, 8, 6, 3, 2, 0]),
+    ],
+)
+def test_lfsr_sequence_preferred_pair(exponents1, exponents2):
+    lfsr1 = komm.LFSRSequence(komm.BinaryPolynomial.from_exponents(exponents1))
+    lfsr2 = komm.LFSRSequence(komm.BinaryPolynomial.from_exponents(exponents2))
+    assert komm.LFSRSequence.is_preferred_pair(lfsr1, lfsr2)
+    assert komm.LFSRSequence.is_preferred_pair(lfsr2, lfsr1)
+
+
+@pytest.mark.parametrize(
+    "args1, args2",
+    [
+        ((0b100101,), (0b100101,)),  # Same sequence
+        ((0b1000011,), (0b1100001,)),  # Small peak, but eight values
+        ((0b10000011,), (0b11110001,)),  # Seven values
+        ((0b1011,), (0b100101,)),  # Different degrees
+        ((0b1000011,), (0b10101001, 0b11)),  # Three values, but not maximum-length
+    ],
+)
+def test_lfsr_sequence_not_preferred_pair(args1, args2):
+    lfsr1 = komm.LFSRSequence(*args1)
+    lfsr2 = komm.LFSRSequence(*args2)
+    assert not komm.LFSRSequence.is_preferred_pair(lfsr1, lfsr2)
+    assert not komm.LFSRSequence.is_preferred_pair(lfsr2, lfsr1)
+
+
+@pytest.mark.parametrize("degree", [4, 8])
+def test_lfsr_sequence_no_preferred_pairs(degree):
+    lfsrs = map(komm.LFSRSequence, range(2**degree + 1, 2 ** (degree + 1), 2))
+    mls = [lfsr for lfsr in lfsrs if lfsr.is_maximum_length()]
+    for lfsr1, lfsr2 in combinations(mls, 2):
+        assert not komm.LFSRSequence.is_preferred_pair(lfsr1, lfsr2)
 
 
 def test_lfsr_sequence_repr():
