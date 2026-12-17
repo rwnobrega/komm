@@ -1,0 +1,64 @@
+from itertools import combinations_with_replacement
+from re import escape
+
+import numpy as np
+import pytest
+
+import komm
+
+
+@pytest.mark.parametrize(
+    "start_state, w",
+    [
+        (0b1, [0, 1, 1]),
+        (0b10, [0, 1, 1]),  # Every fifth bit is zero
+    ],
+)
+@pytest.mark.parametrize("shift", range(3))
+def test_kasami_sequence_bits(start_state, w, shift):
+    lfsr = komm.LFSRSequence(0b10011, start_state)
+    kasami = komm.KasamiSequence(lfsr, shift)
+    expected = [u ^ w[(i - shift) % 3] for i, u in enumerate(lfsr.bits)]
+    assert kasami.bits.tolist() == expected
+
+
+@pytest.mark.parametrize("polynomial", [0b10011, 0b1000011, 0b1011011, 0b100011101])
+def test_kasami_sequence_family(polynomial):
+    lfsr = komm.LFSRSequence(polynomial)
+    n = lfsr.feedback_polynomial.degree
+    s = 2 ** (n // 2)
+    kasamis = [komm.KasamiSequence(lfsr, k) for k in range(s - 1)]
+    for seq1, seq2 in combinations_with_replacement([lfsr, *kasamis], 2):
+        corr = seq1.cyclic_cross_correlation(seq2)
+        if seq1 is seq2:
+            corr = corr[1:]
+        assert set(corr.tolist()) <= {-1, -1 - s, -1 + s}
+
+
+def test_kasami_sequence_start_states():
+    for start_state in range(1, 2**6):
+        lfsr = komm.LFSRSequence(0b1000011, start_state)
+        kasami = komm.KasamiSequence(lfsr)
+        corr = lfsr.cyclic_cross_correlation(kasami)
+        assert np.unique(corr).tolist() == [-9, 7]
+
+
+@pytest.mark.parametrize(
+    "polynomial, shift, message",
+    [
+        (0b100101, 0, "'lfsr' must be a maximum-length sequence of even degree"),
+        (0b10101, 0, "'lfsr' must be a maximum-length sequence of even degree"),
+        (0b10011, -1, "'shift' must be in [0:3) (got -1)"),
+        (0b10011, 3, "'shift' must be in [0:3) (got 3)"),
+    ],
+)
+def test_kasami_sequence_invalid(polynomial, shift, message):
+    lfsr = komm.LFSRSequence(polynomial)
+    with pytest.raises(ValueError, match=escape(message)):
+        komm.KasamiSequence(lfsr, shift)
+
+
+def test_kasami_sequence_repr():
+    lfsr = komm.LFSRSequence(0b10011)
+    kasami = komm.KasamiSequence(lfsr, shift=2)
+    assert repr(kasami) == f"KasamiSequence(lfsr={lfsr}, shift=2)"
