@@ -24,7 +24,7 @@ class LFSRSequence(BinarySequence):
 
     **Tables:**
 
-    - [Table of primitive polynomials.](/tables/primitive-polynomials)
+    - [Tables of primitive polynomials.](/tables/primitive-polynomials)
 
     Examples:
         >>> lfsr = komm.LFSRSequence(feedback_polynomial=0b100101)
