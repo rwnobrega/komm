@@ -8,6 +8,8 @@
 
 - Implemented [Shannon–Fano–Elias code](https://komm.dev/ref/ShannonFanoEliasCode).
 
+- Implemented [Gold sequence](https://komm.dev/ref/GoldSequence).
+
 - Added methods `cross_correlation` and `cyclic_cross_correlation` to [sequences](https://komm.dev/ref/Sequence/#cross_correlation).
 
 - Added methods `is_maximum_length` and `is_preferred_pair` to [LFSR sequences](https://komm.dev/ref/LFSRSequence/#is_maximum_length).

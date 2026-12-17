@@ -106,6 +106,8 @@ def test_lfsr_sequence_mls_start_state():
         ([9, 4, 0], [9, 6, 4, 3, 0]),
         ([10, 3, 0], [10, 8, 3, 2, 0]),
         ([11, 2, 0], [11, 8, 5, 2, 0]),
+        # [Hay04, p. 507]
+        ([7, 4, 0], [7, 6, 5, 4, 0]),
         # GPS C/A code
         ([10, 3, 0], [10, 9, 8, 6, 3, 2, 0]),
     ],
@@ -132,7 +134,7 @@ def test_lfsr_sequence_preferred_pair(exponents1, exponents2):
     [
         ((0b100101,), (0b100101,)),  # Same sequence
         ((0b1000011,), (0b1100001,)),  # Small peak, but eight values
-        ((0b10000011,), (0b11110001,)),  # Seven values
+        ((0b10000011,), (0b11110001,)),  # [Hay04, p. 506]
         ((0b1011,), (0b100101,)),  # Different degrees
         ((0b1000011,), (0b10101001, 0b11)),  # Three values, but not maximum-length
     ],
