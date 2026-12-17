@@ -296,22 +296,24 @@ class BinaryPolynomial:
                 return False
         return True
 
-    @classmethod
-    def xgcd(cls, poly1: Self, poly2: Self) -> tuple[Self, Self, Self]:
+    @staticmethod
+    def xgcd(
+        poly1: "BinaryPolynomial", poly2: "BinaryPolynomial"
+    ) -> "tuple[BinaryPolynomial, BinaryPolynomial, BinaryPolynomial]":
         r"""
         Performs the extended Euclidean algorithm on two given binary polynomials.
         """
         return domain.xgcd(poly1, poly2)
 
-    @classmethod
-    def gcd(cls, *poly_list: Self) -> Self:
+    @staticmethod
+    def gcd(*poly_list: "BinaryPolynomial") -> "BinaryPolynomial":
         r"""
         Computes the greatest common divisor (gcd) of the arguments.
         """
         return reduce(domain.gcd, poly_list)
 
-    @classmethod
-    def lcm(cls, *poly_list: Self) -> Self:
+    @staticmethod
+    def lcm(*poly_list: "BinaryPolynomial") -> "BinaryPolynomial":
         r"""
         Computes the least common multiple (lcm) of the arguments.
         """
