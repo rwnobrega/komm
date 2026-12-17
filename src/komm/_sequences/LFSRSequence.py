@@ -25,6 +25,7 @@ class LFSRSequence(BinarySequence):
     **Tables:**
 
     - [Tables of primitive polynomials.](/tables/primitive-polynomials)
+    - [Table of preferred pairs.](/tables/preferred-pairs)
 
     Examples:
         >>> lfsr = komm.LFSRSequence(feedback_polynomial=0b100101)

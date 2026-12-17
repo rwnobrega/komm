@@ -20,6 +20,10 @@ class GoldSequence(BinarySequence):
         lfsr2: The second LFSR sequence, with bits $v[i]$.
         shift: The shift $k$. Must be in $[0 : L)$. The default value is `0`.
 
+    **Tables:**
+
+    - [Table of preferred pairs.](/tables/preferred-pairs)
+
     Examples:
         >>> lfsr1 = komm.LFSRSequence(0b100101)
         >>> lfsr2 = komm.LFSRSequence(0b111101)

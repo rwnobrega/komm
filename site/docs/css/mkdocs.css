@@ -8,6 +8,10 @@
   margin-right: auto;
 }
 
+.md-typeset td code {
+  white-space: nowrap;
+}
+
 .md-nav__item a {
   color: var(--md-primary-fg-color);
   font-size: 1.1em;
