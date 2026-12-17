@@ -22,7 +22,8 @@ class GoldSequence(BinarySequence):
 
     **Tables:**
 
-    - [Table of preferred pairs.](/tables/preferred-pairs)
+    - [Table of preferred pairs.](/tables/gold-sequences/#preferred-pairs)
+    - [C/A codes of GPS.](/tables/gold-sequences/#gps)
 
     Examples:
         >>> lfsr1 = komm.LFSRSequence(0b100101)

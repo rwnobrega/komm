@@ -1,10 +1,12 @@
 ---
-title: Preferred pairs
+title: Gold sequences
 ---
+
+<h2 markdown id="preferred-pairs">Preferred pairs</h2>
 
 The table below lists [preferred pairs](/ref/LFSRSequence/#is_preferred_pair) of degree $n$, for $n \in [3 : 11]$. Here, $p_1(X)$ is the [default primitive polynomial](primitive-polynomials.md#default), and $p_2(X)$ is any of the polynomials that form a preferred pair with it. There are no preferred pairs if $n$ is a multiple of $4$. The [reciprocals](/ref/BinaryPolynomial/#reciprocal) of $p_1(X)$ and $p_2(X)$ also form a preferred pair.
 
-<!-- table: preferred_pairs -->
+<!-- table: gold_sequences_preferred_pairs -->
 
 | Degree $n$ | $p_1(X)$         | $p_2(X)$                                                                                                                                                                                                                                                                                                                                                                                                   |
 | :--------: | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -18,4 +20,31 @@ The table below lists [preferred pairs](/ref/LFSRSequence/#is_preferred_pair) of
 
 <!-- end table -->
 
-[Download JSON](preferred-pairs.json){ download="" }
+[Download JSON](gold-sequences-preferred-pairs.json){ download="" }
+
+<h2 markdown id="gps">C/A codes of GPS</h2>
+
+The table below lists the C/A codes of the GPS satellites, by PRN number. Each one is the [Gold sequence](/ref/GoldSequence) with shift $k$, where the LFSR sequences have feedback polynomials `0b10000001001` and `0b11101001101`, and start state polynomial `0b1111111111`.
+
+**Source:** <cite>GPS22, Table 3-Ia, pp. 6–7</cite>.
+
+<div class="compact" markdown>
+
+<!-- table: gold_sequences_gps -->
+
+| PRN | Shift $k$ | PRN  | Shift $k$ | PRN  | Shift $k$ | PRN  | Shift $k$ |
+| :-: | :-------: | :--: | :-------: | :--: | :-------: | :--: | :-------: |
+| $1$ |    $5$    | $9$  |   $141$   | $17$ |   $469$   | $25$ |   $513$   |
+| $2$ |    $6$    | $10$ |   $251$   | $18$ |   $470$   | $26$ |   $514$   |
+| $3$ |    $7$    | $11$ |   $252$   | $19$ |   $471$   | $27$ |   $515$   |
+| $4$ |    $8$    | $12$ |   $254$   | $20$ |   $472$   | $28$ |   $516$   |
+| $5$ |   $17$    | $13$ |   $255$   | $21$ |   $473$   | $29$ |   $859$   |
+| $6$ |   $18$    | $14$ |   $256$   | $22$ |   $474$   | $30$ |   $860$   |
+| $7$ |   $139$   | $15$ |   $257$   | $23$ |   $509$   | $31$ |   $861$   |
+| $8$ |   $140$   | $16$ |   $258$   | $24$ |   $512$   | $32$ |   $862$   |
+
+<!-- end table -->
+
+</div>
+
+[Download JSON](gold-sequences-gps.json){ download="" }

@@ -50,7 +50,7 @@ def test_gold_sequence_product_polynomial(polynomial1, polynomial2):
 
 
 def test_gold_sequence_gps():
-    # IS-GPS-200, Table 3-Ia
+    # [GPS22, Table 3-Ia, pp. 6–7]
     # fmt: off
     delays = [
         5, 6, 7, 8, 17, 18, 139, 140, 141, 251, 252, 254, 255, 256, 257, 258,

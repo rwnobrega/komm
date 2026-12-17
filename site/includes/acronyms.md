@@ -7,10 +7,12 @@
 *[BER]: bit error rate
 *[BLER]: block error rate
 *[BSC]: binary symmetric channel
+*[C/A]: coarse/acquisition
 *[cdf]: cumulative distribution function
 *[DMC]: discrete memoryless channel
 *[DMS]: discrete memoryless source
 *[FIR]: finite impulse response
+*[GPS]: Global Positioning System
 *[HDD]: hard-decision decoding
 *[iid]: independent and identically distributed
 *[LFSR]: linear-feedback shift register
@@ -25,6 +27,7 @@
 *[PAM]: pulse-amplitude modulation
 *[pdf]: probability density function
 *[pmf]: probability mass function
+*[PRN]: pseudorandom noise
 *[PSK]: phase-shift keying
 *[QAM]: quadrature amplitude modulation
 *[RZ]: return-to-zero

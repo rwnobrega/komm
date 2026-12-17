@@ -13,6 +13,7 @@
 *[Gal08]: Robert G. Gallager. Principles of Digital Communication. Cambridge University Press, 2008. ISBN 978-0521879071.
 *[Gol05]: Andrea Goldsmith. Wireless Communications. Cambridge University Press, 2005. ISBN 978-0521837163.
 *[Gol66]: Solomon W. Golomb. Run-length encodings. IEEE Transactions on Information Theory, 12(3):399–401, 1966.
+*[GPS22]: Space Systems Command. NAVSTAR GPS Space Segment/Navigation User Segment Interfaces. IS-GPS-200N, 2022.
 *[GS97]: Charles M. Grinstead and J. Laurie Snell. Introduction to Probability. American Mathematical Society, 2nd edition, 1997. ISBN 978-0821807491.
 *[Hay04]: Simon Haykin. Communication Systems. John Wiley & Sons, 4th edition, 2004. ISBN 978-0471178699.
 *[HK97]: Tor Helleseth and Torleiv Kløve. The Newton radius of codes. IEEE Transactions on Information Theory, 43(6):1820–1831, 1997.
