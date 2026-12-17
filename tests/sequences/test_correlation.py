@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from komm._util.sequences import cross_correlation, cyclic_cross_correlation
+import komm
 
 
 @pytest.mark.parametrize(
@@ -27,70 +27,70 @@ def test_autocorrelation_general(seq, answer):
         else:
             extra = max_lag - L + 1
             expected = np.concatenate((np.zeros(extra), answer, np.zeros(extra)))
-        assert np.allclose(cross_correlation(seq, seq, shifts), expected)
+        assert np.allclose(komm.Sequence(seq).autocorrelation(shifts), expected)
 
 
 @pytest.mark.parametrize(
     "function",
-    [cross_correlation, cyclic_cross_correlation],
+    [komm.Sequence.autocorrelation, komm.Sequence.cyclic_autocorrelation],
 )
 def test_autocorrelation_normalized_not_bool(function):
-    seq = [2, 3, -1]
+    seq = komm.Sequence([2, 3, -1])
     with pytest.raises(TypeError, match=r"'normalized' must be a boolean \(got int\)"):
-        function(seq, seq, normalized=1)
+        function(seq, normalized=1)
 
 
 @pytest.mark.parametrize(
     "function",
-    [cross_correlation, cyclic_cross_correlation],
+    [komm.Sequence.autocorrelation, komm.Sequence.cyclic_autocorrelation],
 )
 def test_autocorrelation_invalid_shifts(function):
-    seq = [2, 3, -1]
+    seq = komm.Sequence([2, 3, -1])
     with pytest.raises(TypeError, match="'shifts' must contain only integers"):
-        function(seq, seq, shifts=[0.5])
+        function(seq, shifts=[0.5])
     with pytest.raises(ValueError, match="'shifts' must be a 1D-array"):
-        function(seq, seq, shifts=[[0, 1]])
+        function(seq, shifts=[[0, 1]])
 
 
 @pytest.mark.parametrize(
     "function",
-    [cross_correlation, cyclic_cross_correlation],
+    [komm.Sequence.autocorrelation, komm.Sequence.cyclic_autocorrelation],
 )
 def test_autocorrelation_unsigned_shifts(function):
-    seq = [2, 3, -1]
+    seq = komm.Sequence([2, 3, -1])
     shifts = np.array([0, 1, 2], dtype=np.uint8)
-    expected = function(seq, seq, [0, 1, 2])
-    np.testing.assert_allclose(function(seq, seq, shifts), expected)
+    expected = function(seq, [0, 1, 2])
+    np.testing.assert_allclose(function(seq, shifts), expected)
 
 
 @pytest.mark.parametrize(
     "function",
-    [cross_correlation, cyclic_cross_correlation],
+    [komm.Sequence.autocorrelation, komm.Sequence.cyclic_autocorrelation],
 )
 @pytest.mark.parametrize("dtype", [np.int8, np.uint8])
 def test_autocorrelation_small_dtype_shifts(function, dtype):
     # Length does not fit in 8 bits
-    seq = np.arange(300)
+    seq = komm.Sequence(np.arange(300))
     shifts = np.array([0, 1, 2], dtype=dtype)
-    np.testing.assert_equal(function(seq, seq, shifts), function(seq, seq, [0, 1, 2]))
+    np.testing.assert_equal(function(seq, shifts), function(seq, [0, 1, 2]))
 
 
 def test_autocorrelation_wikipedia():
-    seq = [2, 3, -1]
+    seq = komm.Sequence([2, 3, -1])
     assert np.allclose(
-        cross_correlation(seq, seq),
+        seq.autocorrelation(),
         [14, 3, -2],
     )
     assert np.allclose(
-        cross_correlation(seq, seq, normalized=True),
+        seq.autocorrelation(normalized=True),
         [1, 3 / 14, -1 / 7],
     )
     assert np.allclose(
-        cross_correlation(seq, seq, shifts=[-1, 0, 1]),
+        seq.autocorrelation(shifts=[-1, 0, 1]),
         [3, 14, 3],
     )
     assert np.allclose(
-        cross_correlation(seq, seq, shifts=[-11, 2, 0, 6]),
+        seq.autocorrelation(shifts=[-11, 2, 0, 6]),
         [0, -2, 14, 0],
     )
 
@@ -106,8 +106,8 @@ def test_autocorrelation_wikipedia():
     ],
 )
 def test_autocorrelation_shifts(shifts, answer):
-    seq = [0.7, 0.2, 0.4]
-    assert np.allclose(cross_correlation(seq, seq, shifts), answer)
+    seq = komm.Sequence([0.7, 0.2, 0.4])
+    assert np.allclose(seq.autocorrelation(shifts), answer)
 
 
 @pytest.mark.parametrize(
@@ -137,25 +137,25 @@ def test_cyclic_autocorrelation_general(seq, answer):
             expected = np.concatenate(
                 (answer[L - extra : L], answer, answer[L - 1 : L - 1 + extra])
             )
-        assert np.allclose(cyclic_cross_correlation(seq, seq, shifts), expected)
+        assert np.allclose(komm.Sequence(seq).cyclic_autocorrelation(shifts), expected)
 
 
 def test_cyclic_autocorrelation_wikipedia():
-    seq = [2, 3, -1]
+    seq = komm.Sequence([2, 3, -1])
     assert np.allclose(
-        cyclic_cross_correlation(seq, seq),
+        seq.cyclic_autocorrelation(),
         [14, 1, 1],
     )
     assert np.allclose(
-        cyclic_cross_correlation(seq, seq, normalized=True),
+        seq.cyclic_autocorrelation(normalized=True),
         [1, 1 / 14, 1 / 14],
     )
     assert np.allclose(
-        cyclic_cross_correlation(seq, seq, shifts=[-1, 0, 1]),
+        seq.cyclic_autocorrelation(shifts=[-1, 0, 1]),
         [1, 14, 1],
     )
     assert np.allclose(
-        cyclic_cross_correlation(seq, seq, shifts=[-11, 2, 0, 6]),
+        seq.cyclic_autocorrelation(shifts=[-11, 2, 0, 6]),
         [1, 1, 14, 14],
     )
 
@@ -171,13 +171,14 @@ def test_cyclic_autocorrelation_wikipedia():
     ],
 )
 def test_cyclic_autocorrelation_shifts(shifts, answer):
-    seq = [0.7, 0.2, 0.4]
-    assert np.allclose(cyclic_cross_correlation(seq, seq, shifts), answer)
+    seq = komm.Sequence([0.7, 0.2, 0.4])
+    assert np.allclose(seq.cyclic_autocorrelation(shifts), answer)
 
 
 def test_cyclic_autocorrelation_empty():
+    seq = komm.Sequence([])
     with pytest.raises(ValueError, match="'sequence' must be non-empty"):
-        cyclic_cross_correlation([], [])
+        seq.cyclic_autocorrelation()
 
 
 @pytest.mark.parametrize("L, M", [(1, 1), (1, 6), (7, 4), (8, 8)])
@@ -187,13 +188,14 @@ def test_cross_correlation(rng, L, M, unit):
     y = rng.normal(size=M) + unit * rng.normal(size=M)
     shifts = np.arange(-M - 1, L + 2)
     expected = np.pad(np.correlate(x, y, mode="full"), 2)
+    seq1, seq2 = komm.Sequence(x), komm.Sequence(y)
     np.testing.assert_allclose(
-        cross_correlation(x, y, shifts),
+        seq1.cross_correlation(seq2, shifts),
         expected,
         atol=1e-12,
     )
     np.testing.assert_allclose(
-        cross_correlation(x, y, shifts, normalized=True),
+        seq1.cross_correlation(seq2, shifts, normalized=True),
         expected / (np.linalg.norm(x) * np.linalg.norm(y)),
         atol=1e-12,
     )
@@ -206,18 +208,20 @@ def test_cyclic_cross_correlation(rng, L, unit):
     y = rng.normal(size=L) + unit * rng.normal(size=L)
     shifts = np.arange(-2 * L, 2 * L)
     expected = np.array([np.vdot(np.roll(y, shift), x) for shift in shifts])
+    seq1, seq2 = komm.Sequence(x), komm.Sequence(y)
     np.testing.assert_allclose(
-        cyclic_cross_correlation(x, y, shifts),
+        seq1.cyclic_cross_correlation(seq2, shifts),
         expected,
         atol=1e-12,
     )
     np.testing.assert_allclose(
-        cyclic_cross_correlation(x, y, shifts, normalized=True),
+        seq1.cyclic_cross_correlation(seq2, shifts, normalized=True),
         expected / (np.linalg.norm(x) * np.linalg.norm(y)),
         atol=1e-12,
     )
 
 
 def test_cyclic_cross_correlation_different_lengths():
+    seq1, seq2 = komm.Sequence([2, 3, -1]), komm.Sequence([2, 3])
     with pytest.raises(ValueError, match=r"'other' must have length 3 \(got 2\)"):
-        cyclic_cross_correlation([2, 3, -1], [2, 3])
+        seq1.cyclic_cross_correlation(seq2)

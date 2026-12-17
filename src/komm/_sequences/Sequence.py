@@ -4,7 +4,7 @@ from typing import Any, Generic, TypeVar
 import numpy as np
 import numpy.typing as npt
 
-from .._util.sequences import cross_correlation, cyclic_cross_correlation
+from .._util.validators import validate_bool, validate_integer_array
 from ..types import Array1D
 
 T = TypeVar("T", np.integer, np.floating, np.complexfloating)
@@ -72,7 +72,7 @@ class Sequence(Generic[T]):
             >>> seq.autocorrelation(shifts=[-2, -1, 0, 1, 2])
             array([-2.+0.j,  0.-3.j,  4.+0.j,  0.+3.j, -2.+0.j])
         """
-        return cross_correlation(self.sequence, self.sequence, shifts, normalized)
+        return self.cross_correlation(self, shifts, normalized)
 
     def cyclic_autocorrelation(
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
@@ -99,9 +99,7 @@ class Sequence(Generic[T]):
             >>> seq.cyclic_autocorrelation(shifts=[-2, -1, 0, 1, 2])
             array([-4.+0.j,  0.-4.j,  4.+0.j,  0.+4.j, -4.+0.j])
         """
-        return cyclic_cross_correlation(
-            self.sequence, self.sequence, shifts, normalized
-        )
+        return self.cyclic_cross_correlation(self, shifts, normalized)
 
     def cross_correlation(
         self,
@@ -130,7 +128,16 @@ class Sequence(Generic[T]):
             >>> seq1.cross_correlation(seq2, shifts=[-1, 0, 1, 2, 3])
             array([ 0.-1.j,  2.+0.j,  0.+2.j, -2.+0.j,  0.-1.j])
         """
-        return cross_correlation(self.sequence, other.sequence, shifts, normalized)
+        L, M = self.length, other.length
+        if shifts is None:
+            shifts = np.arange(L)
+        shifts = validate_integer_array(shifts, ndim=1).astype(int)
+        size = 2 ** (L + M - 1).bit_length()
+        x = Sequence[Any](np.pad(self._sequence, (0, size - L)))
+        y = Sequence[Any](np.pad(other._sequence, (0, size - M)))
+        corr = x.cyclic_cross_correlation(y, shifts, normalized)
+        corr[(shifts <= -M) | (shifts >= L)] = 0
+        return corr
 
     def cyclic_cross_correlation(
         self,
@@ -162,6 +169,24 @@ class Sequence(Generic[T]):
             >>> seq1.cyclic_cross_correlation(seq2)
             array([ 2.+2.j, -2.+2.j, -2.-2.j,  2.-2.j])
         """
-        return cyclic_cross_correlation(
-            self.sequence, other.sequence, shifts, normalized
-        )
+        L, M = self.length, other.length
+        if not L > 0:
+            raise ValueError("'sequence' must be non-empty")
+        if not M == L:
+            raise ValueError(f"'other' must have length {L} (got {M})")
+        if shifts is None:
+            shifts = np.arange(L)
+        shifts = validate_integer_array(shifts, ndim=1).astype(int)
+        normalized = validate_bool(normalized)
+        x, y = self._sequence, other._sequence
+        # The DFT of the cyclic cross-correlation is X Y^*
+        if np.isrealobj(x) and np.isrealobj(y):
+            corr = np.fft.irfft(np.fft.rfft(x) * np.fft.rfft(y).conj(), L)
+        else:
+            corr = np.fft.ifft(np.fft.fft(x) * np.fft.fft(y).conj())
+        corr = corr[shifts % L]
+        if np.issubdtype(np.result_type(x, y), np.integer):
+            corr = np.rint(corr).astype(int)
+        if normalized:
+            corr = corr / np.sqrt(np.vdot(x, x) * np.vdot(y, y))
+        return corr
