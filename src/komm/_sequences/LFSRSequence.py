@@ -15,12 +15,16 @@ class LFSRSequence(BinarySequence):
 
     The start state of the machine is specified by the so-called *start state polynomial*. More specifically, the coefficient of $X^i$ in the start state polynomial is equal to the initial value of bit $i$ of the LFSR. For more details, see [Wikipedia: Linear-feedback shift register](https://en.wikipedia.org/wiki/Linear-feedback_shift_register).
 
-    The output of the LFSR is periodic, and this class takes exactly one period. Its length $L$ is at most $2^n - 1$, with equality if and only if $p(X)$ is primitive, in which case the sequence is a [maximum-length sequence](/ref/MaximumLengthSequence). Otherwise, $L$ may also depend on the start state.
+    The output of the LFSR is periodic, and this class takes exactly one period. Its length $L$ is at most $2^n - 1$, with equality if and only if $p(X)$ is primitive, in which case the sequence is a [maximum-length sequence](./#is_maximum_length). Otherwise, $L$ may also depend on the start state.
 
     Parameters:
         feedback_polynomial: The feedback polynomial $p(X)$ of the LFSR, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must have degree $n \geq 1$ and constant term $1$.
 
         start_state_polynomial: The start state polynomial of the LFSR, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must be nonzero and have degree less than $n$. The default value is `0b1`.
+
+    **Tables:**
+
+    - [Table of primitive polynomials.](/tables/primitive-polynomials)
 
     Examples:
         >>> lfsr = komm.LFSRSequence(feedback_polynomial=0b100101)
@@ -78,7 +82,7 @@ class LFSRSequence(BinarySequence):
 
     def is_maximum_length(self) -> bool:
         r"""
-        Returns whether the sequence is a maximum-length sequence (MLS). An LFSR sequence is a *maximum-length sequence* if its length is $L = 2^n - 1$, where $n$ is the degree of the feedback polynomial.
+        Returns whether the sequence is a maximum-length sequence (MLS). An LFSR sequence is a *maximum-length sequence* (or *m-sequence*) if its length is $L = 2^n - 1$, where $n$ is the degree of the feedback polynomial. For more details, see <cite>Hay04, Sec. 7.2</cite> and [Wikipedia: Maximum-length sequence](https://en.wikipedia.org/wiki/Maximum_length_sequence).
 
         Returns:
             result: `True`, if the sequence is a maximum-length sequence; `False`, otherwise.

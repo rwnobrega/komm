@@ -8,15 +8,13 @@
 
 - Implemented [Shannon–Fano–Elias code](https://komm.dev/ref/ShannonFanoEliasCode).
 
-- Implemented [maximum-length sequence](https://komm.dev/ref/MaximumLengthSequence).
-
 - Added methods `cross_correlation` and `cyclic_cross_correlation` to [sequences](https://komm.dev/ref/Sequence/#cross_correlation).
 
 - Added method `is_maximum_length` to [LFSR sequences](https://komm.dev/ref/LFSRSequence/#is_maximum_length).
 
 ### Breaking changes
 
-- Removed class method `maximum_length_sequence` from `LFSRSequence`; use `MaximumLengthSequence`.
+- Removed class method `maximum_length_sequence` from `LFSRSequence`; use a primitive feedback polynomial.
 
 - Removed functions `autocorrelation` and `cyclic_autocorrelation`; use the methods of `Sequence`.
 

@@ -1,10 +1,12 @@
-from itertools import product
+from collections import Counter
+from itertools import groupby, product
 from re import escape
 
 import numpy as np
 import pytest
 
 import komm
+from komm._algebra.BinaryPolynomial import default_primitive_polynomial
 
 
 def test_lfsr_sequence():
@@ -58,10 +60,54 @@ def test_lfsr_sequence_is_maximum_length(degree):
         assert lfsr.is_maximum_length() == lfsr.feedback_polynomial.is_primitive()
 
 
+@pytest.mark.parametrize("degree", range(2, 21))
+def test_lfsr_sequence_mls_autocorrelation(degree):
+    mls = komm.LFSRSequence(default_primitive_polynomial(degree))
+    expected = np.full(2**degree - 1, fill_value=-1)
+    expected[0] = 2**degree - 1
+    np.testing.assert_equal(mls.cyclic_autocorrelation(), expected)
+
+
+@pytest.mark.parametrize("degree", range(2, 21))
+def test_lfsr_sequence_mls_runs(degree):
+    # [Hay04, pp. 482–483]
+    x = komm.LFSRSequence(default_primitive_polynomial(degree)).bits
+    runs = Counter((bit, len(list(run))) for bit, run in groupby(x.tolist()))
+    expected = {(0, degree - 1): 1, (1, degree): 1}
+    for k in range(1, degree - 1):
+        expected[0, k] = expected[1, k] = 2 ** (degree - 2 - k)
+    assert runs == expected
+
+
+@pytest.mark.parametrize("degree", range(1, 21))
+def test_lfsr_sequence_mls_recurrence(degree):
+    mls = komm.LFSRSequence(default_primitive_polynomial(degree))
+    taps = mls.feedback_polynomial.exponents()[1:]
+    x = mls.bits
+    np.testing.assert_equal(x[:degree], [0] * (degree - 1) + [1])
+    feedback = sum(x[degree - i : x.size - i] for i in taps) % 2
+    np.testing.assert_equal(x[degree:], feedback)
+
+
+def test_lfsr_sequence_mls_start_state():
+    x = komm.LFSRSequence(0b10011).bits
+    shifts = {tuple(np.roll(x, i)) for i in range(15)}
+    sequences = [komm.LFSRSequence(0b10011, i) for i in range(1, 16)]
+    assert {tuple(mls.bits) for mls in sequences} == shifts
+
+
 def test_lfsr_sequence_preferred_pair():
     lfsr1 = komm.LFSRSequence(0b100101)
     lfsr2 = komm.LFSRSequence(0b111101)
     assert set(lfsr1.cyclic_cross_correlation(lfsr2)) == {-9, -1, 7}
+
+
+def test_lfsr_sequence_repr():
+    lfsr = komm.LFSRSequence(0b10011, 0b11)
+    assert (
+        repr(lfsr)
+        == "LFSRSequence(feedback_polynomial=0b10011, start_state_polynomial=0b11)"
+    )
 
 
 @pytest.mark.parametrize(

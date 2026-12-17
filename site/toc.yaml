@@ -113,7 +113,6 @@ Sequences:
   - BarkerSequence
   - WalshHadamardSequence
   - LFSRSequence
-  - MaximumLengthSequence
   - GoldSequence
   - KasamiSequence
   - ZadoffChuSequence
