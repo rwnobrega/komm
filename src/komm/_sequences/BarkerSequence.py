@@ -1,6 +1,8 @@
+import numpy as np
+
 from .._util.validators import validate_choice
+from ..types import Array1D
 from .BinarySequence import BinarySequence
-from .sequences import barker_sequence
 
 
 class BarkerSequence(BinarySequence):
@@ -34,3 +36,17 @@ class BarkerSequence(BinarySequence):
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}(length={self.length})"
+
+
+def barker_sequence(length: int) -> Array1D[np.integer]:
+    return np.array(
+        {
+            2: [0, 1],
+            3: [0, 0, 1],
+            4: [0, 0, 1, 0],
+            5: [0, 0, 0, 1, 0],
+            7: [0, 0, 0, 1, 1, 0, 1],
+            11: [0, 0, 0, 1, 1, 1, 0, 1, 1, 0, 1],
+            13: [0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0],
+        }[length]
+    )

@@ -1,8 +1,8 @@
 import numpy as np
 
 from .._util.validators import validate_integer
+from ..types import Array1D
 from .Sequence import Sequence
-from .sequences import zadoff_chu_sequence
 
 
 class ZadoffChuSequence(Sequence[np.complexfloating]):
@@ -66,3 +66,8 @@ class ZadoffChuSequence(Sequence[np.complexfloating]):
     def __repr__(self) -> str:
         args = f"length={self.length}, root_index={self.root_index}"
         return f"{self.__class__.__name__}({args})"
+
+
+def zadoff_chu_sequence(length: int, root_index: int) -> Array1D[np.complexfloating]:
+    n = np.arange(length)
+    return np.exp(-1j * np.pi * root_index * n * (n + 1) / length)

@@ -1,13 +1,15 @@
 from typing import Literal
 
+import numpy as np
+
 from .._util.bit_operations import from_binary, to_binary
 from .._util.validators import (
     validate_choice,
     validate_integer,
     validate_positive_integer,
 )
+from ..types import Array2D
 from .BinarySequence import BinarySequence
-from .sequences import hadamard_matrix
 
 
 class WalshHadamardSequence(BinarySequence):
@@ -118,3 +120,11 @@ class WalshHadamardSequence(BinarySequence):
     def __repr__(self) -> str:
         args = f"length={self.length}, ordering={self.ordering!r}, index={self.index}"
         return f"{self.__class__.__name__}({args})"
+
+
+def hadamard_matrix(length: int) -> Array2D[np.integer]:
+    h = np.array([[1]])
+    g = np.array([[1, 1], [1, -1]])
+    for _ in range(length.bit_length() - 1):
+        h = np.kron(h, g).astype(int)
+    return h
