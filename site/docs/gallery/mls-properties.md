@@ -100,6 +100,6 @@ plt.show()
   ![Cyclic autocorrelations of an MLS and of coin tosses.](/fig/mls_properties.svg)
 </figure>
 
-Away from the origin, the MLS stays at $-1$, while the tosses go up to $27$ in absolute value. With a single sharp peak, an MLS is easy to align with a delayed copy of itself, which makes it useful for synchronization and for measuring distances, as GPS does with [Gold sequences](/ref/GoldSequence). Early radar measurements of the distance to Venus used an MLS of length $2^{13} - 1 = 8191$ <cite>Gol67, Ch. I, Sec. 2</cite>.
+Away from the origin, the MLS stays at $-1$, while the tosses go up to $27$ in absolute value. With a single sharp peak, an MLS is easy to align with a delayed copy of itself, which makes it useful for synchronization and for measuring distances, as GPS does with [Gold sequences](/ref/GoldSequence) (see [Acquisition of GPS satellites](gps-acquisition.md)). Early radar measurements of the distance to Venus used an MLS of length $2^{13} - 1 = 8191$ <cite>Gol67, Ch. I, Sec. 2</cite>.
 
 The same properties have a reading in coding theory. By the shift-and-add property, the $2^n - 1$ shifts of an MLS, together with the all-zero word, form a linear code. By the balance, all of its nonzero codewords have weight $2^{n-1}$. This is the [simplex code](/ref/SimplexCode), up to the order of the bits.
