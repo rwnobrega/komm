@@ -35,6 +35,18 @@ def test_kasami_sequence_family(polynomial):
         assert set(corr.tolist()) <= {-1, -1 - s, -1 + s}
 
 
+@pytest.mark.parametrize("polynomial", [0b10011, 0b1000011, 0b1011011, 0b100011101])
+def test_kasami_sequence_minimal_polynomial(polynomial):
+    lfsr = komm.LFSRSequence(polynomial)
+    n = lfsr.feedback_polynomial.degree
+    for k in range(2 ** (n // 2) - 1):
+        poly = komm.KasamiSequence(lfsr, k).minimal_polynomial()
+        factor, remainder = divmod(poly, lfsr.feedback_polynomial)
+        assert remainder == 0
+        assert factor.degree == n // 2
+        assert factor.is_primitive()
+
+
 def test_kasami_sequence_start_states():
     for start_state in range(1, 2**6):
         lfsr = komm.LFSRSequence(0b1000011, start_state)

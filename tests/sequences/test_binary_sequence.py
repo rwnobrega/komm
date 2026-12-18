@@ -1,3 +1,5 @@
+from itertools import product
+
 import numpy as np
 import pytest
 
@@ -64,3 +66,14 @@ def test_binary_sequence_cyclic_autocorrelation():
         sequence.cyclic_autocorrelation(shifts=np.arange(-5, 6), normalized=True),
         [0, 1, 0, -1, 0, 1, 0, -1, 0, 1, 0],
     )
+
+
+@pytest.mark.parametrize("length", range(1, 7))
+def test_binary_sequence_minimal_polynomial(length):
+    def generates(poly, bits):
+        return not np.any(sum(np.roll(bits, i) for i in poly.exponents()) % 2)
+
+    polys = [komm.BinaryPolynomial(value) for value in range(1, 2 ** (length + 1), 2)]
+    for bits in product([0, 1], repeat=length):
+        expected = next(poly for poly in polys if generates(poly, bits))
+        assert komm.BinarySequence(bits).minimal_polynomial() == expected

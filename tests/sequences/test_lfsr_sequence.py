@@ -89,6 +89,12 @@ def test_lfsr_sequence_mls_recurrence(degree):
     np.testing.assert_equal(x[degree:], feedback)
 
 
+@pytest.mark.parametrize("degree", range(1, 13))
+def test_lfsr_sequence_mls_minimal_polynomial(degree):
+    mls = komm.LFSRSequence(default_primitive_polynomial(degree))
+    assert mls.minimal_polynomial() == mls.feedback_polynomial
+
+
 def test_lfsr_sequence_mls_start_state():
     x = komm.LFSRSequence(0b10011).bits
     shifts = {tuple(np.roll(x, i)) for i in range(15)}

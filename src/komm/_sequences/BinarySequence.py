@@ -1,6 +1,7 @@
 import numpy as np
 import numpy.typing as npt
 
+from .._algebra.BinaryPolynomial import BinaryPolynomial
 from .._util.validators import validate_binary_array
 from ..types import Array1D
 from .Sequence import Sequence
@@ -41,3 +42,23 @@ class BinarySequence(Sequence[np.integer]):
         The bits, $b[n]$.
         """
         return self._bits
+
+    def minimal_polynomial(self) -> BinaryPolynomial:
+        r"""
+        Returns the minimal polynomial of the sequence. The *minimal polynomial* of a binary sequence is the feedback polynomial of the shortest [LFSR](/ref/LFSRSequence) that generates its periodic extension. It is given by
+        $$
+            p(X) = \frac{X^L + 1}{\gcd(X^L + 1, b(X))},
+        $$
+        where $L$ is the length of the sequence, and $b(X) = \sum_{n \in [0 : L)} b[n] X^n$. The degree of $p(X)$ is called the *linear complexity* of the sequence.
+
+        Returns:
+            result: The minimal polynomial $p(X)$.
+
+        Examples:
+            >>> seq = komm.BinarySequence([0, 1, 1])
+            >>> seq.minimal_polynomial()  # X^2 + X + 1
+            BinaryPolynomial(0b111)
+        """
+        modulus = BinaryPolynomial(2**self.length + 1)
+        poly = BinaryPolynomial.from_coefficients(self.bits)
+        return modulus // BinaryPolynomial.gcd(modulus, poly)
