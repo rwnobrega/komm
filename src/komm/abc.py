@@ -8,8 +8,10 @@ from ._labelings.base import Labeling
 from ._lossless_coding.base import SymbolCode, TokenCode, VariableToFixedCode
 from ._pulses.base import Pulse
 from ._quantization.base import ScalarQuantizer
+from ._sequences.base import BinarySequence, Sequence
 
 __all__ = [
+    "BinarySequence",
     "BlockCode",
     "BlockDecoder",
     "CodewordDecoder",
@@ -20,6 +22,7 @@ __all__ = [
     "Labeling",
     "Pulse",
     "ScalarQuantizer",
+    "Sequence",
     "SymbolCode",
     "TokenCode",
     "VariableToFixedCode",

@@ -24,7 +24,7 @@
 
 - Renamed `ComplexSequence` to `Sequence`, which keeps real sequences as real.
 
-- Changed `BinarySequence` to a subclass of `Sequence`, built only from its bits, with properties `bits` and `sequence` in place of `bit_sequence` and `polar_sequence`.
+- Changed `BinarySequence` to be built only from its bits, with properties `bits` and `sequence` in place of `bit_sequence` and `polar_sequence`.
 
 ### Fixed
 
