@@ -40,7 +40,9 @@ def test_kasami_sequence_minimal_polynomial(polynomial):
     lfsr = komm.LFSRSequence(polynomial)
     m = lfsr.feedback_polynomial.degree
     for k in range(2 ** (m // 2) - 1):
-        poly = komm.KasamiSequence(lfsr, k).minimal_polynomial()
+        kasami = komm.KasamiSequence(lfsr, k)
+        poly = kasami.minimal_polynomial()
+        assert poly == komm.BinarySequence(kasami.bits).minimal_polynomial()
         factor, remainder = divmod(poly, lfsr.feedback_polynomial)
         assert remainder == 0
         assert factor.degree == m // 2
