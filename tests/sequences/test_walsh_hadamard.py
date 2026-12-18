@@ -33,6 +33,16 @@ def test_walsh_hadamard_index_2(length):
     )
 
 
+@pytest.mark.parametrize("m", range(7))
+def test_walsh_hadamard_recursion(m):
+    matrix = np.array([[1]])
+    for _ in range(m):
+        matrix = np.block([[matrix, matrix], [matrix, -matrix]])
+    for index, row in enumerate(matrix):
+        walsh_hadamard = komm.WalshHadamardSequence(2**m, index=index)
+        np.testing.assert_equal(walsh_hadamard.sequence, row)
+
+
 @pytest.mark.parametrize("length", [2, 4, 8, 16, 32, 64])
 @pytest.mark.parametrize("ordering", ["natural", "sequency", "dyadic"])
 def test_walsh_hadamard_orthogonality(length, ordering):

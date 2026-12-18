@@ -8,7 +8,6 @@ from .._util.validators import (
     validate_integer,
     validate_positive_integer,
 )
-from ..types import Array2D
 from .BinarySequence import BinarySequence
 
 
@@ -115,16 +114,9 @@ class WalshHadamardSequence(BinarySequence):
 
         self.index = index
         self.ordering = ordering
-        super().__init__(hadamard_matrix(length)[natural_index] < 0)
+        # H[i, n] = (-1)^popcount(i & n)
+        super().__init__(np.bitwise_count(natural_index & np.arange(length)) % 2)
 
     def __repr__(self) -> str:
         args = f"length={self.length}, ordering={self.ordering!r}, index={self.index}"
         return f"{self.__class__.__name__}({args})"
-
-
-def hadamard_matrix(length: int) -> Array2D[np.integer]:
-    h = np.array([[1]])
-    g = np.array([[1, 1], [1, -1]])
-    for _ in range(length.bit_length() - 1):
-        h = np.kron(h, g).astype(int)
-    return h
