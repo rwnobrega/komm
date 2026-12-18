@@ -6,6 +6,7 @@ hide: toc
 
 Short examples of common tasks with Komm.
 
+- [**Acquisition of GPS satellites**](gps-acquisition.md) – Satellites in view and their delays, found by cross-correlation in signals far below the noise.
 - [**AMI and MLT-3 line codes**](ami-mlt3.md) – Two ternary line codes as Moore machines, with their power spectral densities, by formula and by simulation.
 - [**BER of binary antipodal signaling**](ber-antipodal.md) – Bit error rate of binary antipodal signaling over the AWGN channel, by simulation and by formula.
 - [**BER of syndrome decoding**](ber-syndrome.md) – Bit error rate of syndrome decoding over the binary symmetric channel, by formula from the standard array, compared with bitwise MAP decoding.
