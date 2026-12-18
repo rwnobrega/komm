@@ -109,13 +109,13 @@ Quantization:
   - LloydMaxQuantizer
 Sequences:
   - Sequence
+  - ZadoffChuSequence
   - BinarySequence
   - BarkerSequence
   - WalshHadamardSequence
   - LFSRSequence
   - GoldSequence
   - KasamiSequence
-  - ZadoffChuSequence
 Sources:
   - DiscreteMemorylessSource
   - MarkovChain
