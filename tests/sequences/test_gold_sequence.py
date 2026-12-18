@@ -39,7 +39,9 @@ def test_gold_sequence_product_polynomial(polynomial1, polynomial2):
     lfsr2 = komm.LFSRSequence(polynomial2)
     product = lfsr1.feedback_polynomial * lfsr2.feedback_polynomial
     golds = [komm.GoldSequence(lfsr1, lfsr2, k) for k in range(lfsr1.length)]
-    assert all(gold.minimal_polynomial() == product for gold in golds)
+    for gold in golds:
+        ref = komm.BinarySequence(gold.bits)
+        assert gold.minimal_polynomial() == ref.minimal_polynomial() == product
     states = range(1, 2**product.degree)
     lfsrs = [komm.LFSRSequence(product, state) for state in states]
 
