@@ -1,11 +1,15 @@
-import numpy as np
+from functools import cached_property
+from typing import Any
 
+import numpy as np
+import numpy.typing as npt
+
+from .. import abc
 from .._util.validators import validate_integer
 from ..types import Array1D
-from .Sequence import Sequence
 
 
-class ZadoffChuSequence(Sequence[np.complexfloating]):
+class ZadoffChuSequence(abc.Sequence[np.complexfloating]):
     r"""
     Zadoff–Chu sequence. It is a periodic, complex [sequence](/ref/Sequence) given by
     $$
@@ -13,24 +17,7 @@ class ZadoffChuSequence(Sequence[np.complexfloating]):
     $$
     where $L$ is the *length* (and period) of the sequence, an odd integer with $L \geq 3$, and $q \in [1 : L)$ is called the *root index* of the sequence.
 
-    Zadoff–Chu sequences have the following properties:
-
-    1. *Constant amplitude:* The magnitude of the sequence satisfies
-    $$
-        |z_{L,q}[n]| = 1, \quad \forall n.
-    $$
-
-    2. *Zero autocorrelation:* If $q$ is coprime to $L$, then the cyclic autocorrelation of $z_{L,q}$ satisfies
-    $$
-        \tilde{R}\_{z_{L,q}}[\ell] = 0, \quad \forall \ell \neq 0 \mod L.
-    $$
-
-    3. *Constant cross-correlation:* If $|q' - q|$ is coprime to $L$, then the magnitude of the cyclic cross-correlation of $z_{L,q}$ and $z_{L,q'}$ satisfies
-    $$
-        |\tilde{R}\_{z_{L,q}, z_{L,q'}}[\ell]| = \sqrt{L}, \quad \forall \ell.
-    $$
-
-    For more details, see <cite>And22</cite>.
+    Zadoff–Chu sequences have constant amplitude, that is, $|z_{L,q}[n]| = 1$ for all $n$. If $L$ is prime, their [cyclic autocorrelation](./#cyclic_autocorrelation) is zero except at multiples of $L$, and the [cyclic cross-correlation](./#cyclic_cross_correlation) of any two of them has constant magnitude. For more details, see <cite>And22</cite>.
 
     Notes:
         - These sequences are also called *Frank–Zadoff–Chu* sequences.
@@ -38,19 +25,6 @@ class ZadoffChuSequence(Sequence[np.complexfloating]):
     Parameters:
         length: The length $L$ of the Zadoff–Chu sequence. Must be an odd integer satisfying $L \geq 3$.
         root_index: The root index $q$ of the Zadoff–Chu sequence. Must be in $[1 : L)$. The default value is $1$.
-
-    Examples:
-        >>> zadoff_chu = komm.ZadoffChuSequence(5, root_index=1)
-        >>> zadoff_chu.sequence.round(6)
-        array([ 1.      +0.j      ,  0.309017-0.951057j, -0.809017+0.587785j,
-                0.309017-0.951057j,  1.      +0.j      ])
-        >>> zadoff_chu.cyclic_autocorrelation(normalized=True).round(15) + 0.0
-        array([1.+0.j, 0.+0.j, 0.+0.j, 0.+0.j, 0.+0.j])
-
-        >>> zadoff_chu1 = komm.ZadoffChuSequence(5, root_index=1)
-        >>> zadoff_chu2 = komm.ZadoffChuSequence(5, root_index=2)
-        >>> np.abs(zadoff_chu1.cyclic_cross_correlation(zadoff_chu2)).round(6)
-        array([2.236068, 2.236068, 2.236068, 2.236068, 2.236068])
     """
 
     def __init__(self, length: int, root_index: int = 1) -> None:
@@ -61,11 +35,61 @@ class ZadoffChuSequence(Sequence[np.complexfloating]):
             root_index, low=1, high=length, rule="1 <= root_index < length"
         )
         self.root_index = root_index
-        super().__init__(sequence=zadoff_chu_sequence(length, root_index))
+        self._length = length
 
     def __repr__(self) -> str:
         args = f"length={self.length}, root_index={self.root_index}"
         return f"{self.__class__.__name__}({args})"
+
+    @cached_property
+    def sequence(self) -> Array1D[np.complexfloating]:
+        r"""
+        Examples:
+            >>> zadoff_chu = komm.ZadoffChuSequence(5, root_index=1)
+            >>> zadoff_chu.sequence.round(6)
+            array([ 1.      +0.j      ,  0.309017-0.951057j, -0.809017+0.587785j,
+                    0.309017-0.951057j,  1.      +0.j      ])
+        """
+        return zadoff_chu_sequence(self._length, self.root_index)
+
+    def cyclic_autocorrelation(
+        self, shifts: npt.ArrayLike | None = None, normalized: bool = False
+    ) -> Array1D[np.complexfloating | np.floating]:
+        r"""
+        For Zadoff–Chu sequences with $q$ coprime to $L$, it is given by
+        $$
+            \tilde{R}[\ell] = \begin{cases}
+                L, & \ell = 0, \, \pm L, \, \pm 2L, \ldots, \\\\
+                0, & \text{otherwise}.
+            \end{cases}
+        $$
+
+        Examples:
+            >>> zadoff_chu = komm.ZadoffChuSequence(5, root_index=1)
+            >>> zadoff_chu.cyclic_autocorrelation(normalized=True).round(15) + 0.0
+            array([1.+0.j, 0.+0.j, 0.+0.j, 0.+0.j, 0.+0.j])
+        """
+        return super().cyclic_autocorrelation(shifts, normalized)
+
+    def cyclic_cross_correlation(
+        self,
+        other: abc.Sequence[Any],
+        shifts: npt.ArrayLike | None = None,
+        normalized: bool = False,
+    ) -> Array1D[Any]:
+        r"""
+        For two Zadoff–Chu sequences of length $L$, with root indices $q$ and $q'$ such that $|q' - q|$ is coprime to $L$, it satisfies
+        $$
+            |\tilde{R}\_{xy}[\ell]| = \sqrt{L}, \quad \forall \ell.
+        $$
+
+        Examples:
+            >>> zadoff_chu1 = komm.ZadoffChuSequence(5, root_index=1)
+            >>> zadoff_chu2 = komm.ZadoffChuSequence(5, root_index=2)
+            >>> np.abs(zadoff_chu1.cyclic_cross_correlation(zadoff_chu2)).round(6)
+            array([2.236068, 2.236068, 2.236068, 2.236068, 2.236068])
+        """
+        return super().cyclic_cross_correlation(other, shifts, normalized)
 
 
 def zadoff_chu_sequence(length: int, root_index: int) -> Array1D[np.complexfloating]:
