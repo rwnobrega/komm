@@ -123,6 +123,15 @@ def test_walsh_hadamard_wikipedia(ordering, matrix):
         np.testing.assert_equal(walsh_hadamard.sequence, row)
 
 
+@pytest.mark.parametrize("length", [1, 2, 4, 8, 16, 32, 64])
+@pytest.mark.parametrize("ordering", ["natural", "sequency", "dyadic"])
+def test_walsh_hadamard_minimal_polynomial(length, ordering):
+    for index in range(length):
+        walsh_hadamard = komm.WalshHadamardSequence(length, ordering, index=index)
+        ref = komm.BinarySequence(walsh_hadamard.bits)
+        assert walsh_hadamard.minimal_polynomial() == ref.minimal_polynomial()
+
+
 def test_walsh_hadamard_invalid():
     with pytest.raises(ValueError, match="'length' must be a positive integer"):
         komm.WalshHadamardSequence(0)
