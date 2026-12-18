@@ -1,13 +1,16 @@
-import numpy as np
+from functools import cached_property
 
+import numpy as np
+import numpy.typing as npt
+
+from .. import abc
 from .._util.validators import validate_choice
 from ..types import Array1D
-from .BinarySequence import BinarySequence
 
 
-class BarkerSequence(BinarySequence):
+class BarkerSequence(abc.BinarySequence):
     r"""
-    Barker sequence. A Barker sequence is a [binary sequence](/ref/BinarySequence) with autocorrelation $R[\ell]$ satisfying $|R[\ell]| \leq 1$, for $\ell \neq 0$. The only known Barker sequences (up to negation and reversion) are shown in the table below. For more details, see [Wikipedia: Barker code](https://en.wikipedia.org/wiki/Barker_code).
+    Barker sequence. A Barker sequence is a [binary sequence](/ref/BinarySequence) with [autocorrelation](./#autocorrelation) $R[\ell]$ satisfying $|R[\ell]| \leq 1$, for $\ell \neq 0$. The only known Barker sequences (up to negation and reversion) are shown in the table below. For more details, see [Wikipedia: Barker code](https://en.wikipedia.org/wiki/Barker_code).
 
     | Length $L$ | Bits $b[n]$            |
     | :--------: | ---------------------- |
@@ -21,21 +24,43 @@ class BarkerSequence(BinarySequence):
 
     Parameters:
         length: Length of the Barker sequence. Must be in the set $\\{ 2, 3, 4, 5, 7, 11, 13 \\}$.
-
-    Examples:
-        >>> barker = komm.BarkerSequence(length=13)
-        >>> barker.sequence
-        array([ 1,  1,  1,  1,  1, -1, -1,  1,  1, -1,  1, -1,  1])
-        >>> barker.autocorrelation()
-        array([13,  0,  1,  0,  1,  0,  1,  0,  1,  0,  1,  0,  1])
     """
 
     def __init__(self, length: int) -> None:
-        length = validate_choice(length, (2, 3, 4, 5, 7, 11, 13))
-        super().__init__(barker_sequence(length))
+        self._length = validate_choice(length, (2, 3, 4, 5, 7, 11, 13))
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}(length={self.length})"
+
+    @cached_property
+    def bits(self) -> Array1D[np.integer]:
+        r"""
+        Examples:
+            >>> barker = komm.BarkerSequence(length=13)
+            >>> barker.bits
+            array([0, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 1, 0])
+        """
+        return barker_sequence(self._length)
+
+    def autocorrelation(
+        self, shifts: npt.ArrayLike | None = None, normalized: bool = False
+    ) -> Array1D[np.integer | np.floating]:
+        r"""
+        For Barker sequences of odd length, it is given by
+        $$
+            R[\ell] = \begin{cases}
+                L, & \ell = 0, \\\\
+                (-1)^{(L - 1) / 2}, & \ell = \pm 2, \, \pm 4, \ldots, \, \pm (L - 1), \\\\
+                0, & \text{otherwise}.
+            \end{cases}
+        $$
+
+        Examples:
+            >>> barker = komm.BarkerSequence(length=13)
+            >>> barker.autocorrelation()
+            array([13,  0,  1,  0,  1,  0,  1,  0,  1,  0,  1,  0,  1])
+        """
+        return super().autocorrelation(shifts, normalized)
 
 
 def barker_sequence(length: int) -> Array1D[np.integer]:
