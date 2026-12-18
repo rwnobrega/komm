@@ -1,6 +1,6 @@
 # Acquisition of GPS satellites
 
-Each satellite of the Global Positioning System (GPS) has its own coarse/acquisition (C/A) code, a [Gold sequence](/ref/GoldSequence) of $L = 1023$ symbols, called _chips_, which it repeats every millisecond <cite>GPS22, Sec. 3.2.1.3</cite>. All satellites transmit at the same time and on the same carrier frequency, so the receiver gets the sum of their signals, each one far below the noise. The first task of the receiver is _acquisition_: to find which satellites are in view, and the delay of each code. The satellites are known by their pseudorandom noise (PRN) numbers, from $1$ to $32$, and their codes differ only in the shift of the Gold sequence, given in the [table of C/A codes](/tables/gold-sequences/#gps):
+Each satellite of the Global Positioning System (GPS) has its own coarse/acquisition (C/A) code, a [Gold sequence](/ref/GoldSequence) of $L = 1023$ symbols, called _chips_, which it repeats every millisecond <cite>GPS22, Sec. 3.2.1.3</cite>. All satellites transmit at the same time and on the same carrier frequency, so the receiver gets the sum of their signals, each one far below the noise. The first task of the receiver is _acquisition_ <cite>PS08, Sec. 12.5</cite>: to find which satellites are in view, and the delay of each code. The satellites are known by their pseudorandom noise (PRN) numbers, from $1$ to $32$, and their codes differ only in the shift of the Gold sequence, given in the [table of C/A codes](/tables/gold-sequences/#gps):
 
 ```pycon
 >>> import numpy as np

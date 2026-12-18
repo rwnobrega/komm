@@ -69,7 +69,7 @@ class WalshHadamardSequence(BinarySequence):
         \end{bmatrix}
     $$
 
-    For more details, see [Wikipedia: Hadamard matrix](https://en.wikipedia.org/wiki/Hadamard_matrix) and [Wikipedia: Walsh matrix](https://en.wikipedia.org/wiki/Walsh_matrix).
+    For more details, see <cite>Gol05, Sec. 13.4.1</cite>, [Wikipedia: Hadamard matrix](https://en.wikipedia.org/wiki/Hadamard_matrix), and [Wikipedia: Walsh matrix](https://en.wikipedia.org/wiki/Walsh_matrix).
 
     Parameters:
         length: Length $L$ of the Walsh–Hadamard sequence. Must be a power of two.
