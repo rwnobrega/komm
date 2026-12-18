@@ -1,11 +1,14 @@
-import numpy as np
+from functools import cached_property
 
+import numpy as np
+import numpy.typing as npt
+
+from .. import abc
 from .._algebra.BinaryPolynomial import BinaryPolynomial
 from ..types import Array1D
-from .BinarySequence import BinarySequence
 
 
-class LFSRSequence(BinarySequence):
+class LFSRSequence(abc.BinarySequence):
     r"""
     Linear-feedback shift register (LFSR) sequence. It is a [binary sequence](/ref/BinarySequence) obtained from the output of an LFSR. The LFSR feedback taps are specified as a [binary polynomial](/ref/BinaryPolynomial) $p(X)$ of degree $m$, called the *feedback polynomial*. More specifically: if bit $i$ of the LFSR is tapped, for $i \in [1 : m]$, then the coefficient of $X^i$ in $p(X)$ is $1$; otherwise, it is $0$; moreover, the coefficient of $X^0$ in $p(X)$ is always $1$. For example, the feedback polynomial corresponding to the LFSR in the figure below is $p(X) = X^5 + X^2 + 1$, whose integer representation is `0b100101`.
 
@@ -13,9 +16,9 @@ class LFSRSequence(BinarySequence):
       ![Linear-feedback shift register example.](/fig/lfsr_5_2.svg)
     </figure>
 
-    The start state of the machine is specified by the so-called *start state polynomial*. More specifically, the coefficient of $X^i$ in the start state polynomial is equal to the initial value of bit $i$ of the LFSR. For more details, see [Wikipedia: Linear-feedback shift register](https://en.wikipedia.org/wiki/Linear-feedback_shift_register).
+    The start state of the machine is specified by the so-called *start state polynomial*. More specifically, the coefficient of $X^i$ in the start state polynomial is equal to the initial value of bit $i$ of the LFSR.
 
-    The output of the LFSR is periodic, and this class takes exactly one period. Its length $L$ is at most $2^m - 1$, with equality if and only if $p(X)$ is primitive, in which case the sequence is a [maximum-length sequence](./#is_maximum_length). Otherwise, $L$ may also depend on the start state.
+    The output of the LFSR is periodic, and this class takes exactly one period. Its length $L$ is at most $2^m - 1$, with equality if and only if $p(X)$ is primitive, in which case the sequence is a [maximum-length sequence](./#is_maximum_length). Otherwise, $L$ may also depend on the start state. For more details, see <cite>Gol67, Ch. III, Sec. 2</cite> and [Wikipedia: Linear-feedback shift register](https://en.wikipedia.org/wiki/Linear-feedback_shift_register).
 
     Parameters:
         feedback_polynomial: The feedback polynomial $p(X)$ of the LFSR, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must have degree $m \geq 1$ and constant term $1$.
@@ -26,23 +29,6 @@ class LFSRSequence(BinarySequence):
 
     - [Tables of primitive polynomials.](/tables/primitive-polynomials)
     - [Table of preferred pairs.](/tables/gold-sequences/#preferred-pairs)
-
-    Examples:
-        >>> lfsr = komm.LFSRSequence(feedback_polynomial=0b100101)
-        >>> lfsr.bits
-        array([0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1,
-               0, 0, 1, 1, 0, 1, 0, 0, 1])
-        >>> lfsr.cyclic_autocorrelation()
-        array([31, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
-               -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
-
-        >>> lfsr = komm.LFSRSequence(feedback_polynomial=0b10101)  # Not primitive
-        >>> lfsr.bits
-        array([0, 0, 0, 1, 0, 1])
-
-        >>> lfsr = komm.LFSRSequence(0b10101, start_state_polynomial=0b110)
-        >>> lfsr.bits
-        array([0, 1, 1])
     """
 
     def __init__(
@@ -70,9 +56,6 @@ class LFSRSequence(BinarySequence):
                 f"'start_state_polynomial' must have degree less than {m}"
                 f" (got {self.start_state_polynomial})"
             )
-        super().__init__(
-            lfsr_sequence(self.feedback_polynomial, self.start_state_polynomial)
-        )
 
     def __repr__(self) -> str:
         args = (
@@ -80,6 +63,62 @@ class LFSRSequence(BinarySequence):
             f"start_state_polynomial={self.start_state_polynomial}"
         )
         return f"{self.__class__.__name__}({args})"
+
+    @cached_property
+    def bits(self) -> Array1D[np.integer]:
+        r"""
+        Examples:
+            >>> lfsr = komm.LFSRSequence(feedback_polynomial=0b100101)
+            >>> lfsr.bits
+            array([0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1,
+                   0, 0, 1, 1, 0, 1, 0, 0, 1])
+
+            >>> lfsr = komm.LFSRSequence(feedback_polynomial=0b10101)  # Not primitive
+            >>> lfsr.bits
+            array([0, 0, 0, 1, 0, 1])
+
+            >>> lfsr = komm.LFSRSequence(0b10101, start_state_polynomial=0b110)
+            >>> lfsr.bits
+            array([0, 1, 1])
+        """
+        return lfsr_sequence(self.feedback_polynomial, self.start_state_polynomial)
+
+    def cyclic_autocorrelation(
+        self, shifts: npt.ArrayLike | None = None, normalized: bool = False
+    ) -> Array1D[np.integer | np.floating]:
+        r"""
+        For [maximum-length sequences](./#is_maximum_length), it is given by
+        $$
+            \tilde{R}[\ell] = \begin{cases}
+                L, & \ell = 0, \, \pm L, \, \pm 2L, \ldots, \\\\
+                -1, & \text{otherwise}.
+            \end{cases}
+        $$
+
+        Examples:
+            >>> lfsr = komm.LFSRSequence(0b100101)
+            >>> lfsr.cyclic_autocorrelation()
+            array([31, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1,
+                   -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1])
+        """
+        return super().cyclic_autocorrelation(shifts, normalized)
+
+    def minimal_polynomial(self) -> BinaryPolynomial:
+        r"""
+        For LFSR sequences, it is a divisor of the given feedback polynomial. For [maximum-length sequences](./#is_maximum_length), the two are equal.
+
+        Examples:
+            >>> lfsr = komm.LFSRSequence(0b100101)
+            >>> lfsr.minimal_polynomial()
+            BinaryPolynomial(0b100101)
+
+            >>> lfsr = komm.LFSRSequence(0b10101, start_state_polynomial=0b110)
+            >>> lfsr.minimal_polynomial()
+            BinaryPolynomial(0b111)
+        """
+        if self.is_maximum_length():
+            return self.feedback_polynomial
+        return super().minimal_polynomial()
 
     def is_maximum_length(self) -> bool:
         r"""

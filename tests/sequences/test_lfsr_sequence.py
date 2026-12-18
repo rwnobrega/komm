@@ -53,6 +53,17 @@ def test_lfsr_sequence_one_period(degree):
         assert np.all(lfsr.cyclic_autocorrelation()[1:] < lfsr.length)
 
 
+@pytest.mark.parametrize("degree", range(1, 6))
+def test_lfsr_sequence_minimal_polynomial(degree):
+    feedback_polynomials = range(2**degree + 1, 2 ** (degree + 1), 2)
+    start_states = range(1, 2**degree)
+    for args in product(feedback_polynomials, start_states):
+        lfsr = komm.LFSRSequence(*args)
+        poly = lfsr.minimal_polynomial()
+        assert poly == komm.BinarySequence(lfsr.bits).minimal_polynomial()
+        assert lfsr.feedback_polynomial % poly == 0
+
+
 @pytest.mark.parametrize("degree", range(1, 9))
 def test_lfsr_sequence_is_maximum_length(degree):
     for value in range(2**degree + 1, 2 ** (degree + 1), 2):
@@ -92,7 +103,9 @@ def test_lfsr_sequence_mls_recurrence(degree):
 @pytest.mark.parametrize("degree", range(1, 13))
 def test_lfsr_sequence_mls_minimal_polynomial(degree):
     mls = komm.LFSRSequence(default_primitive_polynomial(degree))
-    assert mls.minimal_polynomial() == mls.feedback_polynomial
+    ref = komm.BinarySequence(mls.bits)
+    poly = mls.feedback_polynomial
+    assert mls.minimal_polynomial() == ref.minimal_polynomial() == poly
 
 
 def test_lfsr_sequence_mls_start_state():
