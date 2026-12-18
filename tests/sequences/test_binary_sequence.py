@@ -77,3 +77,15 @@ def test_binary_sequence_minimal_polynomial(length):
     for bits in product([0, 1], repeat=length):
         expected = next(poly for poly in polys if generates(poly, bits))
         assert komm.BinarySequence(bits).minimal_polynomial() == expected
+
+
+@pytest.mark.parametrize("length", range(1, 9))
+def test_binary_sequence_minimal_polynomial_lfsr(length):
+    for value in range(1, 2**length):
+        seq = komm.BinarySequence(komm.int_to_bits(value, length))
+        poly = seq.minimal_polynomial()
+        start_bits = seq.bits[: poly.degree]
+        start_state = komm.BinaryPolynomial.from_coefficients(start_bits[::-1])
+        lfsr = komm.LFSRSequence(poly, start_state)
+        periods = length // lfsr.length
+        np.testing.assert_equal(np.tile(lfsr.sequence, periods), seq.sequence)
