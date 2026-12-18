@@ -1,6 +1,6 @@
 # Properties of maximum-length sequences
 
-A [maximum-length sequence](/ref/LFSRSequence/#is_maximum_length) (MLS) is the longest sequence that a linear-feedback shift register with $n$ bits can produce before repeating itself, with length $2^n - 1$. Nothing in it is random, since all of it follows from the first $n$ bits. Still, it looks like a sequence of coin tosses: it satisfies the three _randomness postulates_ of Golomb, on balance, runs, and autocorrelation, and is also called a _pseudo-noise_ sequence <cite>Gol67, Ch. III, Secs. 1 and 4</cite>. The MLS below has degree $n = 5$ and length $31$, and is the output of the register in the figure, with feedback polynomial $X^5 + X^2 + 1$:
+A [maximum-length sequence](/ref/LFSRSequence/#is_maximum_length) (MLS) is the longest sequence that a linear-feedback shift register with $m$ bits can produce before repeating itself, with length $2^m - 1$. Nothing in it is random, since all of it follows from the first $m$ bits. Still, it looks like a sequence of coin tosses: it satisfies the three _randomness postulates_ of Golomb, on balance, runs, and autocorrelation, and is also called a _pseudo-noise_ sequence <cite>Gol67, Ch. III, Secs. 1 and 4</cite>. The MLS below has degree $m = 5$ and length $31$, and is the output of the register in the figure, with feedback polynomial $X^5 + X^2 + 1$:
 
 <figure markdown>
   ![Linear-feedback shift register with taps at bits 2 and 5.](/fig/lfsr_5_2.svg)
@@ -17,7 +17,7 @@ array([0, 0, 0, 0, 1, 0, 1, 0, 1, 1, 1, 0, 1, 1, 0, 0, 0, 1, 1, 1, 1, 1,
 
 ```
 
-The state of the register is given by the next $n$ bits of the sequence, and the register goes through all the nonzero states before coming back to the first one. So the $31$ windows of $5$ bits of the sequence, taken cyclically, are the $31$ nonzero words of $5$ bits, once each. Read as integers, they are the numbers from $1$ to $31$:
+The state of the register is given by the next $m$ bits of the sequence, and the register goes through all the nonzero states before coming back to the first one. So the $31$ windows of $5$ bits of the sequence, taken cyclically, are the $31$ nonzero words of $5$ bits, once each. Read as integers, they are the numbers from $1$ to $31$:
 
 ```pycon
 >>> windows = [np.roll(mls.bits, -i)[:5] for i in range(31)]
@@ -27,7 +27,7 @@ array([ 1,  2,  3,  4,  5,  6,  7,  8,  9, 10, 11, 12, 13, 14, 15, 16, 17,
 
 ```
 
-This _window property_ explains the first two ways in which an MLS looks random. One is _balance_. Each bit of the sequence is the first bit of one window, and half of the $2^n$ words of $n$ bits start with $1$. Since the only word missing is the all-zero one, the sequence has $2^{n-1}$ ones and $2^{n-1} - 1$ zeros:
+This _window property_ explains the first two ways in which an MLS looks random. One is _balance_. Each bit of the sequence is the first bit of one window, and half of the $2^m$ words of $m$ bits start with $1$. Since the only word missing is the all-zero one, the sequence has $2^{m-1}$ ones and $2^{m-1} - 1$ zeros:
 
 ```pycon
 >>> np.bincount(mls.bits)
@@ -35,7 +35,7 @@ array([15, 16])
 
 ```
 
-The other is the length of the _runs_ of equal bits. A run of $k$ ones is a $0$, followed by $k$ ones, followed by a $0$. For $k \leq n - 2$, exactly $2^{n-k-2}$ words of $n$ bits start like this, so there are $2^{n-k-2}$ runs of $k$ ones and, likewise, $2^{n-k-2}$ runs of $k$ zeros. The only other runs are one of $n - 1$ zeros and one of $n$ ones. The sequence starts with $0$ and ends with $1$, so no run goes around the end. Below, entry $k$ is the number of runs of length $k$:
+The other is the length of the _runs_ of equal bits. A run of $k$ ones is a $0$, followed by $k$ ones, followed by a $0$. For $k \leq m - 2$, exactly $2^{m-k-2}$ words of $m$ bits start like this, so there are $2^{m-k-2}$ runs of $k$ ones and, likewise, $2^{m-k-2}$ runs of $k$ zeros. The only other runs are one of $m - 1$ zeros and one of $m$ ones. The sequence starts with $0$ and ends with $1$, so no run goes around the end. Below, entry $k$ is the number of runs of length $k$:
 
 ```pycon
 >>> from itertools import groupby
@@ -102,4 +102,4 @@ plt.show()
 
 Away from the origin, the MLS stays at $-1$, while the tosses go up to $27$ in absolute value. With a single sharp peak, an MLS is easy to align with a delayed copy of itself, which makes it useful for synchronization and for measuring distances, as GPS does with [Gold sequences](/ref/GoldSequence) (see [Acquisition of GPS satellites](gps-acquisition.md)). Early radar measurements of the distance to Venus used an MLS of length $2^{13} - 1 = 8191$ <cite>Gol67, Ch. I, Sec. 2</cite>.
 
-The same properties have a reading in coding theory. By the shift-and-add property, the $2^n - 1$ shifts of an MLS, together with the all-zero word, form a linear code. By the balance, all of its nonzero codewords have weight $2^{n-1}$. This is the [simplex code](/ref/SimplexCode), up to the order of the bits.
+The same properties have a reading in coding theory. By the shift-and-add property, the $2^m - 1$ shifts of an MLS, together with the all-zero word, form a linear code. By the balance, all of its nonzero codewords have weight $2^{m-1}$. This is the [simplex code](/ref/SimplexCode), up to the order of the bits.

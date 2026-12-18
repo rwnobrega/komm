@@ -25,8 +25,8 @@ def test_kasami_sequence_bits(start_state, w, shift):
 @pytest.mark.parametrize("polynomial", [0b10011, 0b1000011, 0b1011011, 0b100011101])
 def test_kasami_sequence_family(polynomial):
     lfsr = komm.LFSRSequence(polynomial)
-    n = lfsr.feedback_polynomial.degree
-    s = 2 ** (n // 2)
+    m = lfsr.feedback_polynomial.degree
+    s = 2 ** (m // 2)
     kasamis = [komm.KasamiSequence(lfsr, k) for k in range(s - 1)]
     for seq1, seq2 in combinations_with_replacement([lfsr, *kasamis], 2):
         corr = seq1.cyclic_cross_correlation(seq2)
@@ -38,12 +38,12 @@ def test_kasami_sequence_family(polynomial):
 @pytest.mark.parametrize("polynomial", [0b10011, 0b1000011, 0b1011011, 0b100011101])
 def test_kasami_sequence_minimal_polynomial(polynomial):
     lfsr = komm.LFSRSequence(polynomial)
-    n = lfsr.feedback_polynomial.degree
-    for k in range(2 ** (n // 2) - 1):
+    m = lfsr.feedback_polynomial.degree
+    for k in range(2 ** (m // 2) - 1):
         poly = komm.KasamiSequence(lfsr, k).minimal_polynomial()
         factor, remainder = divmod(poly, lfsr.feedback_polynomial)
         assert remainder == 0
-        assert factor.degree == n // 2
+        assert factor.degree == m // 2
         assert factor.is_primitive()
 
 

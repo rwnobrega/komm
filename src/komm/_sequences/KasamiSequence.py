@@ -7,21 +7,21 @@ from .LFSRSequence import LFSRSequence
 
 class KasamiSequence(BinarySequence):
     r"""
-    Kasami sequence. Let $u[i]$ be the bits of a [maximum-length](/ref/LFSRSequence/#is_maximum_length) [LFSR sequence](/ref/LFSRSequence) of even degree $n$. Taking every $(2^{n/2} + 1)$-th bit gives a maximum-length sequence of degree $n/2$,
+    Kasami sequence. Let $u[n]$ be the bits of a [maximum-length](/ref/LFSRSequence/#is_maximum_length) [LFSR sequence](/ref/LFSRSequence) of even degree $m$. Taking every $(2^{m/2} + 1)$-th bit gives a maximum-length sequence of degree $m/2$,
     $$
-        w[i] = u[(2^{n/2} + 1) i + j], \quad i \in [0 : 2^{n/2} - 1),
+        w[n] = u[(2^{m/2} + 1) n + j], \quad n \in [0 : 2^{m/2} - 1),
     $$
-    where $j = 0$, or $j = 1$ if $j = 0$ gives only zeros. The Kasami sequence with *shift* $k \in [0 : 2^{n/2} - 1)$ is the [binary sequence](/ref/BinarySequence) with bits
+    where $j = 0$, or $j = 1$ if $j = 0$ gives only zeros. The Kasami sequence with *shift* $k \in [0 : 2^{m/2} - 1)$ is the [binary sequence](/ref/BinarySequence) with bits
     $$
-        b[i] = u[i] \oplus w[(i - k) \bmod (2^{n/2} - 1)], \quad i \in [0 : L),
+        b[n] = u[n] \oplus w[(n - k) \bmod (2^{m/2} - 1)], \quad n \in [0 : L),
     $$
-    where $L = 2^n - 1$ is the length of the LFSR sequence.
+    where $L = 2^m - 1$ is the length of the LFSR sequence.
 
-    The $2^{n/2} - 1$ Kasami sequences of an LFSR sequence, together with the LFSR sequence itself, form a family of $2^{n/2}$ sequences, known as the *small set* of Kasami sequences. The [cyclic cross-correlation](/ref/Sequence/#cyclic_cross_correlation) between any two of them takes values in $\\{ -1, -1 \pm 2^{n/2} \\}$. For more details, see <cite>PS08, Sec. 12.2–5</cite>, <cite>Gol05, Sec. 13.4.1</cite>, and [Wikipedia: Kasami code](https://en.wikipedia.org/wiki/Kasami_code).
+    The $2^{m/2} - 1$ Kasami sequences of an LFSR sequence, together with the LFSR sequence itself, form a family of $2^{m/2}$ sequences, known as the *small set* of Kasami sequences. The [cyclic cross-correlation](/ref/Sequence/#cyclic_cross_correlation) between any two of them takes values in $\\{ -1, -1 \pm 2^{m/2} \\}$. For more details, see <cite>PS08, Sec. 12.2–5</cite>, <cite>Gol05, Sec. 13.4.1</cite>, and [Wikipedia: Kasami code](https://en.wikipedia.org/wiki/Kasami_code).
 
     Parameters:
-        lfsr: The LFSR sequence, with bits $u[i]$.
-        shift: The shift $k$. Must be in $[0 : 2^{n/2} - 1)$. The default value is `0`.
+        lfsr: The LFSR sequence, with bits $u[n]$.
+        shift: The shift $k$. Must be in $[0 : 2^{m/2} - 1)$. The default value is `0`.
 
     Examples:
         >>> lfsr = komm.LFSRSequence(0b10011)
@@ -36,10 +36,10 @@ class KasamiSequence(BinarySequence):
     """
 
     def __init__(self, lfsr: LFSRSequence, shift: int = 0) -> None:
-        n = lfsr.feedback_polynomial.degree
-        if not (lfsr.is_maximum_length() and n % 2 == 0):
+        m = lfsr.feedback_polynomial.degree
+        if not (lfsr.is_maximum_length() and m % 2 == 0):
             raise ValueError("'lfsr' must be a maximum-length sequence of even degree")
-        q = 2 ** (n // 2) + 1
+        q = 2 ** (m // 2) + 1
         self.lfsr = lfsr
         self.shift = validate_integer(shift, low=0, high=q - 2)
         w = lfsr.bits[0::q]

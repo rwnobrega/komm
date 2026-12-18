@@ -124,12 +124,12 @@ def test_lfsr_sequence_preferred_pair(exponents1, exponents2):
     assert komm.LFSRSequence.is_preferred_pair(lfsr1, lfsr2)
     assert komm.LFSRSequence.is_preferred_pair(lfsr2, lfsr1)
     # [PS08, Table 12.2–2, p. 801], typo fixed, extended to even degrees
-    n = lfsr1.feedback_polynomial.degree
-    s = 2 ** ((n + 2) // 2)
-    r = 2**n // s
+    m = lfsr1.feedback_polynomial.degree
+    s = 2 ** ((m + 2) // 2)
+    r = 2**m // s
     values = lfsr1.cyclic_cross_correlation(lfsr2).tolist()
     assert Counter(values) == {
-        -1: 2**n - 1 - r**2,
+        -1: 2**m - 1 - r**2,
         -1 - s: r * (r - 1) // 2,
         -1 + s: r * (r + 1) // 2,
     }

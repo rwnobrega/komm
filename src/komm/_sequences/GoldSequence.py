@@ -13,17 +13,17 @@ from .LFSRSequence import LFSRSequence
 
 class GoldSequence(abc.BinarySequence):
     r"""
-    Gold sequence. Let $u[i]$ and $v[i]$ be the bits of two [LFSR sequences](/ref/LFSRSequence) that form a [preferred pair](/ref/LFSRSequence/#is_preferred_pair). The Gold sequence with *shift* $k \in [0 : L)$ is the [binary sequence](/ref/BinarySequence) with bits
+    Gold sequence. Let $u[n]$ and $v[n]$ be the bits of two [LFSR sequences](/ref/LFSRSequence) that form a [preferred pair](/ref/LFSRSequence/#is_preferred_pair). The Gold sequence with *shift* $k \in [0 : L)$ is the [binary sequence](/ref/BinarySequence) with bits
     $$
-        b[i] = u[i] \oplus v[(i - k) \bmod L], \quad i \in [0 : L),
+        b[n] = u[n] \oplus v[(n - k) \bmod L], \quad n \in [0 : L),
     $$
-    where $L = 2^n - 1$ is the length of the LFSR sequences.
+    where $L = 2^m - 1$ is the length of the LFSR sequences.
 
-    The $L$ Gold sequences of a preferred pair, together with the pair itself, form a family of $2^n + 1$ sequences with low [cyclic cross-correlation](./#cyclic_cross_correlation). For more details, see <cite>PS08, Sec. 12.2–5</cite>, <cite>Gol05, Sec. 13.4.1</cite>, and [Wikipedia: Gold code](https://en.wikipedia.org/wiki/Gold_code).
+    The $L$ Gold sequences of a preferred pair, together with the pair itself, form a family of $2^m + 1$ sequences with low [cyclic cross-correlation](./#cyclic_cross_correlation). For more details, see <cite>PS08, Sec. 12.2–5</cite>, <cite>Gol05, Sec. 13.4.1</cite>, and [Wikipedia: Gold code](https://en.wikipedia.org/wiki/Gold_code).
 
     Parameters:
-        lfsr1: The first LFSR sequence, with bits $u[i]$.
-        lfsr2: The second LFSR sequence, with bits $v[i]$.
+        lfsr1: The first LFSR sequence, with bits $u[n]$.
+        lfsr2: The second LFSR sequence, with bits $v[n]$.
         shift: The shift $k$. Must be in $[0 : L)$. The default value is `0`.
 
     **Tables:**
@@ -69,7 +69,7 @@ class GoldSequence(abc.BinarySequence):
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
     ) -> Array1D[np.integer | np.floating]:
         r"""
-        For Gold sequences, it takes values in $\\{ -1, -1 \pm 2^{\lfloor (n + 2) / 2 \rfloor} \\}$ when $\ell$ is not a multiple of $L$.
+        For Gold sequences, it takes values in $\\{ -1, -1 \pm 2^{\lfloor (m + 2) / 2 \rfloor} \\}$ when $\ell$ is not a multiple of $L$.
 
         Examples:
             >>> lfsr1 = komm.LFSRSequence(0b100101)
@@ -88,7 +88,7 @@ class GoldSequence(abc.BinarySequence):
         normalized: bool = False,
     ) -> Array1D[Any]:
         r"""
-        For two sequences of the same Gold family, it takes values in $\\{ -1, -1 \pm 2^{\lfloor (n + 2) / 2 \rfloor} \\}$.
+        For two sequences of the same Gold family, it takes values in $\\{ -1, -1 \pm 2^{\lfloor (m + 2) / 2 \rfloor} \\}$.
 
         Examples:
             >>> lfsr1 = komm.LFSRSequence(0b100101)

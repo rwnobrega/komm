@@ -7,7 +7,7 @@ from .BinarySequence import BinarySequence
 
 class LFSRSequence(BinarySequence):
     r"""
-    Linear-feedback shift register (LFSR) sequence. It is a [binary sequence](/ref/BinarySequence) obtained from the output of an LFSR. The LFSR feedback taps are specified as a [binary polynomial](/ref/BinaryPolynomial) $p(X)$ of degree $n$, called the *feedback polynomial*. More specifically: if bit $i$ of the LFSR is tapped, for $i \in [1 : n]$, then the coefficient of $X^i$ in $p(X)$ is $1$; otherwise, it is $0$; moreover, the coefficient of $X^0$ in $p(X)$ is always $1$. For example, the feedback polynomial corresponding to the LFSR in the figure below is $p(X) = X^5 + X^2 + 1$, whose integer representation is `0b100101`.
+    Linear-feedback shift register (LFSR) sequence. It is a [binary sequence](/ref/BinarySequence) obtained from the output of an LFSR. The LFSR feedback taps are specified as a [binary polynomial](/ref/BinaryPolynomial) $p(X)$ of degree $m$, called the *feedback polynomial*. More specifically: if bit $i$ of the LFSR is tapped, for $i \in [1 : m]$, then the coefficient of $X^i$ in $p(X)$ is $1$; otherwise, it is $0$; moreover, the coefficient of $X^0$ in $p(X)$ is always $1$. For example, the feedback polynomial corresponding to the LFSR in the figure below is $p(X) = X^5 + X^2 + 1$, whose integer representation is `0b100101`.
 
     <figure markdown>
       ![Linear-feedback shift register example.](/fig/lfsr_5_2.svg)
@@ -15,12 +15,12 @@ class LFSRSequence(BinarySequence):
 
     The start state of the machine is specified by the so-called *start state polynomial*. More specifically, the coefficient of $X^i$ in the start state polynomial is equal to the initial value of bit $i$ of the LFSR. For more details, see [Wikipedia: Linear-feedback shift register](https://en.wikipedia.org/wiki/Linear-feedback_shift_register).
 
-    The output of the LFSR is periodic, and this class takes exactly one period. Its length $L$ is at most $2^n - 1$, with equality if and only if $p(X)$ is primitive, in which case the sequence is a [maximum-length sequence](./#is_maximum_length). Otherwise, $L$ may also depend on the start state.
+    The output of the LFSR is periodic, and this class takes exactly one period. Its length $L$ is at most $2^m - 1$, with equality if and only if $p(X)$ is primitive, in which case the sequence is a [maximum-length sequence](./#is_maximum_length). Otherwise, $L$ may also depend on the start state.
 
     Parameters:
-        feedback_polynomial: The feedback polynomial $p(X)$ of the LFSR, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must have degree $n \geq 1$ and constant term $1$.
+        feedback_polynomial: The feedback polynomial $p(X)$ of the LFSR, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must have degree $m \geq 1$ and constant term $1$.
 
-        start_state_polynomial: The start state polynomial of the LFSR, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must be nonzero and have degree less than $n$. The default value is `0b1`.
+        start_state_polynomial: The start state polynomial of the LFSR, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must be nonzero and have degree less than $m$. The default value is `0b1`.
 
     **Tables:**
 
@@ -52,8 +52,8 @@ class LFSRSequence(BinarySequence):
     ) -> None:
         self.feedback_polynomial = BinaryPolynomial(feedback_polynomial)
         self.start_state_polynomial = BinaryPolynomial(start_state_polynomial)
-        n = self.feedback_polynomial.degree
-        if not n >= 1:
+        m = self.feedback_polynomial.degree
+        if not m >= 1:
             raise ValueError(
                 "'feedback_polynomial' must have degree at least 1"
                 f" (got {self.feedback_polynomial})"
@@ -65,9 +65,9 @@ class LFSRSequence(BinarySequence):
             )
         if not self.start_state_polynomial.value > 0:
             raise ValueError("'start_state_polynomial' must be nonzero")
-        if not self.start_state_polynomial.degree < n:
+        if not self.start_state_polynomial.degree < m:
             raise ValueError(
-                f"'start_state_polynomial' must have degree less than {n}"
+                f"'start_state_polynomial' must have degree less than {m}"
                 f" (got {self.start_state_polynomial})"
             )
         super().__init__(
@@ -83,7 +83,7 @@ class LFSRSequence(BinarySequence):
 
     def is_maximum_length(self) -> bool:
         r"""
-        Returns whether the sequence is a maximum-length sequence (MLS). An LFSR sequence is a *maximum-length sequence* (or *m-sequence*) if its length is $L = 2^n - 1$, where $n$ is the degree of the feedback polynomial. For more details, see <cite>Gol67, Ch. III, Sec. 2.8</cite> and [Wikipedia: Maximum-length sequence](https://en.wikipedia.org/wiki/Maximum_length_sequence).
+        Returns whether the sequence is a maximum-length sequence (MLS). An LFSR sequence is a *maximum-length sequence* (or *m-sequence*) if its length is $L = 2^m - 1$, where $m$ is the degree of the feedback polynomial. For more details, see <cite>Gol67, Ch. III, Sec. 2.8</cite> and [Wikipedia: Maximum-length sequence](https://en.wikipedia.org/wiki/Maximum_length_sequence).
 
         Returns:
             result: `True`, if the sequence is a maximum-length sequence; `False`, otherwise.
@@ -106,7 +106,7 @@ class LFSRSequence(BinarySequence):
     @staticmethod
     def is_preferred_pair(lfsr1: "LFSRSequence", lfsr2: "LFSRSequence") -> bool:
         r"""
-        Returns whether two LFSR sequences form a preferred pair. Two [maximum-length sequences](./#is_maximum_length) of the same degree $n$ form a *preferred pair* if their [cyclic cross-correlation](/ref/Sequence/#cyclic_cross_correlation) takes exactly the values $-1$ and $-1 \pm 2^{\lfloor (n + 2) / 2 \rfloor}$. There are no preferred pairs if $n$ is a multiple of $4$. For more details, see <cite>PS08, Sec. 12.2–5</cite>.
+        Returns whether two LFSR sequences form a preferred pair. Two [maximum-length sequences](./#is_maximum_length) of the same degree $m$ form a *preferred pair* if their [cyclic cross-correlation](/ref/Sequence/#cyclic_cross_correlation) takes exactly the values $-1$ and $-1 \pm 2^{\lfloor (m + 2) / 2 \rfloor}$. There are no preferred pairs if $m$ is a multiple of $4$. For more details, see <cite>PS08, Sec. 12.2–5</cite>.
 
         Parameters:
             lfsr1: The first LFSR sequence.
@@ -134,8 +134,8 @@ class LFSRSequence(BinarySequence):
             return False
         if not lfsr1.length == lfsr2.length:
             return False
-        n = lfsr1.feedback_polynomial.degree
-        s = 2 ** ((n + 2) // 2)
+        m = lfsr1.feedback_polynomial.degree
+        s = 2 ** ((m + 2) // 2)
         values = np.unique(lfsr1.cyclic_cross_correlation(lfsr2))
         return values.tolist() == [-1 - s, -1, -1 + s]
 
@@ -144,19 +144,19 @@ def lfsr_sequence(
     feedback_polynomial: BinaryPolynomial,
     start_state_polynomial: BinaryPolynomial,
 ) -> Array1D[np.integer]:
-    n = feedback_polynomial.degree
+    m = feedback_polynomial.degree
     taps = (feedback_polynomial + BinaryPolynomial(1)).exponents()
-    length = 2**n - 1 + n
+    length = 2**m - 1 + m
     sequence = np.empty(length, dtype=int)
-    sequence[:n] = start_state_polynomial.coefficients(width=n)[::-1]
+    sequence[:m] = start_state_polynomial.coefficients(width=m)[::-1]
     # Since p(X)^2 = p(X^2), tap positions can be doubled
-    k, s = n, 1
+    k, s = m, 1
     while k < length:
-        if k >= 2 * n * s:
+        if k >= 2 * m * s:
             s *= 2
         stop = min(k + taps[0] * s, length)
         sequence[k:stop] = sum(sequence[k - s * i : stop - s * i] for i in taps) % 2
         k = stop
     data = sequence.astype(np.uint8).tobytes()
-    period = data.index(data[:n], 1)
+    period = data.index(data[:m], 1)
     return sequence[:period]

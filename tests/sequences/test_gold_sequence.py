@@ -19,9 +19,9 @@ import komm
 def test_gold_sequence_family(polynomial1, polynomial2):
     lfsr1 = komm.LFSRSequence(polynomial1)
     lfsr2 = komm.LFSRSequence(polynomial2)
-    n = lfsr1.feedback_polynomial.degree
-    golds = [komm.GoldSequence(lfsr1, lfsr2, k) for k in range(2**n - 1)]
-    s = 2 ** ((n + 2) // 2)
+    m = lfsr1.feedback_polynomial.degree
+    golds = [komm.GoldSequence(lfsr1, lfsr2, k) for k in range(2**m - 1)]
+    s = 2 ** ((m + 2) // 2)
     for seq1, seq2 in combinations_with_replacement([lfsr1, lfsr2, *golds], 2):
         corr = seq1.cyclic_cross_correlation(seq2)
         if seq1 is seq2:
