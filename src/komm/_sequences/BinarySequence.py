@@ -19,15 +19,6 @@ class BinarySequence(abc.BinarySequence):
 
     Parameters:
         bits: The bits $b[n]$. Must be a 1D-array with elements in $\\{ \mathtt{0}, \mathtt{1} \\}$.
-
-    Examples:
-        >>> seq = komm.BinarySequence([0, 1, 1, 0])
-        >>> seq.sequence
-        array([ 1, -1, -1,  1])
-        >>> seq.autocorrelation()
-        array([ 4, -1, -2,  1])
-        >>> seq.cyclic_autocorrelation()
-        array([ 4,  0, -4,  0])
     """
 
     def __init__(self, bits: npt.ArrayLike) -> None:
@@ -39,7 +30,23 @@ class BinarySequence(abc.BinarySequence):
 
     @cached_property
     def bits(self) -> Array1D[np.integer]:
+        r"""
+        Examples:
+            >>> seq = komm.BinarySequence([0, 1, 1, 0])
+            >>> seq.bits
+            array([0, 1, 1, 0])
+        """
         return self._bits
+
+    @cached_property
+    def sequence(self) -> Array1D[np.integer]:
+        r"""
+        Examples:
+            >>> seq = komm.BinarySequence([0, 1, 1, 0])
+            >>> seq.sequence
+            array([ 1, -1, -1,  1])
+        """
+        return super().sequence
 
     def minimal_polynomial(self) -> BinaryPolynomial:
         r"""

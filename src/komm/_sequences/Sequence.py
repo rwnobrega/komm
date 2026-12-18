@@ -16,11 +16,6 @@ class Sequence(abc.Sequence[T]):
 
     Parameters:
         sequence: The sequence $x[n]$. Must be a 1D-array with real or complex elements.
-
-    Examples:
-        >>> seq = komm.Sequence([1, 1j, -1, -1j])
-        >>> seq.sequence
-        array([ 1.+0.j,  0.+1.j, -1.+0.j, -0.-1.j])
     """
 
     def __init__(self, sequence: npt.ArrayLike) -> None:
@@ -38,10 +33,22 @@ class Sequence(abc.Sequence[T]):
 
     @cached_property
     def sequence(self) -> Array1D[T]:
+        r"""
+        Examples:
+            >>> seq = komm.Sequence([1, 1j, -1, -1j])
+            >>> seq.sequence
+            array([ 1.+0.j,  0.+1.j, -1.+0.j, -0.-1.j])
+        """
         return self._sequence
 
     @cached_property
     def length(self) -> int:
+        r"""
+        Examples:
+            >>> seq = komm.Sequence([1, 1j, -1, -1j])
+            >>> seq.length
+            4
+        """
         return super().length
 
     def autocorrelation(
