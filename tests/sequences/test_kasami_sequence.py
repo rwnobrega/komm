@@ -1,4 +1,5 @@
 from itertools import combinations_with_replacement
+from math import sqrt
 from re import escape
 
 import numpy as np
@@ -27,12 +28,18 @@ def test_kasami_sequence_family(polynomial):
     lfsr = komm.LFSRSequence(polynomial)
     m = lfsr.feedback_polynomial.degree
     s = 2 ** (m // 2)
-    kasamis = [komm.KasamiSequence(lfsr, k) for k in range(s - 1)]
-    for seq1, seq2 in combinations_with_replacement([lfsr, *kasamis], 2):
+    family = [lfsr, *(komm.KasamiSequence(lfsr, k) for k in range(s - 1))]
+    peak = 0
+    for seq1, seq2 in combinations_with_replacement(family, 2):
         corr = seq1.cyclic_cross_correlation(seq2)
         if seq1 is seq2:
             corr = corr[1:]
         assert set(corr.tolist()) <= {-1, -1 - s, -1 + s}
+        peak = max(peak, np.abs(corr).max())
+    # Welch bound [PS08, Sec. 12.2–5]
+    size, length = len(family), lfsr.length
+    bound = length * sqrt((size - 1) / (size * length - 1))
+    assert peak - 2 < bound <= peak  # Correlations are odd
 
 
 @pytest.mark.parametrize("polynomial", [0b10011, 0b1000011, 0b1011011, 0b100011101])

@@ -24,7 +24,7 @@ class KasamiSequence(abc.BinarySequence):
     $$
     where $L = 2^m - 1$ is the length of the LFSR sequence.
 
-    The $2^{m/2} - 1$ Kasami sequences of an LFSR sequence, together with the LFSR sequence itself, form a family of $2^{m/2}$ sequences with low [cyclic cross-correlation](./#cyclic_cross_correlation), known as the *small set* of Kasami sequences. For more details, see <cite>PS08, Sec. 12.2–5</cite>, <cite>Gol05, Sec. 13.4.1</cite>, and [Wikipedia: Kasami code](https://en.wikipedia.org/wiki/Kasami_code).
+    The $2^{m/2} - 1$ Kasami sequences of an LFSR sequence, together with the LFSR sequence itself, form a family of $2^{m/2}$ sequences with low [cyclic cross-correlation](./#cyclic_cross_correlation), known as the *small set* of Kasami sequences. Its cyclic cross-correlations and off-peak [cyclic autocorrelations](./#cyclic_autocorrelation) have magnitude at most $2^{m/2} + 1$, the lowest possible value for binary families of this size and length (*Welch bound*). For more details, see <cite>PS08, Sec. 12.2–5</cite>, <cite>Gol05, Sec. 13.4.1</cite>, and [Wikipedia: Kasami code](https://en.wikipedia.org/wiki/Kasami_code).
 
     Parameters:
         lfsr: The LFSR sequence, with bits $u[n]$.
