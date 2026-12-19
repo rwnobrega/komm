@@ -62,6 +62,25 @@ class BarkerSequence(abc.BinarySequence):
         """
         return super().autocorrelation(shifts, normalized)
 
+    def cyclic_autocorrelation(
+        self, shifts: npt.ArrayLike | None = None, normalized: bool = False
+    ) -> Array1D[np.integer | np.floating]:
+        r"""
+        For Barker sequences of odd length, it is given by
+        $$
+            \tilde{R}[\ell] = \begin{cases}
+                L, & \ell = 0, \, \pm L, \, \pm 2L, \ldots, \\\\
+                (-1)^{(L - 1) / 2}, & \text{otherwise}.
+            \end{cases}
+        $$
+
+        Examples:
+            >>> barker = komm.BarkerSequence(length=13)
+            >>> barker.cyclic_autocorrelation()
+            array([13,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1,  1])
+        """
+        return super().cyclic_autocorrelation(shifts, normalized)
+
 
 def barker_sequence(length: int) -> Array1D[np.integer]:
     return np.array(

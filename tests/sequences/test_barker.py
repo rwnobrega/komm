@@ -15,11 +15,14 @@ def test_barker(length):
 
 @pytest.mark.parametrize("length", [3, 5, 7, 11, 13])
 def test_barker_odd_length(length):
+    sign = (-1) ** ((length - 1) // 2)
     expected = np.zeros(length)
     expected[0] = length
-    expected[2::2] = (-1) ** ((length - 1) // 2)
+    expected[2::2] = sign
     barker = komm.BarkerSequence(length)
     np.testing.assert_equal(barker.autocorrelation(), expected)
+    expected[1:] = sign
+    np.testing.assert_equal(barker.cyclic_autocorrelation(), expected)
 
 
 @pytest.mark.parametrize("length", [-10, 0, 1, 6, 8, 9, 10, 12, 14])
