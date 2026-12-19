@@ -8,7 +8,7 @@
 
 - Implemented [Shannon–Fano–Elias code](https://komm.dev/ref/ShannonFanoEliasCode).
 
-- Implemented [Gold](https://komm.dev/ref/GoldSequence) and [Kasami](https://komm.dev/ref/KasamiSequence) sequences.
+- Implemented [Gold](https://komm.dev/ref/GoldSequence), [Kasami](https://komm.dev/ref/KasamiSequence), and [Frank](https://komm.dev/ref/FrankSequence) sequences.
 
 - Added methods `cross_correlation` and `cyclic_cross_correlation` to [sequences](https://komm.dev/ref/Sequence/#cross_correlation).
 

@@ -110,6 +110,7 @@ Quantization:
 Sequences:
   - Sequence
   - ZadoffChuSequence
+  - FrankSequence
   - BinarySequence
   - BarkerSequence
   - WalshHadamardSequence

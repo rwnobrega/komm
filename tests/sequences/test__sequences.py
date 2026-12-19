@@ -25,6 +25,8 @@ BINARY_SEQUENCES = [
 
 SEQUENCES = [
     *BINARY_SEQUENCES,
+    komm.FrankSequence(16),
+    komm.FrankSequence(16, root_index=3),
     komm.ZadoffChuSequence(13),
     komm.ZadoffChuSequence(13, root_index=5),
 ]

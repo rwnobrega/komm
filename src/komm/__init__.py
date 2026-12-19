@@ -128,6 +128,7 @@ from ._quantization.UniformQuantizer import UniformQuantizer
 # Sequences
 from ._sequences.BarkerSequence import BarkerSequence
 from ._sequences.BinarySequence import BinarySequence
+from ._sequences.FrankSequence import FrankSequence
 from ._sequences.GoldSequence import GoldSequence
 from ._sequences.KasamiSequence import KasamiSequence
 from ._sequences.LFSRSequence import LFSRSequence
@@ -261,6 +262,7 @@ __all__ = [
     # _sequences
     "BarkerSequence",
     "BinarySequence",
+    "FrankSequence",
     "GoldSequence",
     "KasamiSequence",
     "LFSRSequence",
