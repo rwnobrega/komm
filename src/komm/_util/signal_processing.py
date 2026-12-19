@@ -25,7 +25,7 @@ def sampling_rate_compress(
 
     Parameters:
         input: The input array $x[n]$ to be compressed.
-        factor: The compression factor $M$.
+        factor: The compression factor $M$. Must be a positive integer.
         offset: The offset $\Delta$. Must satisfy $\Delta \in [0 : M)$.
         axis: The axis along which to extract elements. The default value is the last axis.
 
@@ -86,7 +86,7 @@ def sampling_rate_expand(
 
     Parameters:
         input: The input array $x[n]$ to be expanded.
-        factor: The expansion factor $L$.
+        factor: The expansion factor $L$. Must be a positive integer.
         offset: The offset $\Delta$. Must satisfy $\Delta \in [0 : L)$.
         axis: The axis along which to insert zeros. The default value is the last axis.
 

@@ -24,7 +24,7 @@ class ASKConstellation(abc.Constellation[np.complexfloating]):
         phase_offset: The phase offset $\phi$ of the constellation (in turns, not radians). The default value is `0.0`.
 
     Examples:
-        1. The $4$-ASK constellation with base amplitude $A = 1$ and phase offset $\phi = 0$ is depicted below
+        1. The $4$-ASK constellation with base amplitude $A = 1$ and phase offset $\phi = 0$ is depicted below.
             <figure markdown>
             ![4-ASK constellation.](/fig/constellation_ask_4.svg)
             </figure>
