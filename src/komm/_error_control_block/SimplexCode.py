@@ -26,7 +26,7 @@ class SimplexCode(SystematicBlockCode):
     - Redundancy: $m = 2^\mu - \mu - 1$
     - Minimum distance: $d = 2^{\mu - 1}$
 
-    For more details, see [EC Zoo: Simplex code](https://errorcorrectionzoo.org/c/simplex).
+    For more details, see <cite>LC04, Sec. 8.3.1</cite>, <cite>MS77, Ch. 1, §9</cite>, and [EC Zoo: Simplex code](https://errorcorrectionzoo.org/c/simplex).
 
     Notes:
         - For $\mu = 2$ it reduces to the [single parity-check code](/ref/SingleParityCheckCode) of length $3$; in its lengthened version, of length $4$.
