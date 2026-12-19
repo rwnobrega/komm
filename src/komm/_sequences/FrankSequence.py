@@ -14,7 +14,7 @@ class FrankSequence(abc.Sequence[np.complexfloating]):
     r"""
     Frank sequence. The Frank sequence of *length* $L = N^2$, with $N \geq 2$, and *root index* $q \in [1 : N)$ is the complex [sequence](/ref/Sequence) given by
     $$
-        x[iN + k] = \mathrm{e}^{-\mathrm{j} 2 \pi q i k / N}, \quad i, k \in [0 : N).
+        x[n] = \mathrm{e}^{-\mathrm{j} 2 \pi q \lfloor n / N \rfloor n / N}, \quad n \in [0 : L).
     $$
     For $q = 1$, it is the $N \times N$ DFT matrix read row by row.
 
