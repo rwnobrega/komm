@@ -11,13 +11,12 @@ from ..types import Array1D
 
 class ZadoffChuSequence(abc.Sequence[np.complexfloating]):
     r"""
-    Zadoff–Chu sequence. It is a periodic, complex [sequence](/ref/Sequence) given by
+    Zadoff–Chu sequence. The Zadoff–Chu sequence of odd *length* $L \geq 3$ and *root index* $q \in [1 : L)$ is the complex [sequence](/ref/Sequence) given by
     $$
-        z_{L,q}[n] = \mathrm{e}^{-\mathrm{j} \pi q n (n + 1) / L},
+        x[n] = \mathrm{e}^{-\mathrm{j} \pi q n (n + 1) / L}, \quad n \in [0 : L).
     $$
-    where $L$ is the *length* (and period) of the sequence, an odd integer with $L \geq 3$, and $q \in [1 : L)$ is called the *root index* of the sequence.
 
-    Zadoff–Chu sequences have constant amplitude, that is, $|z_{L,q}[n]| = 1$ for all $n$. If $L$ is prime, their [cyclic autocorrelation](./#cyclic_autocorrelation) is zero except at multiples of $L$, and the [cyclic cross-correlation](./#cyclic_cross_correlation) of any two of them has constant magnitude. For more details, see <cite>And22</cite>.
+    Zadoff–Chu sequences have constant amplitude, that is, $|x[n]| = 1$ for all $n$. If $L$ is prime, their [cyclic autocorrelation](./#cyclic_autocorrelation) is zero except at multiples of $L$, and the [cyclic cross-correlation](./#cyclic_cross_correlation) of any two of them has constant magnitude. For more details, see <cite>And22</cite>.
 
     Notes:
         - These sequences are also called *Frank–Zadoff–Chu* sequences.
