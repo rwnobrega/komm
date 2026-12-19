@@ -1,4 +1,5 @@
 from functools import cached_property
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -47,6 +48,68 @@ class BinarySequence(abc.BinarySequence):
             array([ 1, -1, -1,  1])
         """
         return super().sequence
+
+    @cached_property
+    def length(self) -> int:
+        r"""
+        Examples:
+            >>> seq = komm.BinarySequence([0, 1, 1, 0])
+            >>> seq.length
+            4
+        """
+        return super().length
+
+    def autocorrelation(
+        self, shifts: npt.ArrayLike | None = None, normalized: bool = False
+    ) -> Array1D[np.integer | np.floating]:
+        r"""
+        Examples:
+            >>> seq = komm.BinarySequence([0, 1, 1, 0])
+            >>> seq.autocorrelation(shifts=[-2, -1, 0, 1, 2])
+            array([-2, -1,  4, -1, -2])
+        """
+        return super().autocorrelation(shifts, normalized)
+
+    def cyclic_autocorrelation(
+        self, shifts: npt.ArrayLike | None = None, normalized: bool = False
+    ) -> Array1D[np.integer | np.floating]:
+        r"""
+        Examples:
+            >>> seq = komm.BinarySequence([0, 1, 1, 0])
+            >>> seq.cyclic_autocorrelation(shifts=[-2, -1, 0, 1, 2])
+            array([-4,  0,  4,  0, -4])
+        """
+        return super().cyclic_autocorrelation(shifts, normalized)
+
+    def cross_correlation(
+        self,
+        other: abc.Sequence[Any],
+        shifts: npt.ArrayLike | None = None,
+        normalized: bool = False,
+    ) -> Array1D[Any]:
+        r"""
+        Examples:
+            >>> seq1 = komm.BinarySequence([0, 1, 1, 0])
+            >>> seq2 = komm.BinarySequence([0, 1])
+            >>> seq1.cross_correlation(seq2, shifts=[-1, 0, 1, 2, 3])
+            array([-1,  2,  0, -2,  1])
+        """
+        return super().cross_correlation(other, shifts, normalized)
+
+    def cyclic_cross_correlation(
+        self,
+        other: abc.Sequence[Any],
+        shifts: npt.ArrayLike | None = None,
+        normalized: bool = False,
+    ) -> Array1D[Any]:
+        r"""
+        Examples:
+            >>> seq1 = komm.BinarySequence([0, 1, 1, 0])
+            >>> seq2 = komm.BinarySequence([0, 0, 1, 1])
+            >>> seq1.cyclic_cross_correlation(seq2)
+            array([ 0, -4,  0,  4])
+        """
+        return super().cyclic_cross_correlation(other, shifts, normalized)
 
     def minimal_polynomial(self) -> BinaryPolynomial:
         r"""
