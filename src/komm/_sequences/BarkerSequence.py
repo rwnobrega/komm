@@ -10,7 +10,7 @@ from ..types import Array1D
 
 class BarkerSequence(abc.BinarySequence):
     r"""
-    Barker sequence. A Barker sequence is a [binary sequence](/ref/BinarySequence) with [autocorrelation](./#autocorrelation) $R[\ell]$ satisfying $|R[\ell]| \leq 1$, for $\ell \neq 0$. The only known Barker sequences (up to negation and reversion) are shown in the table below. For more details, see [Wikipedia: Barker code](https://en.wikipedia.org/wiki/Barker_code).
+    Barker sequence. A Barker sequence is a [binary sequence](/ref/BinarySequence) with [autocorrelation](./#autocorrelation) $R[\ell]$ satisfying $|R[\ell]| \leq 1$, for $\ell \neq 0$. The only known Barker sequences (up to negation and reversion) are shown in the table below. For more details, see <cite>LM04, Sec. 6.1</cite> and [Wikipedia: Barker code](https://en.wikipedia.org/wiki/Barker_code).
 
     | Length $L$ | Bits $b[n]$            |
     | :--------: | ---------------------- |

@@ -64,6 +64,26 @@ class FrankSequence(abc.Sequence[np.complexfloating]):
         """
         return self._length
 
+    def autocorrelation(
+        self, shifts: npt.ArrayLike | None = None, normalized: bool = False
+    ) -> Array1D[np.complexfloating | np.floating]:
+        r"""
+        For Frank sequences with $q = 1$, it satisfies
+        $$
+            \max_{\ell \neq 0} |R[\ell]| = \begin{cases}
+                1 / \sin(\pi / N), & \text{$N$ even}, \\\\
+                1 / (2 \sin(\pi / 2N)), & \text{$N$ odd},
+            \end{cases}
+        $$
+        which approaches $N / \pi$ for large $N$.
+
+        Examples:
+            >>> frank = komm.FrankSequence(9, root_index=1)
+            >>> np.abs(frank.autocorrelation()).round(6)
+            array([9., 1., 1., 0., 1., 1., 0., 1., 1.])
+        """
+        return super().autocorrelation(shifts, normalized)
+
     def cyclic_autocorrelation(
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
     ) -> Array1D[np.complexfloating | np.floating]:
