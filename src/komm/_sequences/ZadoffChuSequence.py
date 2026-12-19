@@ -11,25 +11,26 @@ from ..types import Array1D
 
 class ZadoffChuSequence(abc.Sequence[np.complexfloating]):
     r"""
-    Zadoff–Chu sequence. The Zadoff–Chu sequence of odd *length* $L \geq 3$ and *root index* $q \in [1 : L)$ is the complex [sequence](/ref/Sequence) given by
+    Zadoff–Chu sequence. The Zadoff–Chu sequence of *length* $L \geq 2$ and *root index* $q \in [1 : L)$ is the complex [sequence](/ref/Sequence) given by
     $$
-        x[n] = \mathrm{e}^{-\mathrm{j} \pi q n (n + 1) / L}, \quad n \in [0 : L).
+        x[n] = \begin{cases}
+            \mathrm{e}^{-\mathrm{j} \pi q n^2 / L}, & \text{$L$ even}, \\\\
+            \mathrm{e}^{-\mathrm{j} \pi q n (n + 1) / L}, & \text{$L$ odd},
+        \end{cases} \quad n \in [0 : L).
     $$
 
-    Zadoff–Chu sequences have constant amplitude, that is, $|x[n]| = 1$ for all $n$. If $L$ is prime, their [cyclic autocorrelation](./#cyclic_autocorrelation) is zero except at multiples of $L$, and the [cyclic cross-correlation](./#cyclic_cross_correlation) of any two of them has constant magnitude. For more details, see <cite>And22</cite>.
+    Zadoff–Chu sequences have constant amplitude, that is, $|x[n]| = 1$ for all $n$. If $L$ is prime, their [cyclic autocorrelation](./#cyclic_autocorrelation) is zero except at multiples of $L$, and the [cyclic cross-correlation](./#cyclic_cross_correlation) of any two of them has constant magnitude. For more details, see <cite>And22</cite> and <cite>LM04, Sec. 6.2.3</cite> (therein with a positive exponent).
 
     Notes:
         - These sequences are also called *Frank–Zadoff–Chu* sequences.
 
     Parameters:
-        length: The length $L$ of the Zadoff–Chu sequence. Must be an odd integer satisfying $L \geq 3$.
+        length: The length $L$ of the Zadoff–Chu sequence. Must satisfy $L \geq 2$.
         root_index: The root index $q$ of the Zadoff–Chu sequence. Must be in $[1 : L)$. The default value is $1$.
     """
 
     def __init__(self, length: int, root_index: int = 1) -> None:
-        length = validate_integer(length, low=3)
-        if not length % 2 == 1:
-            raise ValueError(f"'length' must be odd (got {length})")
+        length = validate_integer(length, low=2)
         root_index = validate_integer(
             root_index, low=1, high=length, rule="1 <= root_index < length"
         )
@@ -93,4 +94,4 @@ class ZadoffChuSequence(abc.Sequence[np.complexfloating]):
 
 def zadoff_chu_sequence(length: int, root_index: int) -> Array1D[np.complexfloating]:
     n = np.arange(length)
-    return np.exp(-1j * np.pi * root_index * n * (n + 1) / length)
+    return np.exp(-1j * np.pi * root_index * n * (n + length % 2) / length)

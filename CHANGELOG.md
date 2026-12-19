@@ -16,6 +16,8 @@
 
 - Added methods `is_maximum_length` and `is_preferred_pair` to [LFSR sequences](https://komm.dev/ref/LFSRSequence/#is_maximum_length).
 
+- Added support for even lengths to `ZadoffChuSequence`.
+
 ### Breaking changes
 
 - Removed class method `maximum_length_sequence` from `LFSRSequence`; use a primitive feedback polynomial.

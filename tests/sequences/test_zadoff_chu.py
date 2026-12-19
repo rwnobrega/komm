@@ -43,14 +43,25 @@ def test_zadoff_chu_andrews():
         )
 
 
-@pytest.mark.parametrize("length", range(3, 40, 2))
+def test_zadoff_chu_levanon_mozeson():
+    # [LM04, p. 123], shifted by one sample
+    phases = np.array([0, 3, 8, 15, 24, 3, 16, 31, 16, 3, 24, 15, 8, 3, 0, 31])
+    x = komm.ZadoffChuSequence(16, root_index=1).sequence
+    np.testing.assert_allclose(
+        np.roll(x, -1) / x[1],
+        np.exp(-1j * np.pi * phases / 16),
+        atol=1e-12,
+    )
+
+
+@pytest.mark.parametrize("length", range(2, 40))
 def test_zadoff_chu_constant_amplitude(length):
     for q in range(1, length):
         zc = komm.ZadoffChuSequence(length, root_index=q)
         np.testing.assert_allclose(np.abs(zc.sequence), 1.0)
 
 
-@pytest.mark.parametrize("length", range(3, 40, 2))
+@pytest.mark.parametrize("length", range(2, 40))
 def test_zadoff_chu_zero_cyclic_acorr(length):
     for q in range(1, length):
         if np.gcd(q, length) != 1:
@@ -65,7 +76,7 @@ def test_zadoff_chu_zero_cyclic_acorr(length):
         )
 
 
-@pytest.mark.parametrize("length", range(3, 20, 2))
+@pytest.mark.parametrize("length", range(2, 20))
 def test_zadoff_chu_constant_cyclic_xcorr(length):
     for q1, q2 in combinations(range(1, length), 2):
         if np.gcd(abs(q1 - q2), length) != 1:
@@ -88,9 +99,8 @@ def test_zadoff_chu_repr():
 @pytest.mark.parametrize(
     "args, message",
     [
-        ((0,), "'length' must be at least 3 (got 0)"),
-        ((1,), "'length' must be at least 3 (got 1)"),
-        ((4,), "'length' must be odd (got 4)"),
+        ((0,), "'length' must be at least 2 (got 0)"),
+        ((1,), "'length' must be at least 2 (got 1)"),
         ((5, 0), "'root_index' must satisfy 1 <= root_index < length (got 0)"),
         ((5, 5), "'root_index' must satisfy 1 <= root_index < length (got 5)"),
     ],
