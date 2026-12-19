@@ -13,15 +13,14 @@ from .util import rect, tri
 @dataclass
 class RectangularPulse(abc.Pulse):
     r"""
-    Rectangular pulse. It is a [pulse](/ref/Pulse) with waveform given by
+    Rectangular pulse. For a given *relative width* $w$ satisfying $0 < w \leq 1$, it is a [pulse](/ref/Pulse) with waveform given by
     $$
         p(t) =
         \begin{cases}
             1, & 0 \leq t < w, \\\\
-            0, & \text{otherwise},
+            0, & \text{otherwise}.
         \end{cases}
     $$
-    where $w$ is the *relative width* of the pulse, which must satisfy $0 < w \leq 1$.
 
     The waveform of the rectangular pulse is depicted below for $w = 1$, and for $w = 0.5$.
 

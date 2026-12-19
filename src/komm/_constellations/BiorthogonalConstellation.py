@@ -12,14 +12,14 @@ from ..types import Array1D, Array2D
 
 class BiorthogonalConstellation(abc.Constellation[np.floating]):
     r"""
-    Biorthogonal constellation. It is a real $(M/2)$-dimensional [constellation](/ref/Constellation) of order $M$ (which must be even) obtained from the $M/2$ symbols of an [orthogonal constellation](/ref/OrthogonalConstellation) together with their negatives. The $i$-th symbol is given by
+    Biorthogonal constellation. It is a real $(M/2)$-dimensional [constellation](/ref/Constellation) of order $M$ (which must be even) obtained from the $M/2$ symbols of an [orthogonal constellation](/ref/OrthogonalConstellation) together with their negatives. For a given *amplitude* $A$, the $i$-th symbol is given by
     $$
         \mathbf{x}_i = \begin{cases}
             A \mathbf{e}_i, & i \in [0 : M/2), \\\\
             -A \mathbf{e}\_{i - M/2}, & i \in [M/2 : M),
         \end{cases}
     $$
-    where $A$ is the *amplitude*, and $\mathbf{e}_i$ is the $i$-th standard basis vector of $\mathbb{R}^{M/2}$. For more details, see <cite>PS08, Sec. 3.2–4</cite>.
+    where $\mathbf{e}_i$ is the $i$-th standard basis vector of $\mathbb{R}^{M/2}$. For more details, see <cite>PS08, Sec. 3.2–4</cite>.
 
     Parameters:
         order: The order $M$ of the constellation. Must be a positive even integer.

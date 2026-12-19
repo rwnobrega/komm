@@ -11,11 +11,11 @@ from ..types import Array1D
 
 class UniformQuantizer(abc.ScalarQuantizer):
     r"""
-    Uniform scalar quantizer. It is a [scalar quantizer](/ref/ScalarQuantizer) in which the separation between levels is a constant $\Delta$, called the *quantization step*, and the thresholds are the mid-point between adjacent levels. More precisely, the levels are given by
+    Uniform scalar quantizer. It is a [scalar quantizer](/ref/ScalarQuantizer) in which the separation between levels is a constant $\Delta$, called the *quantization step*, and the thresholds are the mid-point between adjacent levels. More precisely, for a given number of levels $L$ and *offset* $\theta \in \mathbb{R}$ (normalized by $\Delta$), the levels are given by
     $$
         y_i = (i - (L - 1)/2 + \theta) \Delta, \qquad i \in [0 : L),
     $$
-    where $\theta \in \mathbb{R}$ is an arbitrary *offset* (normalized by $\Delta$), and the finite thresholds are given by
+    and the finite thresholds are given by
     $$
         \lambda_i = \frac{y_{i-1} + y_i}{2}, \qquad i \in [1 : L).
     $$

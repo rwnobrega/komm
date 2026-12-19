@@ -12,11 +12,11 @@ from ..types import Array1D, Array2D
 
 class SimplexConstellation(abc.Constellation[np.floating]):
     r"""
-    Simplex constellation. It is a real $M$-dimensional [constellation](/ref/Constellation) of order $M$ obtained from an [orthogonal constellation](/ref/OrthogonalConstellation) by subtracting from each symbol the mean of all the symbols. The $i$-th symbol is given by
+    Simplex constellation. It is a real $M$-dimensional [constellation](/ref/Constellation) of order $M$ obtained from an [orthogonal constellation](/ref/OrthogonalConstellation) by subtracting from each symbol the mean of all the symbols. For a given *base amplitude* $A$, the $i$-th symbol is given by
     $$
         \mathbf{x}_i = A \left( \mathbf{e}_i - \frac{1}{M} \mathbf{1} \right), \quad i \in [0 : M),
     $$
-    where $A$ is the *base amplitude*, and $\mathbf{e}_i$ is the $i$-th standard basis vector of $\mathbb{R}^M$. The symbols are equidistant, equicorrelated, and lie in an $(M-1)$-dimensional subspace. The simplex constellation achieves the same minimum distance as the orthogonal constellation, but with smaller energy. For more details, see <cite>PS08, Sec. 3.2–4</cite>.
+    where $\mathbf{e}_i$ is the $i$-th standard basis vector of $\mathbb{R}^M$. The symbols are equidistant, equicorrelated, and lie in an $(M-1)$-dimensional subspace. The simplex constellation achieves the same minimum distance as the orthogonal constellation, but with smaller energy. For more details, see <cite>PS08, Sec. 3.2–4</cite>.
 
     Parameters:
         order: The order $M$ of the constellation. Must satisfy $M \geq 2$.

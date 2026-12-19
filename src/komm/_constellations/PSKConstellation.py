@@ -12,11 +12,10 @@ from ..types import Array1D, Array2D
 
 class PSKConstellation(abc.Constellation[np.complexfloating]):
     r"""
-    Phase-shift keying (PSK) constellation. It is a complex one-dimensional [constellation](/ref/Constellation) in which the symbols are *uniformly arranged* in a circle. More precisely, the $i$-th symbol is given by
+    Phase-shift keying (PSK) constellation. It is a complex one-dimensional [constellation](/ref/Constellation) in which the symbols are *uniformly arranged* in a circle. More precisely, for a given *order* $M$, *amplitude* $A$, and *phase offset* $\phi$, the $i$-th symbol is given by
     $$
-        x_i = A \exp \left( \mathrm{j} \frac{2 \pi i}{M} \right) \exp(\mathrm{j} 2 \pi \phi), \quad i \in [0 : M),
+        x_i = A \exp \left( \mathrm{j} \frac{2 \pi i}{M} \right) \exp(\mathrm{j} 2 \pi \phi), \quad i \in [0 : M).
     $$
-    where $M$ is the *order*, $A$ is the *amplitude*, and $\phi$ is the *phase offset* of the constellation.
 
     Parameters:
         order: The order $M$ of the constellation. Must satisfy $M \geq 2$.

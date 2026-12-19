@@ -12,11 +12,11 @@ from ..types import Array1D
 @dataclass
 class GaussianPulse(abc.Pulse):
     r"""
-    Gaussian pulse. It is a [pulse](/ref/Pulse) with spectrum given by
+    Gaussian pulse. For a given *half-power bandwidth* $B > 0$, it is a [pulse](/ref/Pulse) with spectrum given by
     $$
         \hat{p}(f) = \frac{1}{\sqrt{2 \pi} \bar{B}} \mathrm{e}^{-\frac{1}{2} (f / \bar{B})^2},
     $$
-    where the $\bar{B} = B / \sqrt{\ln 2}$, and $B$ is the _half-power bandwidth_ of the filter.
+    where $\bar{B} = B / \sqrt{\ln 2}$.
 
     The waveform of the Gaussian pulse is depicted below for $B = 0.5$, and for $B = 1$.
 

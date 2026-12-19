@@ -12,11 +12,11 @@ from ..types import Array1D, Array2D
 
 class OrthogonalConstellation(abc.Constellation[np.floating]):
     r"""
-    Orthogonal constellation. It is a real $M$-dimensional [constellation](/ref/Constellation) of order $M$ whose symbols are mutually orthogonal and have the same energy. The $i$-th symbol is given by
+    Orthogonal constellation. It is a real $M$-dimensional [constellation](/ref/Constellation) of order $M$ whose symbols are mutually orthogonal and have the same energy. For a given *amplitude* $A$, the $i$-th symbol is given by
     $$
         \mathbf{x}_i = A \mathbf{e}_i, \quad i \in [0 : M),
     $$
-    where $A$ is the *amplitude*, and $\mathbf{e}_i$ is the $i$-th standard basis vector of $\mathbb{R}^M$. For more details, see <cite>PS08, Sec. 3.2–4</cite>.
+    where $\mathbf{e}_i$ is the $i$-th standard basis vector of $\mathbb{R}^M$. For more details, see <cite>PS08, Sec. 3.2–4</cite>.
 
     Parameters:
         order: The order $M$ of the constellation. Must satisfy $M \geq 2$.

@@ -17,11 +17,11 @@ def sampling_rate_compress(
     axis: int = -1,
 ) -> npt.NDArray[Any]:
     r"""
-    Performs sampling rate compression (downsampling). For a given input $x[n]$, the output is
+    Performs sampling rate compression (downsampling). For a given input $x[n]$, *compression factor* $M$, and *offset* $\Delta \in [0 : M)$, the output is
     $$
-    y[n] = x[n M + \Delta],
+    y[n] = x[n M + \Delta].
     $$
-    where $M$ is the *compression factor* and $\Delta \in [0 : M)$ is the *offset* for the first selected element. In words, the compressor extracts every $M$-th element starting from the offset $\Delta$ along the specified axis. For more details, see <cite>OS99, Sec. 4.6.1</cite>.
+    In words, the compressor extracts every $M$-th element starting from the offset $\Delta$ along the specified axis. For more details, see <cite>OS99, Sec. 4.6.1</cite>.
 
     Parameters:
         input: The input array $x[n]$ to be compressed.
@@ -75,14 +75,14 @@ def sampling_rate_expand(
     axis: int = -1,
 ) -> npt.NDArray[Any]:
     r"""
-    Performs sampling rate expansion (upsampling). For a given input $x[n]$, the output is
+    Performs sampling rate expansion (upsampling). For a given input $x[n]$, *expansion factor* $L$, and *offset* $\Delta \in [0 : L)$, the output is
     $$
     y[n] = \begin{cases}
-    x[n \operatorname{div} L] & \text{if } n \bmod L = \Delta, \\\\
-    0,       & \text{otherwise}
+    x[n \operatorname{div} L], & \text{if } n \bmod L = \Delta, \\\\
+    0,       & \text{otherwise}.
     \end{cases}
     $$
-    where $L$ is the *expansion factor* and $\Delta \in [0 : L)$ is the *offset* for the first output element. In words, the expander inserts $L-1$ zeros between each element of the input array along the specified axis, starting from the offset $\Delta$. For more details, see <cite>OS99, Sec. 4.6.2</cite>.
+    In words, the expander inserts $L-1$ zeros between each element of the input array along the specified axis, starting from the offset $\Delta$. For more details, see <cite>OS99, Sec. 4.6.2</cite>.
 
     Parameters:
         input: The input array $x[n]$ to be expanded.
