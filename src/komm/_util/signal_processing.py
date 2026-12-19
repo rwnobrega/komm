@@ -26,7 +26,7 @@ def sampling_rate_compress(
     Parameters:
         input: The input array $x[n]$ to be compressed.
         factor: The compression factor $M$. Must be a positive integer.
-        offset: The offset $\Delta$. Must satisfy $\Delta \in [0 : M)$.
+        offset: The offset $\Delta$. Must satisfy $\Delta \in [0 : M)$. The default value is `0`.
         axis: The axis along which to extract elements. The default value is the last axis.
 
     Returns:
@@ -87,7 +87,7 @@ def sampling_rate_expand(
     Parameters:
         input: The input array $x[n]$ to be expanded.
         factor: The expansion factor $L$. Must be a positive integer.
-        offset: The offset $\Delta$. Must satisfy $\Delta \in [0 : L)$.
+        offset: The offset $\Delta$. Must satisfy $\Delta \in [0 : L)$. The default value is `0`.
         axis: The axis along which to insert zeros. The default value is the last axis.
 
     Returns:
@@ -139,7 +139,7 @@ def convolve(
 
         axis: The axis along which the convolution is applied in the multidimensional input. The default value is the last axis.
 
-        mode: Convolution mode (same as `numpy.convolve`).
+        mode: Convolution mode (same as `numpy.convolve`). The default value is `'full'`.
 
     Examples:
         >>> komm.convolve([1, 1], [1, 1])
