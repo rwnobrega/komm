@@ -52,6 +52,16 @@ class ZadoffChuSequence(abc.Sequence[np.complexfloating]):
         """
         return zadoff_chu_sequence(self._length, self.root_index)
 
+    @cached_property
+    def length(self) -> int:
+        r"""
+        Examples:
+            >>> zadoff_chu = komm.ZadoffChuSequence(5, root_index=1)
+            >>> zadoff_chu.length
+            5
+        """
+        return self._length
+
     def cyclic_autocorrelation(
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
     ) -> Array1D[np.complexfloating | np.floating]:

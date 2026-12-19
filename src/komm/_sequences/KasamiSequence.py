@@ -59,6 +59,19 @@ class KasamiSequence(abc.BinarySequence):
         u, w = self.lfsr.bits, self._w.bits
         return u ^ np.roll(np.resize(w, u.size), self.shift)
 
+    @cached_property
+    def length(self) -> int:
+        r"""
+        For Kasami sequences, it is given by $L = 2^m - 1$.
+
+        Examples:
+            >>> lfsr = komm.LFSRSequence(0b10011)
+            >>> kasami = komm.KasamiSequence(lfsr, shift=0)
+            >>> kasami.length
+            15
+        """
+        return self.lfsr.length
+
     def cyclic_autocorrelation(
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
     ) -> Array1D[np.integer | np.floating]:

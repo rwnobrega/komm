@@ -65,6 +65,20 @@ class GoldSequence(abc.BinarySequence):
         """
         return self.lfsr1.bits ^ np.roll(self.lfsr2.bits, self.shift)
 
+    @cached_property
+    def length(self) -> int:
+        r"""
+        For Gold sequences, it is given by $L = 2^m - 1$, where $m$ is the degree of the LFSR sequences.
+
+        Examples:
+            >>> lfsr1 = komm.LFSRSequence(0b100101)
+            >>> lfsr2 = komm.LFSRSequence(0b111101)
+            >>> gold = komm.GoldSequence(lfsr1, lfsr2, shift=0)
+            >>> gold.length
+            31
+        """
+        return self.lfsr1.length
+
     def cyclic_autocorrelation(
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
     ) -> Array1D[np.integer | np.floating]:

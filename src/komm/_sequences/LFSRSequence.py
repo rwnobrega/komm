@@ -18,7 +18,7 @@ class LFSRSequence(abc.BinarySequence):
 
     The start state of the machine is specified by the so-called *start state polynomial*. More specifically, the coefficient of $X^i$ in the start state polynomial is equal to the initial value of bit $i$ of the LFSR.
 
-    The output of the LFSR is periodic, and this class takes exactly one period. Its length $L$ is at most $2^m - 1$, with equality if and only if $p(X)$ is primitive, in which case the sequence is a [maximum-length sequence](./#is_maximum_length). Otherwise, $L$ may also depend on the start state. For more details, see <cite>Gol67, Ch. III, Sec. 2</cite> and [Wikipedia: Linear-feedback shift register](https://en.wikipedia.org/wiki/Linear-feedback_shift_register).
+    The output of the LFSR is periodic, and this class takes exactly one period. The sequence is a [maximum-length sequence](./#is_maximum_length) if and only if $p(X)$ is primitive. For more details, see <cite>Gol67, Ch. III, Sec. 2</cite> and [Wikipedia: Linear-feedback shift register](https://en.wikipedia.org/wiki/Linear-feedback_shift_register).
 
     Parameters:
         feedback_polynomial: The feedback polynomial $p(X)$ of the LFSR, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must have degree $m \geq 1$ and constant term $1$.
@@ -82,6 +82,26 @@ class LFSRSequence(abc.BinarySequence):
             array([0, 1, 1])
         """
         return lfsr_sequence(self.feedback_polynomial, self.start_state_polynomial)
+
+    @cached_property
+    def length(self) -> int:
+        r"""
+        For LFSR sequences, it is at most $2^m - 1$, with equality for [maximum-length sequences](./#is_maximum_length). Otherwise, it may also depend on the start state.
+
+        Examples:
+            >>> lfsr = komm.LFSRSequence(0b100101)
+            >>> lfsr.length
+            31
+
+            >>> lfsr = komm.LFSRSequence(0b10101)  # Not primitive
+            >>> lfsr.length
+            6
+
+            >>> lfsr = komm.LFSRSequence(0b10101, start_state_polynomial=0b110)
+            >>> lfsr.length
+            3
+        """
+        return super().length
 
     def cyclic_autocorrelation(
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False

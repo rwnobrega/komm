@@ -142,6 +142,16 @@ class WalshHadamardSequence(abc.BinarySequence):
         """
         return super().sequence
 
+    @cached_property
+    def length(self) -> int:
+        r"""
+        Examples:
+            >>> walsh_hadamard = komm.WalshHadamardSequence(8, index=6)
+            >>> walsh_hadamard.length
+            8
+        """
+        return self._length
+
     def cyclic_cross_correlation(
         self,
         other: abc.Sequence[Any],

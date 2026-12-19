@@ -42,6 +42,16 @@ class BarkerSequence(abc.BinarySequence):
         """
         return barker_sequence(self._length)
 
+    @cached_property
+    def length(self) -> int:
+        r"""
+        Examples:
+            >>> barker = komm.BarkerSequence(length=13)
+            >>> barker.length
+            13
+        """
+        return self._length
+
     def autocorrelation(
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
     ) -> Array1D[np.integer | np.floating]:
