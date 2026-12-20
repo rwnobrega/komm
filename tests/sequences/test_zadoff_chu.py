@@ -62,6 +62,23 @@ def test_zadoff_chu_constant_amplitude(length):
 
 
 @pytest.mark.parametrize("length", range(2, 40))
+def test_zadoff_chu_acorr_magnitude(length):
+    shifts = np.arange(1, length)
+    for q in range(1, length):
+        if np.gcd(q, length) != 1:
+            continue
+        zc = komm.ZadoffChuSequence(length, root_index=q)
+        np.testing.assert_allclose(
+            np.abs(zc.autocorrelation(shifts)),
+            np.abs(
+                np.sin(np.pi * q * shifts**2 / length)
+                / np.sin(np.pi * q * shifts / length)
+            ),
+            atol=1e-10,
+        )
+
+
+@pytest.mark.parametrize("length", range(2, 40))
 def test_zadoff_chu_zero_cyclic_acorr(length):
     for q in range(1, length):
         if np.gcd(q, length) != 1:

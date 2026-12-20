@@ -62,6 +62,22 @@ class ZadoffChuSequence(abc.Sequence[np.complexfloating]):
         """
         return self._length
 
+    def autocorrelation(
+        self, shifts: npt.ArrayLike | None = None, normalized: bool = False
+    ) -> Array1D[np.complexfloating | np.floating]:
+        r"""
+        For Zadoff–Chu sequences with $q$ coprime to $L$, it satisfies
+        $$
+            |R[\ell]| = \left| \frac{\sin(\pi q \ell^2 / L)}{\sin(\pi q \ell / L)} \right|, \quad 0 < |\ell| < L.
+        $$
+
+        Examples:
+            >>> zadoff_chu = komm.ZadoffChuSequence(5, root_index=1)
+            >>> np.abs(zadoff_chu.autocorrelation()).round(6)
+            array([5.      , 1.      , 0.618034, 0.618034, 1.      ])
+        """
+        return super().autocorrelation(shifts, normalized)
+
     def cyclic_autocorrelation(
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
     ) -> Array1D[np.complexfloating | np.floating]:
