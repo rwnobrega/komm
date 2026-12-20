@@ -145,4 +145,10 @@ class ReflectedRectangularLabeling(abc.Labeling):
         return super().bits_to_indices(bits)
 
     def marginalize(self, metrics: npt.ArrayLike) -> npt.NDArray[np.floating]:
+        r"""
+        Examples:
+            >>> labeling = komm.ReflectedRectangularLabeling(4)
+            >>> labeling.marginalize([0.05] * 13 + [0.25, 0.05, 0.05])
+            array([-0.40546511,  0.40546511,  0.40546511, -0.40546511])
+        """
         return super().marginalize(metrics)

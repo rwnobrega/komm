@@ -36,14 +36,42 @@ class DiscreteMemorylessChannel(abc.DiscreteMemorylessChannel):
 
     @cached_property
     def input_cardinality(self) -> int:
+        r"""
+        Examples:
+            >>> dmc = komm.DiscreteMemorylessChannel([
+            ...     [0.9, 0.05, 0.05],
+            ...     [0.0, 0.5, 0.5],
+            ... ])
+            >>> dmc.input_cardinality
+            2
+        """
         return self.transition_matrix.shape[0]
 
     @cached_property
     def output_cardinality(self) -> int:
+        r"""
+        Examples:
+            >>> dmc = komm.DiscreteMemorylessChannel([
+            ...     [0.9, 0.05, 0.05],
+            ...     [0.0, 0.5, 0.5],
+            ... ])
+            >>> dmc.output_cardinality
+            3
+        """
         return self.transition_matrix.shape[1]
 
     @cached_property
     def transition_matrix(self) -> Array2D[np.floating]:
+        r"""
+        Examples:
+            >>> dmc = komm.DiscreteMemorylessChannel([
+            ...     [0.9, 0.05, 0.05],
+            ...     [0.0, 0.5, 0.5],
+            ... ])
+            >>> dmc.transition_matrix
+            array([[0.9 , 0.05, 0.05],
+                   [0.  , 0.5 , 0.5 ]])
+        """
         return self._transition_matrix
 
     def mutual_information(

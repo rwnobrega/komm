@@ -22,42 +22,6 @@ class ProductLabeling(abc.Labeling):
         *labelings: The labelings to be combined. At least one labeling is required.
 
         repeat: Number of times to repeat the full sequence of labelings. Must be a positive integer. Has the same semantics as `itertools.product`. The default value is `1`.
-
-    Examples:
-        >>> labeling1 = komm.Labeling([[0, 0], [1, 1], [1, 0], [0, 1]])
-        >>> labeling2 = komm.Labeling([[1], [0]])
-        >>> labeling = komm.ProductLabeling(labeling1, labeling2)
-        >>> labeling.matrix
-        array([[0, 0, 1],
-               [0, 0, 0],
-               [1, 1, 1],
-               [1, 1, 0],
-               [1, 0, 1],
-               [1, 0, 0],
-               [0, 1, 1],
-               [0, 1, 0]])
-
-        >>> labeling = komm.ProductLabeling(
-        ...     komm.Labeling([[1, 0], [1, 1], [0, 1], [0, 0]]),
-        ...     repeat=2,
-        ... )
-        >>> labeling.matrix
-        array([[1, 0, 1, 0],
-               [1, 0, 1, 1],
-               [1, 0, 0, 1],
-               [1, 0, 0, 0],
-               [1, 1, 1, 0],
-               [1, 1, 1, 1],
-               [1, 1, 0, 1],
-               [1, 1, 0, 0],
-               [0, 1, 1, 0],
-               [0, 1, 1, 1],
-               [0, 1, 0, 1],
-               [0, 1, 0, 0],
-               [0, 0, 1, 0],
-               [0, 0, 1, 1],
-               [0, 0, 0, 1],
-               [0, 0, 0, 0]])
     """
 
     def __init__(self, *labelings: abc.Labeling, repeat: int = 1) -> None:
@@ -126,6 +90,43 @@ class ProductLabeling(abc.Labeling):
     @property
     @cache
     def matrix(self) -> Array2D[np.integer]:
+        r"""
+        Examples:
+            >>> labeling1 = komm.Labeling([[0, 0], [1, 1], [1, 0], [0, 1]])
+            >>> labeling2 = komm.Labeling([[1], [0]])
+            >>> labeling = komm.ProductLabeling(labeling1, labeling2)
+            >>> labeling.matrix
+            array([[0, 0, 1],
+                   [0, 0, 0],
+                   [1, 1, 1],
+                   [1, 1, 0],
+                   [1, 0, 1],
+                   [1, 0, 0],
+                   [0, 1, 1],
+                   [0, 1, 0]])
+
+            >>> labeling = komm.ProductLabeling(
+            ...     komm.Labeling([[1, 0], [1, 1], [0, 1], [0, 0]]),
+            ...     repeat=2,
+            ... )
+            >>> labeling.matrix
+            array([[1, 0, 1, 0],
+                   [1, 0, 1, 1],
+                   [1, 0, 0, 1],
+                   [1, 0, 0, 0],
+                   [1, 1, 1, 0],
+                   [1, 1, 1, 1],
+                   [1, 1, 0, 1],
+                   [1, 1, 0, 0],
+                   [0, 1, 1, 0],
+                   [0, 1, 1, 1],
+                   [0, 1, 0, 1],
+                   [0, 1, 0, 0],
+                   [0, 0, 1, 0],
+                   [0, 0, 1, 1],
+                   [0, 0, 0, 1],
+                   [0, 0, 0, 0]])
+        """
         matrices = [lab.matrix for lab in self._labelings]
         rows = [np.hstack(comb) for comb in product(*matrices)]
         return np.vstack(rows)
@@ -202,5 +203,13 @@ class ProductLabeling(abc.Labeling):
         return super().bits_to_indices(bits)
 
     def marginalize(self, metrics: npt.ArrayLike) -> npt.NDArray[np.floating]:
-        r""" """
+        r"""
+        Examples:
+            >>> labeling = komm.ProductLabeling.from_matrices(
+            ...     [[0, 0], [1, 1], [1, 0], [0, 1]],
+            ...     [[1], [0]],
+            ... )
+            >>> labeling.marginalize([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.3])
+            array([ 0.40546511, -0.40546511,  0.40546511])
+        """
         return super().marginalize(metrics)
