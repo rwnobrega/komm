@@ -60,6 +60,17 @@ class KasamiSequence(abc.BinarySequence):
         return u ^ np.roll(np.resize(w, u.size), self.shift)
 
     @cached_property
+    def sequence(self) -> Array1D[np.integer]:
+        r"""
+        Examples:
+            >>> lfsr = komm.LFSRSequence(0b10011)
+            >>> kasami = komm.KasamiSequence(lfsr, shift=0)
+            >>> kasami.sequence
+            array([ 1, -1, -1, -1,  1,  1, -1, -1,  1,  1,  1,  1,  1, -1,  1])
+        """
+        return super().sequence
+
+    @cached_property
     def length(self) -> int:
         r"""
         For Kasami sequences, it is given by $L = 2^m - 1$.

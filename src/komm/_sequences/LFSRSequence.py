@@ -84,6 +84,17 @@ class LFSRSequence(abc.BinarySequence):
         return lfsr_sequence(self.feedback_polynomial, self.start_state_polynomial)
 
     @cached_property
+    def sequence(self) -> Array1D[np.integer]:
+        r"""
+        Examples:
+            >>> lfsr = komm.LFSRSequence(0b100101)
+            >>> lfsr.sequence
+            array([ 1,  1,  1,  1, -1,  1, -1,  1, -1, -1, -1,  1, -1, -1,  1,  1,  1,
+                   -1, -1, -1, -1, -1,  1,  1, -1, -1,  1, -1,  1,  1, -1])
+        """
+        return super().sequence
+
+    @cached_property
     def length(self) -> int:
         r"""
         For LFSR sequences, it is at most $2^m - 1$, with equality for [maximum-length sequences](./#is_maximum_length). Otherwise, it may also depend on the start state.

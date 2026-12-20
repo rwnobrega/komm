@@ -43,6 +43,16 @@ class BarkerSequence(abc.BinarySequence):
         return barker_sequence(self._length)
 
     @cached_property
+    def sequence(self) -> Array1D[np.integer]:
+        r"""
+        Examples:
+            >>> barker = komm.BarkerSequence(length=13)
+            >>> barker.sequence
+            array([ 1,  1,  1,  1,  1, -1, -1,  1,  1, -1,  1, -1,  1])
+        """
+        return super().sequence
+
+    @cached_property
     def length(self) -> int:
         r"""
         Examples:
