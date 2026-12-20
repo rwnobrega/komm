@@ -18,6 +18,23 @@ def get_data(toc):
         path = Path(inspect.getsourcefile(obj)).relative_to(src_dir)
         return f"{src_url}/{path.as_posix()}#L{start}-L{start + len(lines) - 1}"
 
+    def _get_members(cls):
+        if cls is object:
+            return []
+        members = [name for name in vars(cls) if not name.startswith("_")]
+        index = 0
+        for name in _get_members(cls.__base__):  # Keep base class order
+            if name not in members:
+                members.insert(index, name)
+            index = members.index(name) + 1
+        return members
+
+    def _get_options(obj):
+        options = obj._doc_options() if hasattr(obj, "_doc_options") else {}
+        if options.get("inherited_members"):
+            options = {**options, "members": _get_members(obj)}
+        return options
+
     def _get_object_data(obj):
         try:
             summary = obj.__doc__.split(".")[0].strip() + "."
@@ -28,7 +45,7 @@ def get_data(toc):
             "summary": summary,
             "qualname": f"{obj.__module__}.{obj.__qualname__}",
             "source_url": _get_source_url(obj),
-            "options": obj._doc_options() if hasattr(obj, "_doc_options") else None,
+            "options": _get_options(obj),
         }
 
     def _get_objects_data(objects):
