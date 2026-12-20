@@ -69,6 +69,28 @@ def test_low_rate_convolutional_code_lin_costello(degree, g_row, free_distance, 
         np.testing.assert_equal(code.encode(input), code1.encode(input))
 
 
+@pytest.mark.parametrize(
+    "g_row, free_distance",
+    [
+        ([0b1], 1),
+        ([0b0, 0b1], 1),
+        ([0b1, 0b1], 2),
+        ([0b1, 0b0, 0b1, 0b1], 3),
+    ],
+)
+def test_low_rate_convolutional_code_memoryless(g_row, free_distance, rng):
+    code = komm.LowRateConvolutionalCode(g_row)
+    assert code.degree == 0
+    assert code.finite_state_machine().num_states == 1
+    assert code.free_distance() == free_distance
+
+    # Test against general class
+    code1 = komm.ConvolutionalCode([g_row])
+    for _ in range(100):
+        input = rng.integers(0, 2, size=50)
+        np.testing.assert_equal(code.encode(input), code1.encode(input))
+
+
 @pytest.mark.parametrize("g_row", [[0], [0, 0], [0, 0, 0]])
 def test_low_rate_convolutional_code_zero_g_row(g_row):
     with pytest.raises(ValueError, match="'g_row' must have a nonzero entry"):
