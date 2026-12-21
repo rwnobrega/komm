@@ -72,6 +72,13 @@ def test_bch_minimum_distance(mu, delta):
     assert code.minimum_distance() >= delta
 
 
+@pytest.mark.parametrize("mu", range(2, 5))
+def test_bch_hamming_equivalence(mu):
+    bch = komm.Codebook(komm.BCHCode(mu, 3).codewords())
+    hamming = komm.Codebook(komm.HammingCode(mu).codewords())
+    assert komm.Codebook.is_equivalent(bch, hamming)
+
+
 def test_bch_syndrome():
     # [LC04, Example 6.4]
     code = komm.BCHCode(mu=4, delta=5)

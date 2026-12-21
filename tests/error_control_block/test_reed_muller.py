@@ -44,6 +44,20 @@ def test_reed_muller_code_weight_distribution(mu):
         assert distribution == code2.codeword_weight_distribution()
 
 
+@pytest.mark.parametrize("mu", range(2, 7))
+def test_reed_muller_simplex_equivalence(mu):
+    reed_muller = komm.Codebook(komm.ReedMullerCode(mu, 1).codewords())
+    simplex = komm.Codebook(komm.SimplexCode(mu, lengthened=True).codewords())
+    assert komm.Codebook.is_equivalent(reed_muller, simplex)
+
+
+@pytest.mark.parametrize("mu", range(2, 5))
+def test_reed_muller_hamming_equivalence(mu):
+    reed_muller = komm.Codebook(komm.ReedMullerCode(mu, mu - 2).codewords())
+    hamming = komm.Codebook(komm.HammingCode(mu, extended=True).codewords())
+    assert komm.Codebook.is_equivalent(reed_muller, hamming)
+
+
 def test_reed_muller_code_4_2_GH_orthogonality():
     code = komm.ReedMullerCode(4, 2)
     np.testing.assert_equal(

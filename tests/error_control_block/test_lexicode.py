@@ -57,6 +57,23 @@ def test_lexicode_wikipedia():
             assert code.minimum_distance() == d
 
 
+@pytest.mark.parametrize(
+    "n, d, code",
+    [
+        (7, 3, komm.HammingCode(3)),
+        (8, 4, komm.HammingCode(3, extended=True)),
+        (15, 3, komm.HammingCode(4)),
+        (16, 4, komm.HammingCode(4, extended=True)),
+        (23, 7, komm.GolayCode()),
+        (24, 8, komm.GolayCode(extended=True)),
+    ],
+)
+def test_lexicode_equivalence(n, d, code):
+    code1 = komm.Codebook(komm.Lexicode(n, d).codewords())
+    code2 = komm.Codebook(code.codewords())
+    assert komm.Codebook.is_equivalent(code1, code2)
+
+
 def test_lexicode_invalid_init():
     with pytest.raises(ValueError, match=r"'d' must satisfy 1 <= d <= n \(got 4\)"):
         komm.Lexicode(3, 4)

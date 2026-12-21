@@ -254,17 +254,8 @@ def test_terminated_convolutional_golay():
     code = komm.TerminatedConvolutionalCode(convolutional_code, 3, "tail-biting")
     assert (code.length, code.dimension, code.redundancy) == (24, 12, 12)
     assert code.minimum_distance() == 8
-    # Position i of the code is position perm[i] of the Golay code
-    # fmt: off
-    perm = [
-        0, 1, 2, 3, 4, 5, 7, 21, 8, 6, 19, 14,
-        15, 17, 10, 20, 9, 22, 13, 16, 18, 12, 11, 23,
-    ]
-    # fmt: on
-    codewords = np.empty_like(code.codewords())
-    codewords[:, perm] = code.codewords()
-    golay = komm.GolayCode(extended=True)
-    assert sorted(map(tuple, codewords)) == sorted(map(tuple, golay.codewords()))
+    golay = komm.Codebook(komm.GolayCode(extended=True).codewords())
+    assert komm.Codebook.is_equivalent(komm.Codebook(code.codewords()), golay)
 
 
 @pytest.mark.parametrize(
