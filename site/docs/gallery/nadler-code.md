@@ -5,8 +5,6 @@ Nadler found by hand a binary code with $M = 32$ codewords of length $n = 12$ an
 He listed the codewords in $16$ pairs, where the two words of each pair have the same first $5$ bits and complementary last $7$ bits. The first $5$ bits run over the $16$ words of length $5$ and even weight. The last $7$ bits run over a cyclic Hamming code in the first $8$ pairs, in the order of its cyclic shifts, and over a translate of another Hamming code in the last $8$:
 
 ```pycon
->>> from itertools import product
-
 >>> import numpy as np
 >>> import komm
 
@@ -20,35 +18,36 @@ He listed the codewords in $16$ pairs, where the two words of each pair have the
 ...     "00110 1010100", "00110 0101011", "11101 0100000", "11101 1011111",
 ...     "01111 0011000", "01111 1100111", "10111 1001010", "10111 0110101",
 ... ]
->>> nadler = np.array([[int(b) for b in row if b != " "] for row in table])
+>>> words = np.array([[int(b) for b in row if b != " "] for row in table])
+>>> nadler = komm.Codebook(words)
 
 ```
 
-If the code were linear, or a linear code plus a fixed word, the sum of any three codewords would be a codeword. The sum of the first words of the first three pairs is not:
+If the code were [linear](/ref/Codebook#is_linear), or a linear code plus a fixed word, adding one of its codewords to every codeword would give a linear code. Adding the first one does not:
 
 ```pycon
->>> x = nadler[0] ^ nadler[2] ^ nadler[4]
->>> any(np.array_equal(x, v) for v in nadler)
+>>> komm.Codebook(words ^ words[0]).is_linear()
 False
 
 ```
 
-Below, entry $i$ of `codeword_distance_distribution(nadler)` is the number of codewords at distance $i$ from a codeword, averaged over the codewords: the _distance distribution_ of the code. Its first nonzero entry after entry $0$ gives the minimum distance, $5$:
+Entry $i$ of the [codeword distance distribution](/ref/Codebook#codeword_distance_distribution) of the code is the number of codewords at distance $i$ from a codeword, averaged over the codewords. Its first nonzero entry after entry $0$ gives the minimum distance, $5$:
 
 ```pycon
->>> def codeword_distance_distribution(codewords):
-...     M, n = codewords.shape
-...     distances = np.sum(codewords[:, np.newaxis] ^ codewords, axis=-1)
-...     return np.bincount(distances.ravel(), minlength=n + 1) / M
-
->>> codeword_distance_distribution(nadler)
+>>> nadler.codeword_distance_distribution()
 array([ 1.,  0.,  0.,  0.,  0., 11., 13.,  2.,  1.,  3.,  1.,  0.,  0.])
 
 ```
 
-For a nonlinear code, the entries need not be integers. Here they are, because Nadler's code is _distance invariant_: every codeword has the same number of codewords at each distance, as in any linear code.
+For a nonlinear code, the entries need not be integers. Here they are, because Nadler's code is _distance invariant_: every codeword has the same number of codewords at each distance, as in any linear code:
 
-For comparison, puncturing the first-order [Reed–Muller code](/ref/ReedMullerCode) of length $16$ at positions $1$, $2$, $4$, and $8$ (counting from $0$) gives a linear code with the same length and number of codewords, and minimum distance $4$, the largest possible. For a linear code, the distances from a codeword $v$ are the weights of $v + v'$, which runs over the whole code as $v'$ does, so the distance distribution is the [codeword weight distribution](/ref/BlockCode#codeword_weight_distribution):
+```pycon
+>>> nadler.is_distance_invariant()
+True
+
+```
+
+For comparison, puncturing the first-order [Reed–Muller code](/ref/ReedMullerCode) of length $16$ at positions $1$, $2$, $4$, and $8$ (counting from $0$) gives a linear code with the same length and number of codewords, and minimum distance $4$, the largest possible. For a linear code, the distances from a codeword $v$ are the weights of $v + v'$, which runs over the whole code as $v'$ does, so the codeword distance distribution is the [codeword weight distribution](/ref/BlockCode#codeword_weight_distribution):
 
 ```pycon
 >>> rm = komm.ReedMullerCode(mu=4, rho=1)
@@ -63,17 +62,10 @@ Over the [binary symmetric channel](/ref/BinarySymmetricChannel) with crossover 
 $$
     P_\mathrm{B} = 1 - \frac{1}{M} \sum_{r \in \mathbb{B}^n} p^{d(r)} (1 - p)^{n - d(r)} = 1 - \sum_{i=0}^n \alpha_i \, p^i (1 - p)^{n - i},
 $$
-where $d(r)$ is the distance from $r$ to the code and $\alpha_i$ is the number of words $r$ with $d(r) = i$ per codeword. Counting the $2^{12} = 4096$ possible received words gives $\alpha_0, \alpha_1, \ldots, \alpha_n$ for Nadler's code:
+where $d(r)$ is the distance from $r$ to the code and $\alpha_i$ is the number of words $r$ with $d(r) = i$ per codeword. Counting the $2^{12} = 4096$ possible received words gives the [received distance distribution](/ref/Codebook#received_distance_distribution) $\alpha_0, \alpha_1, \ldots, \alpha_n$ of Nadler's code:
 
 ```pycon
->>> def received_distance_distribution(codewords):
-...     M, n = codewords.shape
-...     received = np.array(list(product([0, 1], repeat=n)))
-...     distances = np.sum(received[:, np.newaxis] ^ codewords, axis=-1)
-...     d = np.min(distances, axis=-1)
-...     return np.bincount(d, minlength=n + 1) / M
-
->>> alpha_nadler = received_distance_distribution(nadler)
+>>> alpha_nadler = nadler.received_distance_distribution()
 >>> alpha_nadler
 array([ 1., 12., 66., 46.,  3.,  0.,  0.,  0.,  0.,  0.,  0.,  0.,  0.])
 
@@ -123,9 +115,9 @@ which is positive for all $p < 1/2$.
 Van Lint later published "a new description of the Nadler code" <cite>vL72</cite>. Up to equivalence, his code comes from Nadler's by appending a parity bit and puncturing at position $2$. It has the same parameters, but other distances between codewords, with none at distances $7$ and $10$. So it is not equivalent to Nadler's code:
 
 ```pycon
->>> parity = np.sum(nadler, axis=1, keepdims=True) % 2
->>> vanlint = np.delete(np.hstack([nadler, parity]), 2, axis=1)
->>> codeword_distance_distribution(vanlint)
+>>> parity = np.sum(words, axis=1, keepdims=True) % 2
+>>> vanlint = komm.Codebook(np.delete(np.hstack([words, parity]), 2, axis=1))
+>>> vanlint.codeword_distance_distribution()
 array([ 1.,  0.,  0.,  0.,  0., 12., 12.,  0.,  3.,  4.,  0.,  0.,  0.])
 
 ```
@@ -133,7 +125,7 @@ array([ 1.,  0.,  0.,  0.,  0., 12., 12.,  0.,  3.,  4.,  0.,  0.,  0.])
 Still, it has the same $\alpha_i$ as Nadler's code, so over the BSC the two codes have the same block error probability for every $p$:
 
 ```pycon
->>> received_distance_distribution(vanlint)
+>>> vanlint.received_distance_distribution()
 array([ 1., 12., 66., 46.,  3.,  0.,  0.,  0.,  0.,  0.,  0.,  0.,  0.])
 
 ```
