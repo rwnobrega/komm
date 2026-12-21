@@ -18,7 +18,7 @@ array([0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1])
 
 ```
 
-Take the $15$ cyclic shifts of the sequence, together with the all-zero word. Any two of these $16$ words differ in $8$ bits:
+Take the $15$ cyclic shifts of the sequence, together with the all-zero word. Any two of these $16$ words differ in $8$ bits, and together they form a [linear](/ref/Codebook#is_linear) code:
 
 ```pycon
 >>> shifts = [np.roll(mls.bits, i) for i in range(15)]
@@ -26,10 +26,12 @@ Take the $15$ cyclic shifts of the sequence, together with the all-zero word. An
 >>> distances = np.sum(words[:, np.newaxis] != words, axis=2)
 >>> np.unique(distances)
 array([0, 8])
+>>> komm.Codebook(words).is_linear()
+True
 
 ```
 
-This follows from two [properties of maximum-length sequences](mls-properties.md). By the balance, each shift has $8$ ones, so it differs from the all-zero word in $8$ bits. By the autocorrelation, which is $-1$ away from the origin, two different shifts agree in $7$ bits and differ in $8$.
+This follows from three [properties of maximum-length sequences](mls-properties.md). By the balance, each shift has $8$ ones, so it differs from the all-zero word in $8$ bits. By the autocorrelation, which is $-1$ away from the origin, two different shifts agree in $7$ bits and differ in $8$. By the shift-and-add property, the sum of two different shifts is another shift.
 
 The $16$ words are the codewords of a [cyclic code](/ref/CyclicCode). The register produces each bit from the previous ones by the recurrence $b[n] = b[n-1] \oplus b[n-4]$, given by its feedback polynomial, $X^4 + X + 1$. In a cyclic code, the check polynomial plays the same role: every codeword follows its recurrence, with the indices taken modulo $15$. So, with the same polynomial, the codewords are the sequences that the register can produce, one for each of its $16$ start states:
 
