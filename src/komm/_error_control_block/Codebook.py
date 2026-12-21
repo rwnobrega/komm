@@ -1,5 +1,5 @@
 from functools import cache, cached_property
-from math import log2
+from math import log2, prod
 
 import numpy as np
 import numpy.typing as npt
@@ -230,3 +230,117 @@ class Codebook:
             3
         """
         return int(np.flatnonzero(self.received_distance_distribution())[-1])
+
+    @staticmethod
+    def is_equivalent(code1: "Codebook", code2: "Codebook") -> bool:
+        r"""
+        Returns whether two codebooks are equivalent. Two codebooks $\mathcal{C}\_1$ and $\mathcal{C}\_2$ of length $n$ are *equivalent* if there are a permutation $\pi$ of $[0 : n)$ and a word $w \in \mathbb{B}^n$ such that
+        $$
+            \mathcal{C}\_2 = \\{ (v_{\pi(0)}, v_{\pi(1)}, \ldots, v_{\pi(n-1)}) + w : v \in \mathcal{C}\_1 \\}.
+        $$
+        Two [linear](./#is_linear) codebooks are equivalent if and only if this holds with $w = 0$. Equivalent codebooks have the same [codeword distance distribution](./#codeword_distance_distribution) and [received distance distribution](./#received_distance_distribution), but the converse does not hold.
+
+        Parameters:
+            code1: The first codebook.
+            code2: The second codebook.
+
+        Returns:
+            result: `True`, if the codebooks are equivalent; `False`, otherwise.
+
+        Examples:
+            >>> code1 = komm.Codebook([[0, 0, 0], [0, 1, 1], [1, 1, 0]])
+            >>> code2 = komm.Codebook([[0, 0, 0], [1, 0, 1], [1, 1, 0]])
+            >>> komm.Codebook.is_equivalent(code1, code2)  # Swap bits 0 and 1
+            True
+
+            >>> code1 = komm.Codebook([[0, 0, 0], [0, 1, 1], [1, 1, 0]])
+            >>> code2 = komm.Codebook([[1, 0, 0], [1, 1, 1], [0, 1, 0]])
+            >>> komm.Codebook.is_equivalent(code1, code2)  # Add [1, 0, 0]
+            True
+
+            >>> code1 = komm.Codebook([[0, 0, 0], [0, 1, 1], [1, 1, 0]])
+            >>> code2 = komm.Codebook([[0, 0, 0], [0, 1, 1], [1, 1, 1]])
+            >>> komm.Codebook.is_equivalent(code1, code2)
+            False
+        """
+        if not (code1.length == code2.length and code1.size == code2.size):
+            return False
+        words1, words2 = code1.codewords(), code2.codewords()
+        affine = Codebook(words1 ^ words1[0]).is_linear()
+        if not Codebook(words2 ^ words2[0]).is_linear() == affine:
+            return False
+        rows = np.zeros((2, code1.size), dtype=int)
+        cols = np.zeros((2, code1.length), dtype=int)
+        # An affine codebook needs a single translation
+        return any(
+            are_permuted(np.stack([words1 ^ words1[0], words2 ^ word]), rows, cols)
+            for word in (words2[:1] if affine else words2)
+        )
+
+
+# Arrays below stack the two codebooks
+
+
+def count_ones(
+    words: npt.NDArray[np.integer], labels: npt.NDArray[np.integer]
+) -> npt.NDArray[np.integer]:
+    # Ones of each row per column label
+    shape = (*words.shape[:2], int(labels.max()) + 1)
+    s, i, j = np.nonzero(words)
+    index = np.ravel_multi_index((s, i, labels[s, j]), shape)
+    return np.bincount(index, minlength=prod(shape)).reshape(shape)
+
+
+def relabel(keys: npt.NDArray[np.integer]) -> npt.NDArray[np.integer]:
+    # Same key, same label
+    _, labels = np.unique(keys.reshape(-1, keys.shape[-1]), axis=0, return_inverse=True)
+    return labels.reshape(keys.shape[:-1])
+
+
+def same_counts(labels: npt.NDArray[np.integer]) -> bool:
+    return np.array_equal(np.sort(labels[0]), np.sort(labels[1]))
+
+
+def refine(
+    words: npt.NDArray[np.integer],
+    rows: npt.NDArray[np.integer],
+    cols: npt.NDArray[np.integer],
+) -> tuple[npt.NDArray[np.integer], npt.NDArray[np.integer]] | None:
+    # Split rows and columns until stable
+    while True:
+        before = rows.max() + cols.max()
+        rows = relabel(np.dstack([rows, count_ones(words, cols)]))
+        cols = relabel(np.dstack([cols, count_ones(words.transpose(0, 2, 1), rows)]))
+        if not (same_counts(rows) and same_counts(cols)):
+            return None
+        if rows.max() + cols.max() == before:
+            return rows, cols
+
+
+def are_permuted(
+    words: npt.NDArray[np.integer],
+    rows: npt.NDArray[np.integer],
+    cols: npt.NDArray[np.integer],
+) -> bool:
+    refined = refine(words, rows, cols)
+    if refined is None:
+        return False
+    rows, cols = refined
+    # Match columns in order of label
+    perm = np.empty_like(cols[0])
+    perm[np.argsort(cols[0], kind="stable")] = np.argsort(cols[1], kind="stable")
+    if np.array_equal(
+        np.unique(words[0], axis=0), np.unique(words[1][:, perm], axis=0)
+    ):
+        return True  # Always, if labels are distinct
+    # Fix a column of the largest class
+    sizes = np.bincount(cols[0])
+    label = np.argmax(sizes)
+    cols = cols.copy()
+    cols[0, np.flatnonzero(cols[0] == label)[0]] = len(sizes)
+    for i in np.flatnonzero(cols[1] == label):
+        fixed = cols.copy()
+        fixed[1, i] = len(sizes)
+        if are_permuted(words, rows, fixed):
+            return True
+    return False

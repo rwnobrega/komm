@@ -1,3 +1,5 @@
+from itertools import permutations
+
 import numpy as np
 import pytest
 
@@ -34,6 +36,12 @@ def test_codebook_nadler():
     )
     assert code.packing_radius() == 2
     assert code.covering_radius() == 4
+    assert komm.Codebook.is_equivalent(code, komm.Codebook(codewords ^ codewords[0]))
+    extended = np.hstack([codewords, codewords.sum(axis=1, keepdims=True) % 2])
+    # Puncturing at 2 gives van Lint's code
+    for i in range(13):
+        punctured = komm.Codebook(np.delete(extended, i, axis=1))
+        assert komm.Codebook.is_equivalent(code, punctured) == (i != 2)
 
 
 @pytest.mark.parametrize(
@@ -55,6 +63,7 @@ def test_codebook_linear(linear: komm.abc.BlockCode):
     code, translate = komm.Codebook(codewords), komm.Codebook(codewords ^ word)
     assert code.is_linear()
     assert not translate.is_linear()
+    assert komm.Codebook.is_equivalent(code, translate)
     for book in [code, translate]:
         np.testing.assert_equal(book.length, linear.length)
         np.testing.assert_equal(book.size, 2**linear.dimension)
@@ -100,6 +109,96 @@ def test_codebook_definitions(rng):
         code.received_distance_distribution(),
         [closest.count(i) / M for i in range(n + 1)],
     )
+
+
+@pytest.mark.repeat(50)
+def test_codebook_is_equivalent_definition(rng):
+    n, M = 5, int(rng.integers(2, 9))
+    words = komm.int_to_bits(range(2**n), width=n).reshape(-1, n)
+    codewords1 = words[rng.choice(2**n, size=M, replace=False)]
+    codewords2 = words[rng.choice(2**n, size=M, replace=False)]
+    code1, code2 = komm.Codebook(codewords1), komm.Codebook(codewords2)
+    members = {tuple(v) for v in codewords2}
+    images = (
+        {tuple(v[list(perm)] ^ w) for v in codewords1}
+        for perm in permutations(range(n))
+        for w in words
+    )
+    assert komm.Codebook.is_equivalent(code1, code2) == any(
+        image == members for image in images
+    )
+
+    perm, word = rng.permutation(n), words[rng.integers(2**n)]
+    code3 = komm.Codebook(codewords1[rng.permutation(M)][:, perm] ^ word)
+    assert komm.Codebook.is_equivalent(code1, code3)
+
+
+def test_codebook_is_equivalent_same_distributions():
+    code1 = komm.Codebook([
+        [0, 0, 0, 0],
+        [0, 0, 1, 0],
+        [1, 0, 1, 0],
+        [1, 0, 1, 1],
+        [1, 1, 0, 1],
+    ])
+    code2 = komm.Codebook([
+        [0, 0, 0, 0],
+        [0, 1, 1, 0],
+        [0, 1, 1, 1],
+        [1, 0, 0, 0],
+        [1, 1, 0, 0],
+    ])
+    np.testing.assert_equal(
+        code1.codeword_distance_distribution(),
+        code2.codeword_distance_distribution(),
+    )
+    np.testing.assert_equal(
+        code1.received_distance_distribution(),
+        code2.received_distance_distribution(),
+    )
+    assert not komm.Codebook.is_equivalent(code1, code2)
+
+
+def test_codebook_is_equivalent_self_dual():
+    # Codes e8 + e8 and d16+: same weights
+    G = komm.HammingCode(3, extended=True).generator_matrix
+    e8e8 = komm.BlockCode(generator_matrix=np.block([[G, 0 * G], [0 * G, G]]))
+    tetrads = [np.roll([1, 1, 1, 1] + [0] * 12, 2 * i) for i in range(7)]
+    d16 = komm.BlockCode(generator_matrix=np.vstack([*tetrads, [0, 1] * 8]))
+    code1, code2 = komm.Codebook(e8e8.codewords()), komm.Codebook(d16.codewords())
+    np.testing.assert_equal(
+        code1.codeword_distance_distribution(),
+        code2.codeword_distance_distribution(),
+    )
+    assert not komm.Codebook.is_equivalent(code1, code2)
+
+
+def test_codebook_is_equivalent_reversed():
+    # The search backtracks here
+    codewords = komm.BCHCode(mu=5, delta=11).codewords()
+    code1, code2 = komm.Codebook(codewords), komm.Codebook(codewords[:, ::-1])
+    assert komm.Codebook.is_equivalent(code1, code2)
+
+
+def test_codebook_is_equivalent_long():
+    code = komm.Codebook(komm.RepetitionCode(2000).codewords())
+    assert komm.Codebook.is_equivalent(code, code)
+
+
+@pytest.mark.parametrize(
+    "codewords1, codewords2",
+    [
+        ([[0, 0], [1, 1]], [[0, 0, 0], [1, 1, 1]]),
+        ([[0, 0], [1, 1]], [[0, 0], [0, 1], [1, 1]]),
+        (
+            [[0, 0, 0], [0, 1, 1], [1, 0, 1], [1, 1, 0]],
+            [[0, 0, 0], [0, 0, 1], [0, 1, 0], [1, 0, 0]],
+        ),
+    ],
+)
+def test_codebook_is_equivalent_false(codewords1, codewords2):
+    code1, code2 = komm.Codebook(codewords1), komm.Codebook(codewords2)
+    assert not komm.Codebook.is_equivalent(code1, code2)
 
 
 @pytest.mark.parametrize(
