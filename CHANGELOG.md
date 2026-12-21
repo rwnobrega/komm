@@ -18,6 +18,8 @@
 
 - Added support for even lengths to `ZadoffChuSequence`.
 
+- Implemented [codebook](https://komm.dev/ref/Codebook), a binary code given by its codewords.
+
 ### Breaking changes
 
 - Removed class method `maximum_length_sequence` from `LFSRSequence`; use a primitive feedback polynomial.

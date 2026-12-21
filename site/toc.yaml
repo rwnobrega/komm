@@ -35,6 +35,7 @@ Error control:
     - ReedSolomonCode
     - Lexicode
     - PolarCode
+    - Codebook
   Convolutional codes:
     - ConvolutionalCode
     - LowRateConvolutionalCode

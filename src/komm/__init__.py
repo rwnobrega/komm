@@ -34,6 +34,7 @@ from ._constellations.SimplexConstellation import SimplexConstellation
 # Error control - block codes
 from ._error_control_block.BCHCode import BCHCode
 from ._error_control_block.BlockCode import BlockCode
+from ._error_control_block.Codebook import Codebook
 from ._error_control_block.CordaroWagnerCode import CordaroWagnerCode
 from ._error_control_block.CyclicCode import CyclicCode
 from ._error_control_block.GolayCode import GolayCode
@@ -178,6 +179,7 @@ __all__ = [
     # _error_control_block
     "BCHCode",
     "BlockCode",
+    "Codebook",
     "CordaroWagnerCode",
     "CyclicCode",
     "GolayCode",
