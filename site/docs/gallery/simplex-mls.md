@@ -51,13 +51,13 @@ True
 
 ```
 
-Put a $0$ in front of each codeword, and the generator matrix gets the only missing column, the zero one. Up to the order of the bits, the words are now the [Walsh–Hadamard sequences](/ref/WalshHadamardSequence) of length $16$:
+Put a $0$ in front of each codeword, and the generator matrix gets the only missing column, the zero one. Up to the order of the bits, the words are now the [Walsh–Hadamard sequences](/ref/WalshHadamardSequence) of length $16$; that is, the two codes are [equivalent](/ref/Codebook#is_equivalent):
 
 ```pycon
->>> longer = np.insert(code.codewords(), 0, 0, axis=1)
+>>> longer = komm.Codebook(np.insert(code.codewords(), 0, 0, axis=1))
 >>> sequences = [komm.WalshHadamardSequence(16, index=i) for i in range(16)]
->>> walsh = np.array([s.bits for s in sequences])
->>> sorted(longer.T.tolist()) == sorted(walsh.T.tolist())
+>>> walsh = komm.Codebook([s.bits for s in sequences])
+>>> komm.Codebook.is_equivalent(longer, walsh)
 True
 
 ```
@@ -78,7 +78,7 @@ Since the inner products determine the distances and the angles, the two sets of
 With the $0$ in front, any two words agree in $8$ bits and differ in $8$, so the points are orthogonal, and their shape is that of the [orthogonal constellation](/ref/OrthogonalConstellation) of order $16$:
 
 ```pycon
->>> points = (-1) ** longer
+>>> points = (-1) ** longer.codewords()
 >>> const = komm.OrthogonalConstellation(16)
 >>> gram = 16 * const.matrix @ const.matrix.T
 >>> np.array_equal(points @ points.T, gram)
