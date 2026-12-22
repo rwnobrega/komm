@@ -228,6 +228,13 @@ def test_finite_bifield_primitive_element_non_primitive_modulus(k, modulus):
     assert len({alpha**i for i in range(field.order - 1)}) == field.order - 1
 
 
+def test_finite_bifield_primitive_element_high_degree():
+    modulus = komm.BinaryPolynomial.from_exponents([129, 5, 0])
+    field = komm.FiniteBifield(129, modulus)
+    with pytest.raises(NotImplementedError, match="only degrees in the range"):
+        _ = field.primitive_element
+
+
 def test_finite_bifield_LC_example_2_7():
     """
     Lin--Costello, Example 2.7, p. 46.

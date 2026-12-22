@@ -239,6 +239,13 @@ def test_binary_polynomial_primitive_element():
         assert komm.BinaryPolynomial(value).is_primitive() == (value in primitive)
 
 
+def test_binary_polynomial_is_primitive_high_degree():
+    poly = komm.BinaryPolynomial.from_exponents([129, 5, 0])
+    assert poly.is_irreducible()
+    with pytest.raises(NotImplementedError, match="only degrees in the range"):
+        poly.is_primitive()
+
+
 def test_binary_polynomial_default_primitive_polynomial():
     for degree in range(1, 25):
         primitive_polynomial = default_primitive_polynomial(degree)

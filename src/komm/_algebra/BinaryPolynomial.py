@@ -277,6 +277,9 @@ class BinaryPolynomial:
         Returns:
             result: `True`, if the binary polynomial is primitive; `False`, otherwise.
 
+        Raises:
+            NotImplementedError: If the binary polynomial is irreducible and has degree greater than $128$.
+
         Examples:
             >>> komm.BinaryPolynomial(0b11011).is_primitive()
             False

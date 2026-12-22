@@ -226,6 +226,9 @@ class FiniteBifield:
 
         Of all primitive elements, this property returns the one with the smallest integer representation, which is $X$ if the modulus is primitive.
 
+        Raises:
+            NotImplementedError: If the degree $k$ is greater than $128$.
+
         Examples:
             >>> field = komm.FiniteBifield(4)
             >>> field.primitive_element
