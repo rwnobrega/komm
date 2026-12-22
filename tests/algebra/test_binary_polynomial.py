@@ -252,3 +252,40 @@ def test_binary_polynomial_default_primitive_polynomial():
         assert primitive_polynomial.degree == degree
         assert primitive_polynomial.is_irreducible()
         assert primitive_polynomial.is_primitive()
+
+
+def test_binary_polynomial_order():
+    X = komm.BinaryPolynomial(0b10)
+    for value in range(3, 1024, 2):
+        poly = komm.BinaryPolynomial(value)
+        power, n = X % poly, 1
+        while power != 1:
+            power, n = (power * X) % poly, n + 1
+        assert poly.order() == n
+
+
+def test_binary_polynomial_order_binomial():
+    for n in range(1, 101):
+        assert komm.BinaryPolynomial(2**n + 1).order() == n
+
+
+def test_binary_polynomial_order_primitive():
+    for value in range(3, 1024, 2):
+        poly = komm.BinaryPolynomial(value)
+        assert (poly.order() == 2**poly.degree - 1) == poly.is_primitive()
+
+
+def test_binary_polynomial_order_constant():
+    assert komm.BinaryPolynomial(1).order() == 1
+
+
+@pytest.mark.parametrize("value", [0b0, 0b10, 0b110])
+def test_binary_polynomial_order_invalid(value):
+    with pytest.raises(ValueError, match="must have constant term 1"):
+        komm.BinaryPolynomial(value).order()
+
+
+def test_binary_polynomial_order_high_degree():
+    poly = komm.BinaryPolynomial.from_exponents([129, 5, 0])
+    with pytest.raises(NotImplementedError, match="only degrees in the range"):
+        poly.order()

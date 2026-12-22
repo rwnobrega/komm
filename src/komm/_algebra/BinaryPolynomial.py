@@ -1,4 +1,5 @@
 from functools import reduce
+from math import lcm
 from typing import Self, SupportsInt, TypeVar
 
 import numpy as np
@@ -298,6 +299,58 @@ class BinaryPolynomial:
             if power_mod(X, order // q, self) == BinaryPolynomial(1):
                 return False
         return True
+
+    def order(self) -> int:
+        r"""
+        Returns the order of the binary polynomial. The *order* (or *period*, or *exponent*) of a binary polynomial with constant term $1$ is the smallest positive integer $n$ such that the polynomial divides $X^n + 1$.
+
+        Returns:
+            result: The order of the binary polynomial.
+
+        Raises:
+            ValueError: If the binary polynomial does not have constant term $1$.
+            NotImplementedError: If the binary polynomial has an irreducible factor of degree greater than $128$.
+
+        Examples:
+            >>> poly = komm.BinaryPolynomial(0b10011)  # Primitive
+            >>> poly.order()
+            15
+
+            >>> poly = komm.BinaryPolynomial(0b11111)  # Irreducible, not primitive
+            >>> poly.order()
+            5
+
+            >>> poly = komm.BinaryPolynomial(0b11011)  # (X + 1)^2 (X^2 + X + 1)
+            >>> poly.order()
+            6
+        """
+        if not self.value % 2 == 1:
+            raise ValueError(f"polynomial must have constant term 1 (got {self})")
+        X = BinaryPolynomial(0b10)  # The polynomial X
+        one = BinaryPolynomial(1)
+        # Degrees and maximum multiplicity of irreducible factors
+        degrees: list[int] = []
+        max_multiplicity = 1
+        rest, h, d = BinaryPolynomial(self), X, 0
+        while rest.degree > 0:
+            d += 1
+            h = (h * h) % self  # X^(2^d)
+            g = BinaryPolynomial.gcd(rest, h + X)
+            multiplicity = 0
+            while g != one:
+                rest //= g
+                g = BinaryPolynomial.gcd(rest, g)
+                multiplicity += 1
+            if multiplicity > 0:
+                degrees.append(d)
+                max_multiplicity = max(max_multiplicity, multiplicity)
+        # An odd multiple of the order
+        order = lcm(*(2**d - 1 for d in degrees))
+        order <<= (max_multiplicity - 1).bit_length()
+        for q in {q for d in degrees for q in mersenne_prime_factors(d)}:
+            while order % q == 0 and power_mod(X, order // q, self) == one:
+                order //= q
+        return order
 
     @staticmethod
     def xgcd(

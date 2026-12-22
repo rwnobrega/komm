@@ -14,6 +14,8 @@
 
 - Added method `minimal_polynomial` to [binary sequences](https://komm.dev/ref/BinarySequence/#minimal_polynomial).
 
+- Added method `order` to [binary polynomials](https://komm.dev/ref/BinaryPolynomial/#order).
+
 - Added methods `is_maximum_length` and `is_preferred_pair` to [LFSR sequences](https://komm.dev/ref/LFSRSequence/#is_maximum_length).
 
 - Added support for even lengths to `ZadoffChuSequence`.
