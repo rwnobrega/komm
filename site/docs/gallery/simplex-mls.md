@@ -18,15 +18,15 @@ array([0, 0, 0, 1, 1, 1, 1, 0, 1, 0, 1, 1, 0, 0, 1])
 
 ```
 
-Take the $15$ cyclic shifts of the sequence, together with the all-zero word. Any two of these $16$ words differ in $8$ bits, and together they form a [linear](/ref/Codebook#is_linear) code:
+Take the $15$ cyclic shifts of the sequence, together with the all-zero word. Any two of these $16$ words differ in $8$ bits, so entry $8$ of the [codeword distance distribution](/ref/Codebook#codeword_distance_distribution) is $15$. Together, they form a [linear](/ref/Codebook#is_linear) code:
 
 ```pycon
 >>> shifts = [np.roll(mls.bits, i) for i in range(15)]
->>> words = np.array([np.zeros(15, dtype=int), *shifts])
->>> distances = np.sum(words[:, np.newaxis] != words, axis=2)
->>> np.unique(distances)
-array([0, 8])
->>> komm.Codebook(words).is_linear()
+>>> code = komm.Codebook([np.zeros(15, dtype=int), *shifts])
+>>> code.codeword_distance_distribution()
+array([ 1.,  0.,  0.,  0.,  0.,  0.,  0.,  0., 15.,  0.,  0.,  0.,  0.,
+        0.,  0.,  0.])
+>>> code.is_linear()
 True
 
 ```
@@ -36,22 +36,24 @@ This follows from three [properties of maximum-length sequences](mls-properties.
 The $16$ words are the codewords of a [cyclic code](/ref/CyclicCode). The register produces each bit from the previous ones by the recurrence $b[n] = b[n-1] \oplus b[n-4]$, given by its feedback polynomial, $X^4 + X + 1$. In a cyclic code, the check polynomial plays the same role: every codeword follows its recurrence, with the indices taken modulo $15$. So, with the same polynomial, the codewords are the sequences that the register can produce, one for each of its $16$ start states:
 
 ```pycon
->>> code = komm.CyclicCode(length=15, check_polynomial=0b10011)
->>> sorted(code.codewords().tolist()) == sorted(words.tolist())
+>>> cyclic = komm.CyclicCode(length=15, check_polynomial=0b10011)
+>>> sorted(cyclic.codewords().tolist()) == sorted(code.codewords().tolist())
 True
 
 ```
 
-This is the simplex code with $\mu = 4$, also called the _maximum-length code_ <cite>LC04, Sec. 8.3.1</cite>, up to the order of the bits. Any four consecutive shifts form a generator matrix, whose columns are windows of four bits of the sequence. By the window property, they are all the nonzero columns, once each, as in the definition of the simplex code:
+Up to the order of the bits, this is the simplex code with $\mu = 4$, also called the _maximum-length code_ <cite>LC04, Sec. 8.3.1</cite>; that is, the two codes are [equivalent](/ref/Codebook#is_equivalent):
 
 ```pycon
->>> simplex = komm.SimplexCode(4)
->>> sorted(words[1:5].T.tolist()) == sorted(simplex.generator_matrix.T.tolist())
+>>> simplex = komm.Codebook(komm.SimplexCode(4).codewords())
+>>> komm.Codebook.is_equivalent(code, simplex)
 True
 
 ```
 
-Put a $0$ in front of each codeword, and the generator matrix gets the only missing column, the zero one. Up to the order of the bits, the words are now the [Walsh–Hadamard sequences](/ref/WalshHadamardSequence) of length $16$; that is, the two codes are [equivalent](/ref/Codebook#is_equivalent):
+Indeed, any four consecutive shifts form a generator matrix, whose columns are windows of four bits of the sequence. By the window property, they are all the nonzero columns, once each, as in the definition of the simplex code.
+
+Put a $0$ in front of each codeword, and the generator matrix gets the only missing column, the zero one. Up to the order of the bits, the words are now the [Walsh–Hadamard sequences](/ref/WalshHadamardSequence) of length $16$:
 
 ```pycon
 >>> longer = komm.Codebook(np.insert(code.codewords(), 0, 0, axis=1))
