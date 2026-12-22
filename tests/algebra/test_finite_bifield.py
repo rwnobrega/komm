@@ -284,6 +284,10 @@ def test_finite_bifield_string_representation():
     assert repr(field1) == "FiniteBifield(4)"
     field2 = komm.FiniteBifield(4, 0b11001)  # Custom modulus
     assert repr(field2) == "FiniteBifield(4, modulus=0b11001)"
+    field3 = komm.FiniteBifield(24)  # Last default modulus
+    assert repr(field3) == "FiniteBifield(24)"
+    field4 = komm.FiniteBifield(25, 0b10000000000000000000001001)  # No default modulus
+    assert repr(field4) == "FiniteBifield(25, modulus=0b10000000000000000000001001)"
 
 
 def test_finite_bifield_element_string_representation():

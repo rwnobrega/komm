@@ -191,7 +191,7 @@ class FiniteBifield:
         return self.degree == other.degree and self.modulus == other.modulus
 
     def __repr__(self) -> str:
-        if self.modulus.value == default_primitive_polynomial(self.degree):
+        if self.degree <= 24 and self == FiniteBifield(self.degree):
             args = f"{self.degree}"
         else:
             args = f"{self.degree}, modulus={self.modulus}"
