@@ -81,7 +81,9 @@ class LFSRSequence(abc.BinarySequence):
             >>> lfsr.bits
             array([0, 1, 1])
         """
-        return lfsr_sequence(self.feedback_polynomial, self.start_state_polynomial)
+        return lfsr_sequence(
+            self.feedback_polynomial, self.start_state_polynomial, self.length
+        )
 
     @cached_property
     def sequence(self) -> Array1D[np.integer]:
@@ -97,7 +99,10 @@ class LFSRSequence(abc.BinarySequence):
     @cached_property
     def length(self) -> int:
         r"""
-        For LFSR sequences, it is at most $2^m - 1$, with equality for [maximum-length sequences](./#is_maximum_length). Otherwise, it may also depend on the start state.
+        For LFSR sequences, it is equal to the [order](/ref/BinaryPolynomial/#order) of the [minimal polynomial](./#minimal_polynomial). It is at most $2^m - 1$, with equality for [maximum-length sequences](./#is_maximum_length). Otherwise, it may also depend on the start state.
+
+        Raises:
+            NotImplementedError: If the minimal polynomial has an irreducible factor of degree greater than $128$.
 
         Examples:
             >>> lfsr = komm.LFSRSequence(0b100101)
@@ -112,7 +117,7 @@ class LFSRSequence(abc.BinarySequence):
             >>> lfsr.length
             3
         """
-        return super().length
+        return self.minimal_polynomial().order()
 
     def cyclic_autocorrelation(
         self, shifts: npt.ArrayLike | None = None, normalized: bool = False
@@ -147,9 +152,12 @@ class LFSRSequence(abc.BinarySequence):
             >>> lfsr.minimal_polynomial()
             BinaryPolynomial(0b111)
         """
-        if self.is_maximum_length():
-            return self.feedback_polynomial
-        return super().minimal_polynomial()
+        # Generating function of the bits: g(X) / p(X)
+        p = self.feedback_polynomial
+        m = p.degree
+        state = self.start_state_polynomial.reciprocal(width=m)
+        g = (p * state) % BinaryPolynomial(1 << m)
+        return p // BinaryPolynomial.gcd(p, g)
 
     def is_maximum_length(self) -> bool:
         r"""
@@ -213,11 +221,11 @@ class LFSRSequence(abc.BinarySequence):
 def lfsr_sequence(
     feedback_polynomial: BinaryPolynomial,
     start_state_polynomial: BinaryPolynomial,
+    length: int,
 ) -> Array1D[np.integer]:
     m = feedback_polynomial.degree
     taps = (feedback_polynomial + BinaryPolynomial(1)).exponents()
-    length = 2**m - 1 + m
-    sequence = np.empty(length, dtype=int)
+    sequence = np.empty(max(length, m), dtype=int)
     sequence[:m] = start_state_polynomial.coefficients(width=m)[::-1]
     # Since p(X)^2 = p(X^2), tap positions can be doubled
     k, s = m, 1
@@ -227,6 +235,4 @@ def lfsr_sequence(
         stop = min(k + taps[0] * s, length)
         sequence[k:stop] = sum(sequence[k - s * i : stop - s * i] for i in taps) % 2
         k = stop
-    data = sequence.astype(np.uint8).tobytes()
-    period = data.index(data[:m], 1)
-    return sequence[:period]
+    return sequence[:length]

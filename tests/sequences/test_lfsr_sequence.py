@@ -33,10 +33,23 @@ def test_lfsr_sequence():
         ((0b10101,), 6),
         ((0b10101, 0b110), 3),
         ((0b11101101001,), 31),  # Product of 0b100101 and 0b111101
+        ((2**40 + 1,), 40),
+        ((0x104C11DB7,), 2**32 - 1),  # CRC-32
     ],
 )
 def test_lfsr_sequence_length(args, length):
     assert komm.LFSRSequence(*args).length == length
+
+
+def test_lfsr_sequence_length_high_degree():
+    lfsr = komm.LFSRSequence(komm.BinaryPolynomial.from_exponents([129, 5, 0]))
+    with pytest.raises(NotImplementedError, match="only degrees in the range"):
+        _ = lfsr.length
+
+
+def test_lfsr_sequence_short_period():
+    x = komm.LFSRSequence(2**40 + 1).bits
+    np.testing.assert_equal(x, [0] * 39 + [1])
 
 
 @pytest.mark.parametrize("degree", range(1, 6))
