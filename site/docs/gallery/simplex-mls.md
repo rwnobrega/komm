@@ -45,8 +45,7 @@ True
 Up to the order of the bits, this is the simplex code with $\mu = 4$, also called the _maximum-length code_ <cite>LC04, Sec. 8.3.1</cite>; that is, the two codes are [equivalent](/ref/Codebook#is_equivalent):
 
 ```pycon
->>> simplex = komm.Codebook(komm.SimplexCode(4).codewords())
->>> komm.Codebook.is_equivalent(code, simplex)
+>>> komm.Codebook.is_equivalent(code, komm.SimplexCode(4))
 True
 
 ```
