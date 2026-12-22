@@ -69,9 +69,7 @@ def test_lexicode_wikipedia():
     ],
 )
 def test_lexicode_equivalence(n, d, code):
-    code1 = komm.Codebook(komm.Lexicode(n, d).codewords())
-    code2 = komm.Codebook(code.codewords())
-    assert komm.Codebook.is_equivalent(code1, code2)
+    assert komm.Codebook.is_equivalent(komm.Lexicode(n, d), code)
 
 
 def test_lexicode_invalid_init():

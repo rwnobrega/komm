@@ -46,15 +46,15 @@ def test_reed_muller_code_weight_distribution(mu):
 
 @pytest.mark.parametrize("mu", range(2, 7))
 def test_reed_muller_simplex_equivalence(mu):
-    reed_muller = komm.Codebook(komm.ReedMullerCode(mu, 1).codewords())
-    simplex = komm.Codebook(komm.SimplexCode(mu, lengthened=True).codewords())
+    reed_muller = komm.ReedMullerCode(mu, 1)
+    simplex = komm.SimplexCode(mu, lengthened=True)
     assert komm.Codebook.is_equivalent(reed_muller, simplex)
 
 
 @pytest.mark.parametrize("mu", range(2, 5))
 def test_reed_muller_hamming_equivalence(mu):
-    reed_muller = komm.Codebook(komm.ReedMullerCode(mu, mu - 2).codewords())
-    hamming = komm.Codebook(komm.HammingCode(mu, extended=True).codewords())
+    reed_muller = komm.ReedMullerCode(mu, mu - 2)
+    hamming = komm.HammingCode(mu, extended=True)
     assert komm.Codebook.is_equivalent(reed_muller, hamming)
 
 

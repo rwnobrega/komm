@@ -254,8 +254,7 @@ def test_terminated_convolutional_golay():
     code = komm.TerminatedConvolutionalCode(convolutional_code, 3, "tail-biting")
     assert (code.length, code.dimension, code.redundancy) == (24, 12, 12)
     assert code.minimum_distance() == 8
-    golay = komm.Codebook(komm.GolayCode(extended=True).codewords())
-    assert komm.Codebook.is_equivalent(komm.Codebook(code.codewords()), golay)
+    assert komm.Codebook.is_equivalent(code, komm.GolayCode(extended=True))
 
 
 @pytest.mark.parametrize(

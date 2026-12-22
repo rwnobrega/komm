@@ -4,6 +4,7 @@ from math import log2, prod
 import numpy as np
 import numpy.typing as npt
 
+from .. import abc
 from .._util.matrices import rank
 from .._util.progress import tqdm_iter
 from .._util.validators import validate_binary_array
@@ -232,7 +233,9 @@ class Codebook:
         return int(np.flatnonzero(self.received_distance_distribution())[-1])
 
     @staticmethod
-    def is_equivalent(code1: "Codebook", code2: "Codebook") -> bool:
+    def is_equivalent(
+        code1: "Codebook | abc.BlockCode", code2: "Codebook | abc.BlockCode"
+    ) -> bool:
         r"""
         Returns whether two codebooks are equivalent. Two codebooks $\mathcal{C}\_1$ and $\mathcal{C}\_2$ of length $n$ are *equivalent* if there are a permutation $\pi$ of $[0 : n)$ and a word $w \in \mathbb{B}^n$ such that
         $$
@@ -240,9 +243,11 @@ class Codebook:
         $$
         Two [linear](./#is_linear) codebooks are equivalent if and only if this holds with $w = 0$. Equivalent codebooks have the same [codeword distance distribution](./#codeword_distance_distribution) and [received distance distribution](./#received_distance_distribution), but the converse does not hold.
 
+        This method also accepts [block codes](/ref/BlockCode), taken as their sets of codewords.
+
         Parameters:
-            code1: The first codebook.
-            code2: The second codebook.
+            code1: The first codebook or block code.
+            code2: The second codebook or block code.
 
         Returns:
             result: `True`, if the codebooks are equivalent; `False`, otherwise.
@@ -262,15 +267,20 @@ class Codebook:
             >>> code2 = komm.Codebook([[0, 0, 0], [0, 1, 1], [1, 1, 1]])
             >>> komm.Codebook.is_equivalent(code1, code2)
             False
+
+            >>> code1, code2 = komm.HammingCode(3), komm.BCHCode(3, 3)
+            >>> komm.Codebook.is_equivalent(code1, code2)
+            True
         """
-        if not (code1.length == code2.length and code1.size == code2.size):
-            return False
         words1, words2 = code1.codewords(), code2.codewords()
-        affine = Codebook(words1 ^ words1[0]).is_linear()
-        if not Codebook(words2 ^ words2[0]).is_linear() == affine:
+        if not words1.shape == words2.shape:
             return False
-        rows = np.zeros((2, code1.size), dtype=int)
-        cols = np.zeros((2, code1.length), dtype=int)
+        M, n = words1.shape
+        affine = 2 ** rank(words1 ^ words1[0]) == M
+        if not (2 ** rank(words2 ^ words2[0]) == M) == affine:
+            return False
+        rows = np.zeros((2, M), dtype=int)
+        cols = np.zeros((2, n), dtype=int)
         # An affine codebook needs a single translation
         return any(
             are_permuted(np.stack([words1 ^ words1[0], words2 ^ word]), rows, cols)

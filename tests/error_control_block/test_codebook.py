@@ -63,7 +63,7 @@ def test_codebook_linear(linear: komm.abc.BlockCode):
     code, translate = komm.Codebook(codewords), komm.Codebook(codewords ^ word)
     assert code.is_linear()
     assert not translate.is_linear()
-    assert komm.Codebook.is_equivalent(code, translate)
+    assert komm.Codebook.is_equivalent(linear, translate)
     for book in [code, translate]:
         np.testing.assert_equal(book.length, linear.length)
         np.testing.assert_equal(book.size, 2**linear.dimension)
@@ -180,8 +180,14 @@ def test_codebook_is_equivalent_reversed():
     assert komm.Codebook.is_equivalent(code1, code2)
 
 
-def test_codebook_is_equivalent_long():
-    code = komm.Codebook(komm.RepetitionCode(2000).codewords())
+@pytest.mark.parametrize(
+    "code",
+    [
+        komm.RepetitionCode(2000),
+        komm.SingleParityCheckCode(1),  # Only the zero word
+    ],
+)
+def test_codebook_is_equivalent_extreme(code):
     assert komm.Codebook.is_equivalent(code, code)
 
 
