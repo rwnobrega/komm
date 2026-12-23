@@ -67,6 +67,44 @@ def test_crc_cyclic_code(generator_polynomial, n, rng):
     np.testing.assert_equal(crc.check(r), np.fliplr(code.check(np.fliplr(r))))
 
 
+generator_polynomials = [0b11, 0b1011, 0b11111, 0b110101, 0x107]
+words = komm.int_to_bits(range(1, 2**12), width=12).reshape(-1, 12)
+
+
+def detects_all(crc, errors):
+    return np.all(np.any(crc.check(errors), axis=1))
+
+
+@pytest.mark.parametrize("generator_polynomial", generator_polynomials)
+def test_crc_error_bursts(generator_polynomial):
+    crc = komm.CyclicRedundancyCheck(generator_polynomial)
+    m = crc.redundancy
+    lengths = 12 - np.argmax(words, axis=1) - np.argmax(words[:, ::-1], axis=1)
+    assert detects_all(crc, words[lengths <= m])
+    assert not detects_all(crc, words[lengths <= m + 1])
+
+
+@pytest.mark.parametrize("generator_polynomial", generator_polynomials)
+def test_crc_double_errors(generator_polynomial):
+    crc = komm.CyclicRedundancyCheck(generator_polynomial)
+    order = crc.generator_polynomial.order()
+
+    def double_errors(n):
+        i, j = np.triu_indices(n, k=1)
+        return np.eye(n, dtype=int)[i] + np.eye(n, dtype=int)[j]
+
+    assert detects_all(crc, double_errors(order))
+    assert not detects_all(crc, double_errors(order + 1))
+
+
+@pytest.mark.parametrize("generator_polynomial", generator_polynomials)
+def test_crc_odd_weight_errors(generator_polynomial):
+    crc = komm.CyclicRedundancyCheck(generator_polynomial)
+    errors = words[np.sum(words, axis=1) % 2 == 1]
+    is_multiple = crc.generator_polynomial % komm.BinaryPolynomial(0b11) == 0
+    assert detects_all(crc, errors) == is_multiple
+
+
 @pytest.mark.parametrize(
     "generator_polynomial, message",
     [
