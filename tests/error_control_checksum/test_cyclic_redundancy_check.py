@@ -1,0 +1,106 @@
+from re import escape
+
+import numpy as np
+import pytest
+
+import komm
+
+
+def test_crc_wikipedia():
+    # [https://en.wikipedia.org/wiki/Cyclic_redundancy_check]
+    crc = komm.CyclicRedundancyCheck(0b1011)
+    u = [1, 1, 0, 1, 0, 0, 1, 1, 1, 0, 1, 1, 0, 0]
+    np.testing.assert_equal(crc.encode(u), [*u, 1, 0, 0])
+
+
+@pytest.mark.parametrize(
+    "generator_polynomial, bit_order, value",
+    [
+        (0x107, "MSB-first", 0xF4),  # CRC-8/SMBUS
+        (0x18005, "LSB-first", 0xBB3D),  # CRC-16/ARC
+        (0x11021, "LSB-first", 0x2189),  # CRC-16/KERMIT
+        (0x11021, "MSB-first", 0x31C3),  # CRC-16/XMODEM
+        (0x1864CFB, "MSB-first", 0xCDE703),  # CRC-24/LTE-A
+        (0x1800063, "MSB-first", 0x23EF52),  # CRC-24/LTE-B
+        (0x4308C0111011401440411, "LSB-first", 0x9EA83F625023801FD612),  # CRC-82/DARC
+    ],
+)
+def test_crc_catalogue(generator_polynomial, bit_order, value):
+    # [https://reveng.sourceforge.io/crc-catalogue/all.htm]
+    crc = komm.CyclicRedundancyCheck(generator_polynomial)
+    u = komm.int_to_bits(list(b"123456789"), width=8, bit_order=bit_order)
+    b = komm.to_binary(value, crc.redundancy, bit_order)
+    np.testing.assert_equal(crc.encode(u), [*u, *b])
+
+
+@pytest.mark.parametrize("k", [0, 1, 7, 100])
+@pytest.mark.parametrize(
+    "generator_polynomial",
+    [0b11, 0b1011, 0b11111, 0x107, 0x11021, 0x104C11DB7],
+)
+def test_crc_definition(generator_polynomial, k, rng):
+    crc = komm.CyclicRedundancyCheck(generator_polynomial)
+    g, m = crc.generator_polynomial, crc.redundancy
+
+    def remainder(word):
+        poly = komm.BinaryPolynomial.from_coefficients(word[::-1])
+        return (poly % g).coefficients(width=m)[::-1]
+
+    u = rng.integers(0, 2, (3, 4, k))
+    v = crc.encode(u)
+    np.testing.assert_equal(v[..., :k], u)
+    np.testing.assert_equal(crc.check(v), np.zeros((3, 4, m)))
+    r = rng.integers(0, 2, (3, 4, k + m))
+    np.testing.assert_equal(crc.check(r), np.apply_along_axis(remainder, -1, r))
+
+
+@pytest.mark.parametrize(
+    "generator_polynomial, n",
+    [(0b11, 8), (0b1011, 7), (0b11111, 5), (0b110101, 15), (0b10100110111, 15)],
+)
+def test_crc_cyclic_code(generator_polynomial, n, rng):
+    crc = komm.CyclicRedundancyCheck(generator_polynomial)
+    code = komm.CyclicCode(n, generator_polynomial)
+    u = rng.integers(0, 2, (100, code.dimension))
+    r = rng.integers(0, 2, (100, code.length))
+    np.testing.assert_equal(crc.encode(u), np.fliplr(code.encode(np.fliplr(u))))
+    np.testing.assert_equal(crc.check(r), np.fliplr(code.check(np.fliplr(r))))
+
+
+@pytest.mark.parametrize(
+    "generator_polynomial, message",
+    [
+        (0b0, "'generator_polynomial' must have degree at least 1 (got 0b0)"),
+        (0b1, "'generator_polynomial' must have degree at least 1 (got 0b1)"),
+        (0b1010, "'generator_polynomial' must have constant term 1 (got 0b1010)"),
+    ],
+)
+def test_crc_invalid_generator_polynomial(generator_polynomial, message):
+    with pytest.raises(ValueError, match=escape(message)):
+        komm.CyclicRedundancyCheck(generator_polynomial)
+
+
+@pytest.mark.parametrize("method", ["encode", "check"])
+def test_crc_invalid_input(method):
+    crc = komm.CyclicRedundancyCheck(0b1011)
+    with pytest.raises(ValueError, match="elements of 'input' must be 0 or 1"):
+        getattr(crc, method)([0, 1, 2])
+
+
+@pytest.mark.parametrize("method", ["encode", "check"])
+def test_crc_input_not_integer(method):
+    crc = komm.CyclicRedundancyCheck(0b1011)
+    with pytest.raises(TypeError, match="'input' must contain only integers"):
+        getattr(crc, method)([0.0, 1.0, 1.0])
+
+
+def test_crc_check_short_input():
+    crc = komm.CyclicRedundancyCheck(0b1011)
+    message = "last dimension of 'input' must be at least 3 (got 2)"
+    with pytest.raises(ValueError, match=escape(message)):
+        crc.check([0, 1])
+
+
+def test_crc_repr():
+    crc = komm.CyclicRedundancyCheck(0b1011)
+    assert repr(crc) == "CyclicRedundancyCheck(generator_polynomial=0b1011)"

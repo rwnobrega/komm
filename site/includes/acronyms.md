@@ -9,6 +9,7 @@
 *[BSC]: binary symmetric channel
 *[C/A]: coarse/acquisition
 *[cdf]: cumulative distribution function
+*[CRC]: cyclic redundancy check
 *[DMC]: discrete memoryless channel
 *[DMS]: discrete memoryless source
 *[FIR]: finite impulse response

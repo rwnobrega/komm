@@ -1,6 +1,116 @@
+from functools import cached_property
+
+import numpy as np
+import numpy.typing as npt
+
+from .._algebra.BinaryPolynomial import BinaryPolynomial
+from .._util.validators import validate_binary_array
+
+
 class CyclicRedundancyCheck:
     r"""
-    Cyclic redundancy check (CRC) [Not implemented yet].
+    Cyclic redundancy check (CRC). It is an error-detecting code that appends $m$ parity bits to a message of any length $k$. It is characterized by its *generator polynomial* $g(X)$, a [binary polynomial](/ref/BinaryPolynomial) of degree $m$. The polynomial of the parity bits is given by
+    $$
+        b(X) = X^m u(X) \bmod g(X),
+    $$
+    where $u(X)$ is the polynomial of the message. Hence, the polynomial of the codeword, $v(X) = X^m u(X) + b(X)$, is a multiple of $g(X)$.
+
+    In these polynomials, the first bit of the word is the coefficient of the highest degree term. For example, the message `[1, 1, 0, 1]` corresponds to $u(X) = X^3 + X^2 + 1$. This is the usual order for CRCs, and the opposite of that for [cyclic codes](/ref/CyclicCode).
+
+    A CRC detects all error bursts of length up to $m$. If the codeword length $n = k + m$ is at most the [order](/ref/BinaryPolynomial/#order) of $g(X)$, it detects all double errors. If $g(X)$ is a multiple of $X + 1$, it detects all errors of odd weight. For more details, see <cite>LC04, Sec. 5.10</cite> and [EC Zoo: Cyclic redundancy check code](https://errorcorrectionzoo.org/c/crc).
+
+    Notes:
+        - For $g(X) = X + 1$ it reduces to the [single parity-check code](/ref/SingleParityCheckCode).
+        - For a fixed $k$ it is equivalent to a shortened [cyclic code](/ref/CyclicCode).
+
+    Parameters:
+        generator_polynomial: The generator polynomial $g(X)$ of the CRC, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must have degree $m \geq 1$ and constant term $1$.
     """
 
-    pass
+    def __init__(self, generator_polynomial: BinaryPolynomial | int) -> None:
+        self.generator_polynomial = BinaryPolynomial(generator_polynomial)
+        if not self.generator_polynomial.degree >= 1:
+            raise ValueError(
+                "'generator_polynomial' must have degree at least 1"
+                f" (got {self.generator_polynomial})"
+            )
+        if not self.generator_polynomial.value % 2 == 1:
+            raise ValueError(
+                "'generator_polynomial' must have constant term 1"
+                f" (got {self.generator_polynomial})"
+            )
+
+    def __repr__(self) -> str:
+        args = f"generator_polynomial={self.generator_polynomial}"
+        return f"{self.__class__.__name__}({args})"
+
+    @cached_property
+    def redundancy(self) -> int:
+        r"""
+        The redundancy $m$ of the CRC. It is the number of parity bits.
+
+        Examples:
+            >>> crc = komm.CyclicRedundancyCheck(0b1011)
+            >>> crc.redundancy
+            3
+        """
+        return self.generator_polynomial.degree
+
+    def encode(self, input: npt.ArrayLike) -> npt.NDArray[np.integer]:
+        r"""
+        Applies the encoding mapping $\Enc : \mathbb{B}^k \to \mathbb{B}^{k + m}$ of the CRC. This method takes one or more messages of the same length and returns their corresponding codewords, each of which is the message followed by its parity bits.
+
+        Parameters:
+            input: The message(s). Can be either a single message of length $k$, or a multidimensional array where the last dimension is $k$.
+
+        Returns:
+            output: The codeword(s). Has the same shape as the input, with the last dimension expanded from $k$ to $k + m$.
+
+        Examples:
+            >>> crc = komm.CyclicRedundancyCheck(0b1011)
+            >>> crc.encode([1, 1, 0, 1])  # One message
+            array([1, 1, 0, 1, 0, 0, 1])
+            >>> crc.encode([[1, 1, 0, 1, 0],  # One per row
+            ...             [0, 1, 1, 0, 1]])
+            array([[1, 1, 0, 1, 0, 0, 1, 0],
+                   [0, 1, 1, 0, 1, 0, 0, 1]])
+        """
+        u = validate_binary_array(input)
+        k, m = u.shape[-1], self.redundancy
+        v = np.zeros((*u.shape[:-1], k + m), dtype=int)
+        v[..., :k] = u
+        v[..., k:] = self.check(v)
+        return v
+
+    def check(self, input: npt.ArrayLike) -> npt.NDArray[np.integer]:
+        r"""
+        Applies the check mapping $\mathrm{Chk} : \mathbb{B}^n \to \mathbb{B}^m$ of the CRC. This method takes one or more received words of the same length and returns their corresponding syndromes. The polynomial of the syndrome is given by
+        $$
+            s(X) = r(X) \bmod g(X),
+        $$
+        where $r(X)$ is the polynomial of the received word. An error is detected if and only if the syndrome is nonzero.
+
+        Parameters:
+            input: The received word(s). Can be either a single word of length $n$, or a multidimensional array where the last dimension is $n$. Must satisfy $n \geq m$.
+
+        Returns:
+            output: The syndrome(s). Has the same shape as the input, with the last dimension contracted from $n$ to $m$.
+
+        Examples:
+            >>> crc = komm.CyclicRedundancyCheck(0b1011)
+            >>> crc.check([1, 1, 0, 1, 0, 0, 1])  # No errors
+            array([0, 0, 0])
+            >>> crc.check([1, 1, 1, 1, 0, 0, 1])  # Third bit flipped
+            array([1, 1, 0])
+        """
+        # One row per bit
+        r = np.moveaxis(validate_binary_array(input), -1, 0).astype(int, order="C")
+        n, m = len(r), self.redundancy
+        if not n >= m:
+            raise ValueError(
+                f"last dimension of 'input' must be at least {m} (got {n})"
+            )
+        taps = m - self.generator_polynomial.exponents()
+        for i in range(n - m):  # Long division
+            r[i + taps] ^= r[i]
+        return np.moveaxis(r[n - m :], 0, -1)

@@ -18,7 +18,7 @@ $$
 $$
 in *LSB-first* and *MSB-first* order, respectively.
 
-- LSB-first is used where the position of a bit is an exponent: the coefficients of [binary polynomials](/ref/BinaryPolynomial), the cells of shift registers, and the states, inputs, and outputs of the finite-state machines of convolutional codes. This covers the finite fields and the error control codes.
+- LSB-first is used where the position of a bit is an exponent: the coefficients of [binary polynomials](/ref/BinaryPolynomial), the cells of shift registers, and the states, inputs, and outputs of the finite-state machines of convolutional codes. This covers the finite fields and the error control codes. The [cyclic redundancy check](/ref/CyclicRedundancyCheck) is an exception.
 - MSB-first is used where the bits are digits in reading order: the binary labelings, the codewords of source codes and of most integer codes, and the lexicodes. The [Fibonacci code](/ref/FibonacciCode) is an exception.
 
 The functions [`int_to_bits`](/ref/int_to_bits), [`bits_to_int`](/ref/bits_to_int), [`to_binary`](/ref/to_binary), and [`from_binary`](/ref/from_binary) are LSB-first by default, unlike Python's `bin`:

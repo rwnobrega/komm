@@ -22,6 +22,8 @@
 
 - Implemented [codebook](https://komm.dev/ref/Codebook), a binary code given by its codewords.
 
+- Implemented [cyclic redundancy check](https://komm.dev/ref/CyclicRedundancyCheck).
+
 ### Breaking changes
 
 - Removed class method `maximum_length_sequence` from `LFSRSequence`; use a primitive feedback polynomial.
