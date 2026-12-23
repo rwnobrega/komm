@@ -135,6 +135,16 @@ def test_crc_added_zeros(initial_state, final_xor, num_zeros, rng):
     assert np.any(crc.check(after)) == (final_xor != 0)
 
 
+def test_crc_5g_downlink_control(rng):
+    # [ETSI18, Sec. 7.3.2, p. 97]
+    g, rnti = 0x1B2B117, 0x4601
+    crc = komm.CyclicRedundancyCheck(g, initial_state=0x32E241, final_xor=rnti)
+    u = rng.integers(0, 2, 40)
+    v = komm.CyclicRedundancyCheck(g).encode([*[1] * 24, *u])[24:]
+    v[-16:] ^= komm.int_to_bits(rnti, width=16, bit_order="MSB-first")
+    np.testing.assert_equal(crc.encode(u), v)
+
+
 @pytest.mark.parametrize(
     "generator_polynomial, message",
     [

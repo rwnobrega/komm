@@ -1,0 +1,8 @@
+[
+  {"name": "CRC6", "used_in": "Uplink control information, 12 to 19 bits", "g": 97},
+  {"name": "CRC11", "used_in": "Uplink control information, 20 bits or more", "g": 3617},
+  {"name": "CRC16", "used_in": "Transport blocks, up to 3824 bits", "g": 69665},
+  {"name": "CRC24A", "used_in": "Transport blocks, more than 3824 bits", "g": 25578747},
+  {"name": "CRC24B", "used_in": "Code blocks", "g": 25165923},
+  {"name": "CRC24C", "used_in": "Broadcast channel, downlink control information", "g": 28487959}
+]

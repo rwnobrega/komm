@@ -10,7 +10,7 @@ The table below lists the generator polynomial $g(X)$, the initial state $I(X)$,
 
 <div class="compact" markdown>
 
-<!-- table: cyclic_redundancy_checks -->
+<!-- table: cyclic_redundancy_checks_standard -->
 
 | CRC             | Used in                  | $g(X)$        | $I(X)$       | $F(X)$       | Bit order   | Check        |
 | --------------- | ------------------------ | ------------- | ------------ | ------------ | ----------- | ------------ |
@@ -41,4 +41,27 @@ The table below lists the generator polynomial $g(X)$, the initial state $I(X)$,
 
 </div>
 
-[Download JSON](cyclic-redundancy-checks.json){ download="" }
+[Download JSON](cyclic-redundancy-checks-standard.json){ download="" }
+
+<h2 markdown id="5g">CRCs for 5G</h2>
+
+The table below lists the generator polynomials of the CRCs used in 5G. CRC6, CRC11, and CRC24C are used with [polar codes](polar-codes.md#5g-reliability), and the others with LDPC codes.
+
+In the downlink control information, the standard computes the parity bits with $24$ ones before the message, and then XORs the last $16$ parity bits with the RNTI <cite>ETSI18, Sec. 7.3.2, p. 97</cite>. This is the same as taking $I(X)$ as `0x32E241` and $F(X)$ as the RNTI. In all other cases, $I(X) = F(X) = 0$.
+
+**Source:** <cite>ETSI18, Sec. 5.1, p. 9</cite>.
+
+<!-- table: cyclic_redundancy_checks_5g -->
+
+| CRC    | Used in                                         | $g(X)$      |
+| ------ | ----------------------------------------------- | ----------- |
+| CRC6   | Uplink control information, 12 to 19 bits       | `0x61`      |
+| CRC11  | Uplink control information, 20 bits or more     | `0xE21`     |
+| CRC16  | Transport blocks, up to 3824 bits               | `0x11021`   |
+| CRC24A | Transport blocks, more than 3824 bits           | `0x1864CFB` |
+| CRC24B | Code blocks                                     | `0x1800063` |
+| CRC24C | Broadcast channel, downlink control information | `0x1B2B117` |
+
+<!-- end table -->
+
+[Download JSON](cyclic-redundancy-checks-5g.json){ download="" }

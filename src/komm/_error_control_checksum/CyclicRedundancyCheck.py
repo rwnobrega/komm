@@ -39,6 +39,7 @@ class CyclicRedundancyCheck:
     **Tables:**
 
     - [Table of standard CRCs.](/tables/cyclic-redundancy-checks/#standard)
+    - [CRCs for 5G.](/tables/cyclic-redundancy-checks/#5g)
 
     Examples:
         >>> crc32 = komm.CyclicRedundancyCheck(

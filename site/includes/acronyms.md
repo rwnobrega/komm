@@ -16,6 +16,7 @@
 *[GPS]: Global Positioning System
 *[HDD]: hard-decision decoding
 *[iid]: independent and identically distributed
+*[LDPC]: low-density parity-check
 *[LFSR]: linear-feedback shift register
 *[LSB]: least significant bit
 *[LUT]: lookup table
@@ -31,6 +32,7 @@
 *[PRN]: pseudorandom noise
 *[PSK]: phase-shift keying
 *[QAM]: quadrature amplitude modulation
+*[RNTI]: radio network temporary identifier
 *[RZ]: return-to-zero
 *[SDD]: soft-decision decoding
 *[SNR]: signal-to-noise ratio
