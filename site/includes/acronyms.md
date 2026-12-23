@@ -34,3 +34,4 @@
 *[RZ]: return-to-zero
 *[SDD]: soft-decision decoding
 *[SNR]: signal-to-noise ratio
+*[XOR]: exclusive or
