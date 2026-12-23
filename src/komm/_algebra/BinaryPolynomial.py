@@ -21,7 +21,7 @@ class BinaryPolynomial:
     The default constructor of the class expects the following:
 
     Parameters:
-        value: An integer whose binary digits represent the coefficients of the polynomial—the leftmost bit standing for the highest degree term. For example, the binary polynomial $X^4 + X^3 + X$ is represented by the integer `0b11010` = `0o32` = `26`.
+        value: A non-negative integer whose binary digits represent the coefficients of the polynomial—the leftmost bit standing for the highest degree term. For example, the binary polynomial $X^4 + X^3 + X$ is represented by the integer `0b11010` = `0o32` = `26`.
 
     Examples:
         >>> komm.BinaryPolynomial(0b11010)  # X^4 + X^3 + X
@@ -52,6 +52,10 @@ class BinaryPolynomial:
 
     def __init__(self, value: SupportsInt) -> None:
         self.value = int(value)
+        if not self.value >= 0:
+            raise ValueError(
+                f"'value' must be a non-negative integer (got {self.value})"
+            )
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}({self.value:#b})"

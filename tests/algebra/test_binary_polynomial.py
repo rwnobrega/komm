@@ -1,4 +1,5 @@
 from itertools import permutations
+from re import escape
 
 import numpy as np
 import pytest
@@ -46,6 +47,12 @@ def test_binary_polynomial_alternative_constructors():
     poly2 = komm.BinaryPolynomial.from_exponents([0, 1, 2, 4, 5, 8, 10])
     assert poly0 == poly1
     assert poly0 == poly2
+
+
+def test_binary_polynomial_invalid_value():
+    message = "'value' must be a non-negative integer (got -11)"
+    with pytest.raises(ValueError, match=escape(message)):
+        komm.BinaryPolynomial(-0b1011)
 
 
 def test_binary_polynomial_coefficients_and_exponents():
