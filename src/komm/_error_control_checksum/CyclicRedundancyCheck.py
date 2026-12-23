@@ -35,6 +35,19 @@ class CyclicRedundancyCheck:
         initial_state: The initial state $I(X)$ of the CRC, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must have degree less than $m$. The default value is `0b0`.
 
         final_xor: The final XOR $F(X)$ of the CRC, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must have degree less than $m$. The default value is `0b0`.
+
+    **Tables:**
+
+    - [Table of standard CRCs.](/tables/cyclic-redundancy-checks/#standard)
+
+    Examples:
+        >>> crc32 = komm.CyclicRedundancyCheck(
+        ...     0x104C11DB7, initial_state=0xFFFFFFFF, final_xor=0xFFFFFFFF
+        ... )
+        >>> u = komm.int_to_bits(list(b"123456789"), width=8, bit_order="LSB-first")
+        >>> v = crc32.encode(u)
+        >>> hex(komm.from_binary(v[-32:], bit_order="LSB-first"))
+        '0xcbf43926'
     """
 
     def __init__(
