@@ -33,7 +33,7 @@ True
 
 This follows from three [properties of maximum-length sequences](mls-properties.md). By the balance, each shift has $8$ ones, so it differs from the all-zero word in $8$ bits. By the autocorrelation, which is $-1$ away from the origin, two different shifts agree in $7$ bits and differ in $8$. By the shift-and-add property, the sum of two different shifts is another shift.
 
-The $16$ words are the codewords of a [cyclic code](/ref/CyclicCode). The register produces each bit from the previous ones by the recurrence $b[n] = b[n-1] \oplus b[n-4]$, given by its feedback polynomial, $X^4 + X + 1$. In a cyclic code, the check polynomial plays the same role: every codeword follows its recurrence, with the indices taken modulo $15$. So, with the same polynomial, the codewords are the sequences that the register can produce, one for each of its $16$ start states:
+The $16$ words are the codewords of a [cyclic code](/ref/CyclicCode). The register produces each bit from the previous ones by the recurrence $b[n] = b[n-1] \oplus b[n-4]$, given by its feedback polynomial, $X^4 + X + 1$. In a cyclic code, the check polynomial plays the same role: every codeword follows its recurrence, with the indices taken modulo $15$. So, with the same polynomial, the codewords are the sequences that the register can produce, one for each of its $16$ initial states:
 
 ```pycon
 >>> cyclic = komm.CyclicCode(length=15, check_polynomial=0b10011)

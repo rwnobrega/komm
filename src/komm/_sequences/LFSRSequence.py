@@ -16,14 +16,14 @@ class LFSRSequence(abc.BinarySequence):
       ![Linear-feedback shift register example.](/fig/lfsr_5_2.svg)
     </figure>
 
-    The start state of the machine is specified by the so-called *start state polynomial*. More specifically, the coefficient of $X^i$ in the start state polynomial is equal to the initial value of bit $i$ of the LFSR.
+    The *initial state* of the LFSR is also specified as a binary polynomial, in which the coefficient of $X^{i-1}$ is the initial value of bit $i$, for $i \in [1 : m]$.
 
     The output of the LFSR is periodic, and this class takes exactly one period. The sequence is a [maximum-length sequence](./#is_maximum_length) if and only if $p(X)$ is primitive. For more details, see <cite>Gol67, Ch. III, Sec. 2</cite> and [Wikipedia: Linear-feedback shift register](https://en.wikipedia.org/wiki/Linear-feedback_shift_register).
 
     Parameters:
         feedback_polynomial: The feedback polynomial $p(X)$ of the LFSR, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must have degree $m \geq 1$ and constant term $1$.
 
-        start_state_polynomial: The start state polynomial of the LFSR, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must be nonzero and have degree less than $m$. The default value is `0b1`.
+        initial_state: The initial state of the LFSR, specified either as a [binary polynomial](/ref/BinaryPolynomial) or as an integer to be converted to the former. Must be nonzero and have degree less than $m$. The default value is `0b1`.
 
     **Tables:**
 
@@ -34,10 +34,10 @@ class LFSRSequence(abc.BinarySequence):
     def __init__(
         self,
         feedback_polynomial: BinaryPolynomial | int,
-        start_state_polynomial: BinaryPolynomial | int = 0b1,
+        initial_state: BinaryPolynomial | int = 0b1,
     ) -> None:
         self.feedback_polynomial = BinaryPolynomial(feedback_polynomial)
-        self.start_state_polynomial = BinaryPolynomial(start_state_polynomial)
+        self.initial_state = BinaryPolynomial(initial_state)
         m = self.feedback_polynomial.degree
         if not m >= 1:
             raise ValueError(
@@ -49,18 +49,18 @@ class LFSRSequence(abc.BinarySequence):
                 "'feedback_polynomial' must have constant term 1"
                 f" (got {self.feedback_polynomial})"
             )
-        if not self.start_state_polynomial.value > 0:
-            raise ValueError("'start_state_polynomial' must be nonzero")
-        if not self.start_state_polynomial.degree < m:
+        if not self.initial_state.value > 0:
+            raise ValueError("'initial_state' must be nonzero")
+        if not self.initial_state.degree < m:
             raise ValueError(
-                f"'start_state_polynomial' must have degree less than {m}"
-                f" (got {self.start_state_polynomial})"
+                f"'initial_state' must have degree less than {m}"
+                f" (got {self.initial_state})"
             )
 
     def __repr__(self) -> str:
         args = (
             f"feedback_polynomial={self.feedback_polynomial}, "
-            f"start_state_polynomial={self.start_state_polynomial}"
+            f"initial_state={self.initial_state}"
         )
         return f"{self.__class__.__name__}({args})"
 
@@ -77,13 +77,11 @@ class LFSRSequence(abc.BinarySequence):
             >>> lfsr.bits
             array([0, 0, 0, 1, 0, 1])
 
-            >>> lfsr = komm.LFSRSequence(0b10101, start_state_polynomial=0b110)
+            >>> lfsr = komm.LFSRSequence(0b10101, initial_state=0b110)
             >>> lfsr.bits
             array([0, 1, 1])
         """
-        return lfsr_sequence(
-            self.feedback_polynomial, self.start_state_polynomial, self.length
-        )
+        return lfsr_sequence(self.feedback_polynomial, self.initial_state, self.length)
 
     @cached_property
     def sequence(self) -> Array1D[np.integer]:
@@ -99,7 +97,7 @@ class LFSRSequence(abc.BinarySequence):
     @cached_property
     def length(self) -> int:
         r"""
-        For LFSR sequences, it is equal to the [order](/ref/BinaryPolynomial/#order) of the [minimal polynomial](./#minimal_polynomial). It is at most $2^m - 1$, with equality for [maximum-length sequences](./#is_maximum_length). Otherwise, it may also depend on the start state.
+        For LFSR sequences, it is equal to the [order](/ref/BinaryPolynomial/#order) of the [minimal polynomial](./#minimal_polynomial). It is at most $2^m - 1$, with equality for [maximum-length sequences](./#is_maximum_length). Otherwise, it may also depend on the initial state.
 
         Raises:
             NotImplementedError: If the minimal polynomial has an irreducible factor of degree greater than $128$.
@@ -113,7 +111,7 @@ class LFSRSequence(abc.BinarySequence):
             >>> lfsr.length
             6
 
-            >>> lfsr = komm.LFSRSequence(0b10101, start_state_polynomial=0b110)
+            >>> lfsr = komm.LFSRSequence(0b10101, initial_state=0b110)
             >>> lfsr.length
             3
         """
@@ -148,14 +146,14 @@ class LFSRSequence(abc.BinarySequence):
             >>> lfsr.minimal_polynomial()
             BinaryPolynomial(0b100101)
 
-            >>> lfsr = komm.LFSRSequence(0b10101, start_state_polynomial=0b110)
+            >>> lfsr = komm.LFSRSequence(0b10101, initial_state=0b110)
             >>> lfsr.minimal_polynomial()
             BinaryPolynomial(0b111)
         """
         # Generating function of the bits: g(X) / p(X)
         p = self.feedback_polynomial
         m = p.degree
-        state = self.start_state_polynomial.reciprocal(width=m)
+        state = self.initial_state.reciprocal(width=m)
         g = (p * state) % BinaryPolynomial(1 << m)
         return p // BinaryPolynomial.gcd(p, g)
 
@@ -220,13 +218,13 @@ class LFSRSequence(abc.BinarySequence):
 
 def lfsr_sequence(
     feedback_polynomial: BinaryPolynomial,
-    start_state_polynomial: BinaryPolynomial,
+    initial_state: BinaryPolynomial,
     length: int,
 ) -> Array1D[np.integer]:
     m = feedback_polynomial.degree
     taps = (feedback_polynomial + BinaryPolynomial(1)).exponents()
     sequence = np.empty(max(length, m), dtype=int)
-    sequence[:m] = start_state_polynomial.coefficients(width=m)[::-1]
+    sequence[:m] = initial_state.coefficients(width=m)[::-1]
     # Since p(X)^2 = p(X^2), tap positions can be doubled
     k, s = m, 1
     while k < length:

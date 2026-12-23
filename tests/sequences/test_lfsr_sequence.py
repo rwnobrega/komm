@@ -55,8 +55,8 @@ def test_lfsr_sequence_short_period():
 @pytest.mark.parametrize("degree", range(1, 6))
 def test_lfsr_sequence_one_period(degree):
     feedback_polynomials = range(2**degree + 1, 2 ** (degree + 1), 2)
-    start_states = range(1, 2**degree)
-    for args in product(feedback_polynomials, start_states):
+    initial_states = range(1, 2**degree)
+    for args in product(feedback_polynomials, initial_states):
         lfsr = komm.LFSRSequence(*args)
         x = lfsr.bits
         # The recurrence holds cyclically
@@ -69,8 +69,8 @@ def test_lfsr_sequence_one_period(degree):
 @pytest.mark.parametrize("degree", range(1, 6))
 def test_lfsr_sequence_minimal_polynomial(degree):
     feedback_polynomials = range(2**degree + 1, 2 ** (degree + 1), 2)
-    start_states = range(1, 2**degree)
-    for args in product(feedback_polynomials, start_states):
+    initial_states = range(1, 2**degree)
+    for args in product(feedback_polynomials, initial_states):
         lfsr = komm.LFSRSequence(*args)
         poly = lfsr.minimal_polynomial()
         assert poly == komm.BinarySequence(lfsr.bits).minimal_polynomial()
@@ -121,7 +121,7 @@ def test_lfsr_sequence_mls_minimal_polynomial(degree):
     assert mls.minimal_polynomial() == ref.minimal_polynomial() == poly
 
 
-def test_lfsr_sequence_mls_start_state():
+def test_lfsr_sequence_mls_initial_state():
     x = komm.LFSRSequence(0b10011).bits
     shifts = {tuple(np.roll(x, i)) for i in range(15)}
     sequences = [komm.LFSRSequence(0b10011, i) for i in range(1, 16)]
@@ -188,10 +188,7 @@ def test_lfsr_sequence_no_preferred_pairs(degree):
 
 def test_lfsr_sequence_repr():
     lfsr = komm.LFSRSequence(0b10011, 0b11)
-    assert (
-        repr(lfsr)
-        == "LFSRSequence(feedback_polynomial=0b10011, start_state_polynomial=0b11)"
-    )
+    assert repr(lfsr) == "LFSRSequence(feedback_polynomial=0b10011, initial_state=0b11)"
 
 
 @pytest.mark.parametrize(
@@ -201,8 +198,8 @@ def test_lfsr_sequence_repr():
         ((0b1,), "'feedback_polynomial' must have degree at least 1 (got 0b1)"),
         ((0b10,), "'feedback_polynomial' must have constant term 1 (got 0b10)"),
         ((0b100100,), "'feedback_polynomial' must have constant term 1"),
-        ((0b100101, 0b0), "'start_state_polynomial' must be nonzero"),
-        ((0b100101, 0b100000), "'start_state_polynomial' must have degree less than 5"),
+        ((0b100101, 0b0), "'initial_state' must be nonzero"),
+        ((0b100101, 0b100000), "'initial_state' must have degree less than 5"),
     ],
 )
 def test_lfsr_sequence_invalid(args, message):

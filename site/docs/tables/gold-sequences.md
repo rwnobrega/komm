@@ -24,7 +24,7 @@ The table below lists [preferred pairs](/ref/LFSRSequence/#is_preferred_pair) of
 
 <h2 markdown id="gps">C/A codes of GPS</h2>
 
-The table below lists the C/A codes of the GPS satellites, by PRN number. Each one is the [Gold sequence](/ref/GoldSequence) with shift $k$, where the LFSR sequences have feedback polynomials `0b10000001001` and `0b11101001101`, and start state polynomial `0b1111111111`.
+The table below lists the C/A codes of the GPS satellites, by PRN number. Each one is the [Gold sequence](/ref/GoldSequence) with shift $k$, where the LFSR sequences have feedback polynomials `0b10000001001` and `0b11101001101`, and initial state `0b1111111111`.
 
 **Source:** <cite>GPS22, Table 3-Ia, pp. 6–7</cite>.
 

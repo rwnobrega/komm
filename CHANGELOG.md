@@ -34,6 +34,8 @@
 
 - Changed `BinarySequence` to be built only from its bits, with properties `bits` and `sequence` in place of `bit_sequence` and `polar_sequence`.
 
+- Renamed parameter `start_state_polynomial` of `LFSRSequence` to `initial_state`.
+
 ### Fixed
 
 - Fixed `ExhaustiveCodewordDecoder` and `TrellisCodewordDecoder`, whose ties favored the all-zero message.

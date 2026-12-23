@@ -85,7 +85,7 @@ def test_binary_sequence_minimal_polynomial_lfsr(length):
         seq = komm.BinarySequence(komm.int_to_bits(value, length))
         poly = seq.minimal_polynomial()
         start_bits = seq.bits[: poly.degree]
-        start_state = komm.BinaryPolynomial.from_coefficients(start_bits[::-1])
-        lfsr = komm.LFSRSequence(poly, start_state)
+        initial_state = komm.BinaryPolynomial.from_coefficients(start_bits[::-1])
+        lfsr = komm.LFSRSequence(poly, initial_state)
         periods = length // lfsr.length
         np.testing.assert_equal(np.tile(lfsr.sequence, periods), seq.sequence)

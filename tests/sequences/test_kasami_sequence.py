@@ -9,15 +9,15 @@ import komm
 
 
 @pytest.mark.parametrize(
-    "start_state, w",
+    "initial_state, w",
     [
         (0b1, [0, 1, 1]),
         (0b10, [0, 1, 1]),  # Every fifth bit is zero
     ],
 )
 @pytest.mark.parametrize("shift", range(3))
-def test_kasami_sequence_bits(start_state, w, shift):
-    lfsr = komm.LFSRSequence(0b10011, start_state)
+def test_kasami_sequence_bits(initial_state, w, shift):
+    lfsr = komm.LFSRSequence(0b10011, initial_state)
     kasami = komm.KasamiSequence(lfsr, shift)
     expected = [u ^ w[(i - shift) % 3] for i, u in enumerate(lfsr.bits)]
     assert kasami.bits.tolist() == expected
@@ -56,9 +56,9 @@ def test_kasami_sequence_minimal_polynomial(polynomial):
         assert factor.is_primitive()
 
 
-def test_kasami_sequence_start_states():
-    for start_state in range(1, 2**6):
-        lfsr = komm.LFSRSequence(0b1000011, start_state)
+def test_kasami_sequence_initial_states():
+    for initial_state in range(1, 2**6):
+        lfsr = komm.LFSRSequence(0b1000011, initial_state)
         kasami = komm.KasamiSequence(lfsr)
         corr = lfsr.cyclic_cross_correlation(kasami)
         assert np.unique(corr).tolist() == [-9, 7]
