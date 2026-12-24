@@ -29,6 +29,7 @@ PULSES = [
     komm.GaussianPulse(0.75),
     komm.GaussianPulse(),
     komm.Pulse.from_waveform(np.cos, support=(-np.pi / 2, np.pi / 2)),
+    komm.Pulse.from_spectrum(np.cos, bandwidth=np.pi / 2),
 ]
 
 
@@ -108,6 +109,7 @@ def test_pulses_taps():
         komm.RaisedCosinePulse(rolloff=0.25),
         komm.RaisedCosinePulse(rolloff=0.25).root(),
         komm.GaussianPulse(),
+        komm.Pulse.from_spectrum(np.cos, bandwidth=np.pi / 2),
     ],
     ids=repr,
 )

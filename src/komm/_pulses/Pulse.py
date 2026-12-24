@@ -7,7 +7,7 @@ import numpy.typing as npt
 
 from .. import abc
 from .._util.decorators import ArrayFunction
-from .._util.validators import validate_float_array
+from .._util.validators import validate_float_array, validate_positive_float
 from ..types import Array1D
 from .util import staircase_transform
 
@@ -23,6 +23,8 @@ class Pulse(abc.Pulse):
         p(t) = \int_{-\infty}^{\infty} \hat{p}(f) \mathrm{e}^{\mathrm{j} 2 \pi f t} \, df.
     $$
     Here, time is normalized by the symbol period, and frequency, by the symbol rate.
+
+    It can be constructed either [from its waveform](./#from_waveform), if time-limited, or [from its spectrum](./#from_spectrum), if band-limited.
     """
 
     _waveform: ArrayFunction[np.floating, np.floating]
@@ -32,7 +34,7 @@ class Pulse(abc.Pulse):
     _repr: str
 
     def __init__(self, *args: Any, **kwargs: Any) -> NoReturn:
-        raise TypeError("use 'from_waveform'")
+        raise TypeError("use 'from_waveform' or 'from_spectrum'")
 
     def __repr__(self) -> str:
         return self._repr
@@ -88,6 +90,58 @@ class Pulse(abc.Pulse):
         pulse._autocorrelation = r
         pulse._support = (a, b)
         pulse._repr = f"Pulse.from_waveform(waveform={waveform}, support={(a, b)})"
+        return pulse
+
+    @classmethod
+    def from_spectrum(
+        cls,
+        spectrum: Callable[[npt.NDArray[np.floating]], npt.NDArray[np.inexact]],
+        bandwidth: float,
+    ) -> Self:
+        r"""
+        Constructs a pulse from its spectrum $\hat{p}(f)$.
+
+        Parameters:
+            spectrum: The spectrum $\hat{p}(f)$ of the pulse. It is evaluated only for $0 \leq f < W$, since $\hat{p}(-f) = \hat{p}^*(f)$.
+
+            bandwidth: The bandwidth $W$ of the pulse, beyond which the spectrum is zero. Must be positive and finite.
+
+        Notes:
+            The waveform, the energy, and the autocorrelation function are those of a staircase approximation of the spectrum, with $4096$ steps in $[0, W)$.
+
+        Examples:
+            >>> pulse = komm.Pulse.from_spectrum(  # Trapezoidal spectrum
+            ...     spectrum=lambda f: np.clip((0.75 - f) / 0.5, 0, 1),
+            ...     bandwidth=0.75,
+            ... )
+            >>> pulse.waveform([0.0, 0.5, 1.0, 1.5, 2.0]).round(3) + 0.0
+            array([ 1.   ,  0.573,  0.   , -0.064,  0.   ])
+        """
+        w = validate_positive_float(bandwidth)
+        if not np.isfinite(w):
+            raise ValueError(f"'bandwidth' must be finite (got {w})")
+
+        def p_hat(f: npt.NDArray[np.floating]) -> npt.NDArray[np.complexfloating]:
+            inside = np.abs(f) < w
+            values = np.zeros(f.shape, dtype=complex)
+            values[inside] = spectrum(np.abs(f[inside]))
+            return np.where(f < 0, values.conj(), values)
+
+        step = w / NUM_STEPS
+        samples = p_hat(step * (np.arange(NUM_STEPS) + 0.5))
+
+        def p(t: npt.NDArray[np.floating]) -> npt.NDArray[np.floating]:
+            return 2 * staircase_transform(samples, 0.0, step, -t).real
+
+        def r(tau: npt.NDArray[np.floating]) -> npt.NDArray[np.floating]:
+            return 2 * staircase_transform(np.abs(samples) ** 2, 0.0, step, -tau).real
+
+        pulse = cls.__new__(cls)
+        pulse._waveform = p
+        pulse._spectrum = p_hat
+        pulse._autocorrelation = r
+        pulse._support = (-np.inf, np.inf)
+        pulse._repr = f"Pulse.from_spectrum(spectrum={spectrum}, bandwidth={w})"
         return pulse
 
     def waveform(self, t: npt.ArrayLike) -> npt.NDArray[np.floating]:

@@ -24,7 +24,7 @@
 
 - Implemented [cyclic redundancy check](https://komm.dev/ref/CyclicRedundancyCheck).
 
-- Implemented [general pulse](https://komm.dev/ref/Pulse), given by its waveform.
+- Implemented [general pulse](https://komm.dev/ref/Pulse), given by its waveform or its spectrum.
 
 ### Breaking changes
 
