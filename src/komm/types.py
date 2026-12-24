@@ -1,8 +1,4 @@
-from typing import TypeVar
-
 import numpy as np
 
-DType = TypeVar("DType", bound=np.generic)
-
-Array1D = np.ndarray[tuple[int], np.dtype[DType]]
-Array2D = np.ndarray[tuple[int, int], np.dtype[DType]]
+type Array1D[DType: np.generic] = np.ndarray[tuple[int], np.dtype[DType]]
+type Array2D[DType: np.generic] = np.ndarray[tuple[int, int], np.dtype[DType]]

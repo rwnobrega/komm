@@ -1,11 +1,8 @@
-from collections.abc import Callable
-from typing import Any, TypeVar
-
-T = TypeVar("T")
+from typing import Any
 
 
-def mkdocstrings(**options: Any) -> Callable[[type[T]], type[T]]:
-    def decorator(cls: type[T]) -> type[T]:
+def mkdocstrings(**options: Any):
+    def decorator[T](cls: type[T]) -> type[T]:
         def _doc_options(cls: type[T]) -> dict[str, Any]:
             return options
 

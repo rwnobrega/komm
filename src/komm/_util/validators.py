@@ -6,14 +6,12 @@ from functools import partial
 from itertools import islice
 from numbers import Real
 from operator import index
-from typing import Literal, SupportsIndex, TypeVar
+from typing import Literal, SupportsIndex
 
 import numpy as np
 import numpy.typing as npt
 
 from ..types import Array1D, Array2D
-
-T = TypeVar("T")
 
 
 def arg_name() -> str:
@@ -244,7 +242,7 @@ def validate_bool(value: object) -> bool:
     return bool(value)
 
 
-def validate_choice(value: T, choices: Sequence[T]) -> T:
+def validate_choice[T](value: T, choices: Sequence[T]) -> T:
     if value not in choices:
         *init, last = map(repr, choices)
         raise ValueError(f"'{arg_name()}' must be {', '.join(init)} or {last}")
