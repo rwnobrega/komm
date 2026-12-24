@@ -1,8 +1,6 @@
-from typing import Protocol, Self, TypeVar, runtime_checkable
+from typing import Protocol, Self, runtime_checkable
 
 from . import ring
-
-T = TypeVar("T", bound="DomainElement")
 
 
 @runtime_checkable
@@ -11,7 +9,7 @@ class DomainElement(ring.RingElement, Protocol):
     def __mod__(self: Self, other: Self) -> Self: ...
 
 
-def gcd(x: T, y: T) -> T:
+def gcd[T: DomainElement](x: T, y: T) -> T:
     r"""
     Greatest common divisor. Computes the greatest common divisor (gcd) of two elements in a domain using the Euclidean algorithm. For more details, see [Wikipedia: Euclidean algorithm](https://en.wikipedia.org/wiki/Euclidean_algorithm).
 
@@ -28,7 +26,7 @@ def gcd(x: T, y: T) -> T:
     return x
 
 
-def xgcd(x: T, y: T) -> tuple[T, T, T]:
+def xgcd[T: DomainElement](x: T, y: T) -> tuple[T, T, T]:
     r"""
     Extended gcd. Computes the greatest common divisor (gcd) and the Bézout coefficients of two elements in a domain using the extended Euclidean algorithm. For more details, see [Wikipedia: Extended Euclidean algorithm](https://en.wikipedia.org/wiki/Extended_Euclidean_algorithm).
 
@@ -50,7 +48,7 @@ def xgcd(x: T, y: T) -> tuple[T, T, T]:
         return d, t - s * (y // x), s
 
 
-def lcm(x: T, y: T) -> T:
+def lcm[T: DomainElement](x: T, y: T) -> T:
     r"""
     Least common multiple. Computes the least common multiple (lcm) of two elements in a domain. For more details, see [Wikipedia: Least common multiple](https://en.wikipedia.org/wiki/Least_common_multiple).
 

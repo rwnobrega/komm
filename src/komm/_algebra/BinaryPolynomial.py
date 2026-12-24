@@ -1,6 +1,6 @@
 from functools import reduce
 from math import lcm
-from typing import Self, SupportsInt, TypeVar
+from typing import Self, SupportsInt
 
 import numpy as np
 import numpy.typing as npt
@@ -10,8 +10,6 @@ from .._util.validators import validate_integer
 from ..types import Array1D
 from . import domain, ring
 from .Integers import mersenne_prime_factors, prime_factors
-
-T = TypeVar("T", bound=ring.RingElement)
 
 
 class BinaryPolynomial:
@@ -230,7 +228,7 @@ class BinaryPolynomial:
         """
         return self.__class__(from_binary(self.coefficients(width)[::-1]))
 
-    def evaluate(self, point: T) -> T:
+    def evaluate[T: ring.RingElement](self, point: T) -> T:
         r"""
         Evaluates the binary polynomial at a given point. Uses Horner's method.
 

@@ -1,12 +1,10 @@
 from collections.abc import Sequence
-from typing import Any, Protocol, Self, TypeVar, runtime_checkable
+from typing import Any, Protocol, Self, runtime_checkable
 
 import numpy as np
 import numpy.typing as npt
 
 from .._util.validators import validate_nonnegative_integer
-
-T_co = TypeVar("T_co", bound="RingElement", covariant=True)
 
 
 @runtime_checkable
@@ -21,16 +19,16 @@ class RingElement(Protocol):
 
 
 @runtime_checkable
-class Ring(Protocol[T_co]):
-    def __call__(self, value: Any) -> T_co: ...
+class Ring[T: RingElement](Protocol):
+    def __call__(self, value: Any) -> T: ...
     def __eq__(self, other: Any) -> bool: ...
     @property
-    def zero(self) -> T_co: ...
+    def zero(self) -> T: ...
     @property
-    def one(self) -> T_co: ...
+    def one(self) -> T: ...
 
 
-def power(base: T_co, exponent: int) -> T_co:
+def power[T: RingElement](base: T, exponent: int) -> T:
     r"""
     Computes $b^e$ using exponentiation by squaring. For more details, see [Wikipedia: Exponentiation by squaring](https://en.wikipedia.org/wiki/Exponentiation_by_squaring).
 
@@ -56,13 +54,13 @@ def power(base: T_co, exponent: int) -> T_co:
     return y
 
 
-def binary_horner(coefficients: npt.ArrayLike, x: T_co) -> T_co:
+def binary_horner[T: RingElement](coefficients: npt.ArrayLike, x: T) -> T:
     r"""
     Specialized Horner's method for binary polynomials. See `horner` for a more general implementation.
     """
     coefficients = np.asarray(coefficients)
-    zero: T_co = x.ambient.zero
-    one: T_co = x.ambient.one
+    zero: T = x.ambient.zero
+    one: T = x.ambient.one
     result = zero
     for coefficient in reversed(coefficients):
         result *= x
@@ -71,7 +69,7 @@ def binary_horner(coefficients: npt.ArrayLike, x: T_co) -> T_co:
     return result
 
 
-def horner(coefficients: npt.ArrayLike, x: T_co) -> T_co:
+def horner[T: RingElement](coefficients: npt.ArrayLike, x: T) -> T:
     r"""
     Evaluates a polynomial at a point using Horner's method. For more details, see [Wikipedia: Horner's method](https://en.wikipedia.org/wiki/Horner's_method).
 
@@ -83,15 +81,15 @@ def horner(coefficients: npt.ArrayLike, x: T_co) -> T_co:
         result: The result of evaluating the polynomial at point `x`
     """
     coefficients = np.asarray(coefficients)
-    zero: T_co = x.ambient.zero
-    one: T_co = x.ambient.one
+    zero: T = x.ambient.zero
+    one: T = x.ambient.one
     result = zero
     for coefficient in reversed(coefficients):
         result = result * x + coefficient * one
     return result
 
 
-def determinant(matrix: Sequence[Sequence[T_co]]) -> T_co:
+def determinant[T: RingElement](matrix: Sequence[Sequence[T]]) -> T:
     r"""
     Computes the determinant of a matrix using cofactor expansion. For more details, see [Wikipedia: Laplace expansion](https://en.wikipedia.org/wiki/Laplace_expansion).
 
@@ -106,7 +104,7 @@ def determinant(matrix: Sequence[Sequence[T_co]]) -> T_co:
         raise ValueError("'matrix' should be square")
     if n == 1:
         return matrix[0][0]
-    zero: T_co = matrix[0][0].ambient.zero
+    zero: T = matrix[0][0].ambient.zero
     det = zero
     for j in range(n):
         minor = [list(row[:j]) + list(row[j + 1 :]) for row in matrix[1:]]

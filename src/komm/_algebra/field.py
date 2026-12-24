@@ -1,8 +1,6 @@
-from typing import Protocol, Self, TypeVar, runtime_checkable
+from typing import Protocol, Self, runtime_checkable
 
 from . import ring
-
-T_co = TypeVar("T_co", bound="FieldElement", covariant=True)
 
 
 @runtime_checkable
@@ -11,7 +9,7 @@ class FieldElement(ring.RingElement, Protocol):
     def __truediv__(self: Self, other: Self) -> Self: ...
 
 
-def power(base: T_co, exponent: int) -> T_co:
+def power[T: FieldElement](base: T, exponent: int) -> T:
     r"""
     Computes $b^e$ using exponentiation by squaring. See the corresponding function in `komm._algebra.ring`.
 

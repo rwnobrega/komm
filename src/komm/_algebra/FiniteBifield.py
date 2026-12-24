@@ -1,5 +1,5 @@
 from functools import cached_property, reduce
-from typing import Generic, Self, SupportsInt, TypeVar
+from typing import Self, SupportsInt
 
 import numpy as np
 
@@ -8,10 +8,8 @@ from . import field
 from .BinaryPolynomial import BinaryPolynomial, default_primitive_polynomial
 from .Integers import mersenne_prime_factors
 
-F = TypeVar("F", bound="FiniteBifield")
 
-
-class FiniteBifieldElement(Generic[F]):
+class FiniteBifieldElement[F: FiniteBifield]:
     def __init__(self, ambient: F, value: SupportsInt) -> None:
         self.ambient = ambient
         self.value = BinaryPolynomial(value)
