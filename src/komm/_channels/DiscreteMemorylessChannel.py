@@ -80,12 +80,6 @@ class DiscreteMemorylessChannel(abc.DiscreteMemorylessChannel):
         base: float | Literal["e"] = 2.0,
     ) -> float:
         r"""
-        The mutual information is given by
-        $$
-            \mathrm{I}(X; Y) = \mathrm{H}(X) - \mathrm{H}(X \mid Y),
-        $$
-        where $\mathrm{H}(X)$ is the entropy of $X$ and $\mathrm{H}(X \mid Y)$ is the conditional entropy of $X$ given $Y$. By default, the base of the logarithm is $2$, in which case the mutual information is measured in bits. See <cite>CT06, Ch. 2</cite>.
-
         Examples:
             >>> dmc = komm.DiscreteMemorylessChannel([
             ...     [0.6, 0.3, 0.1],
@@ -103,10 +97,6 @@ class DiscreteMemorylessChannel(abc.DiscreteMemorylessChannel):
 
     def capacity(self, base: float | Literal["e"] = 2.0) -> float:
         r"""
-        The channel capacity is given by
-        $$
-            C = \max_{p_X} \mathrm{I}(X; Y).
-        $$
         This method computes the channel capacity via the Arimoto–Blahut algorithm. See <cite>CT06, Sec. 10.8</cite>.
 
         Examples:
