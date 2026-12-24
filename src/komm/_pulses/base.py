@@ -28,21 +28,31 @@ class Pulse(ABC):
     @abstractmethod
     def energy(self) -> float:
         r"""
-        Returns the energy $E$ of the pulse.
+        Returns the energy $E$ of the pulse. It is given by
+        $$
+            E = \int_{-\infty}^{\infty} p(t)^2 \, dt = \int_{-\infty}^{\infty} |\hat{p}(f)|^2 \, df.
+        $$
         """
         raise NotImplementedError
 
     @abstractmethod
     def autocorrelation(self, tau: npt.ArrayLike) -> npt.NDArray[np.floating]:
         r"""
-        Returns the autocorrelation function $R(\tau)$ of the pulse.
+        Returns the autocorrelation function $R(\tau)$ of the pulse. It is given by
+        $$
+            R(\tau) = \int_{-\infty}^{\infty} p(t) p(t - \tau) \, dt.
+        $$
         """
         raise NotImplementedError
 
     @abstractmethod
     def energy_spectral_density(self, f: npt.ArrayLike) -> npt.NDArray[np.floating]:
         r"""
-        Returns the energy spectral density $S(f)$ of the pulse.
+        Returns the energy spectral density $S(f)$ of the pulse. It is given by
+        $$
+            S(f) = |\hat{p}(f)|^2,
+        $$
+        which is the Fourier transform of $R(\tau)$.
         """
         raise NotImplementedError
 
