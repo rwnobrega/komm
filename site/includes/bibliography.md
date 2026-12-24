@@ -23,6 +23,7 @@
 *[JS72]: Frederick Jelinek and Kenneth S. Schneider. On variable-length-to-block coding. IEEE Transactions on Information Theory, 18(6):765–774, 1972.
 *[JZ15]: Rolf Johannesson and Kamil Sh. Zigangirov. Fundamentals of Convolutional Coding. Wiley-IEEE Press, 2nd edition, 2015. ISBN 978-0470276839.
 *[LC04]: Shu Lin and Daniel J. Costello Jr. Error Control Coding. Pearson Prentice Hall, 2nd edition, 2004. ISBN 978-0130426727.
+*[LH76]: Sik K. Leung-Yan-Cheong and Martin E. Hellman. Concerning a bound on undetected error probability. IEEE Transactions on Information Theory, 22(2):235–237, 1976.
 *[LM04]: Nadav Levanon and Eli Mozeson. Radar Signals. John Wiley & Sons, 2004. ISBN 978-0471473787.
 *[MacK03]: David J. C. MacKay. Information Theory, Inference, and Learning Algorithms. Cambridge University Press, 2003. ISBN 978-0521642989.
 *[McE04]: Robert J. McEliece. The Theory of Information and Coding. Cambridge University Press, 2nd edition, 2004. ISBN 978-0511606267.
