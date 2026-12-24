@@ -82,18 +82,15 @@ class BCJRDecoder(abc.CodewordDecoder[TerminatedConvolutionalCode]):
             ...     num_blocks=3,
             ...     mode="zero-termination",
             ... )
+            >>> l_values = [-0.8, -0.1, -1.0, +0.5, +1.8, -1.1, -1.6, +1.6]
 
             >>> decoder = komm.BCJRDecoder(code)
-            >>> decoder.decode_to_codeword(
-            ...     [-0.8, -0.1, -1.0, +0.5, +1.8, -1.1, -1.6, +1.6]
-            ... )
+            >>> decoder.decode_to_codeword(l_values)
             array([-0.47774884, -0.47774884, -0.61545527, -0.57490377,  1.03018771,
                    -2.07935845, -2.07935845,         inf])
 
             >>> decoder = komm.BCJRDecoder(code, output_type="hard")
-            >>> decoder.decode_to_codeword(
-            ...     [-0.8, -0.1, -1.0, +0.5, +1.8, -1.1, -1.6, +1.6]
-            ... )
+            >>> decoder.decode_to_codeword(l_values)
             array([1, 1, 1, 1, 0, 1, 1, 0])
         """
         return self._decode(input, "output", self._kept)
@@ -106,13 +103,14 @@ class BCJRDecoder(abc.CodewordDecoder[TerminatedConvolutionalCode]):
             ...     num_blocks=3,
             ...     mode="zero-termination",
             ... )
+            >>> l_values = [-0.8, -0.1, -1.0, +0.5, +1.8, -1.1, -1.6, +1.6]
 
             >>> decoder = komm.BCJRDecoder(code)
-            >>> decoder.decode([-0.8, -0.1, -1.0, +0.5, +1.8, -1.1, -1.6, +1.6])
+            >>> decoder.decode(l_values)
             array([-0.47774884, -0.61545527,  1.03018771])
 
             >>> decoder = komm.BCJRDecoder(code, output_type="hard")
-            >>> decoder.decode([-0.8, -0.1, -1.0, +0.5, +1.8, -1.1, -1.6, +1.6])
+            >>> decoder.decode(l_values)
             array([1, 1, 0])
         """
         return self._decode(input, "input", np.arange(self.code.dimension))
