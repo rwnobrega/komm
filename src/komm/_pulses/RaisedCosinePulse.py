@@ -20,7 +20,7 @@ class RaisedCosinePulse(abc.Pulse):
         \hat{p}(f) = \begin{cases}
             1, & |f| \leq f_1, \\\\[1ex]
             \dfrac{1}{2} \left( 1 + \cos \left( \pi \dfrac{|f| - f_1}{f_2 - f_1}\right) \right), & f_1 \leq |f| \leq f_2, \\\\[1ex]
-            0, & \text{otherwise}.
+            0, & \text{otherwise},
         \end{cases}
     $$
     where $f_1 = (1 - \beta) / 2$ and $f_2 = (1 + \beta) / 2$.

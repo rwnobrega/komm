@@ -18,7 +18,7 @@ class ManchesterPulse(abc.Pulse):
         \begin{cases}
             -1, & 0 \leq t <  1/2, \\\\
             1, & 1/2 \leq t < 1, \\\\
-            0, & \text{otherwise},
+            0, & \text{otherwise}.
         \end{cases}
     $$
 
