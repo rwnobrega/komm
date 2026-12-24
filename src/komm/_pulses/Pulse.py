@@ -61,7 +61,8 @@ class Pulse(abc.Pulse):
             ...     waveform=lambda t: np.sin(np.pi * t),
             ...     support=(0, 1),
             ... )
-            >>> pulse.waveform([0.0, 0.25, 0.5, 0.75, 1.0]).round(3)
+            >>> t = [0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.waveform(t).round(3)
             array([0.   , 0.707, 1.   , 0.707, 0.   ])
         """
         a, b = map(float, validate_float_array(support, shape=(2,)))
@@ -114,7 +115,8 @@ class Pulse(abc.Pulse):
             ...     spectrum=lambda f: np.clip((0.75 - f) / 0.5, 0, 1),
             ...     bandwidth=0.75,
             ... )
-            >>> pulse.waveform([0.0, 0.5, 1.0, 1.5, 2.0]).round(3) + 0.0
+            >>> t = [0.0, 0.5, 1.0, 1.5, 2.0]
+            >>> pulse.waveform(t).round(3) + 0.0
             array([ 1.   ,  0.573,  0.   , -0.064,  0.   ])
         """
         w = validate_positive_float(bandwidth)
@@ -151,9 +153,8 @@ class Pulse(abc.Pulse):
             ...     waveform=lambda t: np.sin(np.pi * t),
             ...     support=(0, 1),
             ... )
-            >>> pulse.waveform(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> t = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.waveform(t).round(3)
             array([0.   , 0.   , 0.   , 0.   , 0.   , 0.707, 1.   , 0.707, 0.   ])
         """
         return self._waveform(np.asarray(t, dtype=float))
@@ -165,9 +166,8 @@ class Pulse(abc.Pulse):
             ...     waveform=lambda t: np.sin(np.pi * t),
             ...     support=(0, 1),
             ... )
-            >>> np.abs(pulse.spectrum(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )).round(3)
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> np.abs(pulse.spectrum(f)).round(3)
             array([0.212, 0.36 , 0.5  , 0.6  , 0.637, 0.6  , 0.5  , 0.36 , 0.212])
         """
         return self._spectrum(np.asarray(f, dtype=float))
@@ -191,9 +191,8 @@ class Pulse(abc.Pulse):
             ...     waveform=lambda t: np.sin(np.pi * t),
             ...     support=(0, 1),
             ... )
-            >>> pulse.autocorrelation(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> tau = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.autocorrelation(tau).round(3)
             array([0.   , 0.024, 0.159, 0.378, 0.5  , 0.378, 0.159, 0.024, 0.   ])
         """
         return self._autocorrelation(np.asarray(tau, dtype=float))
@@ -205,9 +204,8 @@ class Pulse(abc.Pulse):
             ...     waveform=lambda t: np.sin(np.pi * t),
             ...     support=(0, 1),
             ... )
-            >>> pulse.energy_spectral_density(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.energy_spectral_density(f).round(3)
             array([0.045, 0.13 , 0.25 , 0.36 , 0.405, 0.36 , 0.25 , 0.13 , 0.045])
         """
         return np.abs(self.spectrum(f)) ** 2

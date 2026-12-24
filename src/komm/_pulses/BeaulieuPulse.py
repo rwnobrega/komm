@@ -59,9 +59,8 @@ class BeaulieuPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.BeaulieuPulse(rolloff=0.25)
-            >>> pulse.waveform(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> t = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.waveform(t).round(3)
             array([0.   , 0.28 , 0.618, 0.894, 1.   , 0.894, 0.618, 0.28 , 0.   ])
         """
         β = self.rolloff
@@ -81,9 +80,8 @@ class BeaulieuPulse(abc.Pulse):
         r"""
         Examples:
             >>> pulse = komm.BeaulieuPulse(rolloff=0.25)
-            >>> np.abs(pulse.spectrum(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ))
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> np.abs(pulse.spectrum(f))
             array([0. , 0. , 0.5, 1. , 1. , 1. , 0.5, 0. , 0. ])
         """
         β = self.rolloff
@@ -130,9 +128,8 @@ class BeaulieuPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.BeaulieuPulse(rolloff=0.25)
-            >>> pulse.autocorrelation(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> tau = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.autocorrelation(tau).round(3)
             array([0.084, 0.341, 0.618, 0.83 , 0.91 , 0.83 , 0.618, 0.341, 0.084])
         """
         β = self.rolloff
@@ -168,9 +165,8 @@ class BeaulieuPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.BeaulieuPulse(rolloff=0.25)
-            >>> pulse.energy_spectral_density(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.energy_spectral_density(f)
             array([0.  , 0.  , 0.25, 1.  , 1.  , 1.  , 0.25, 0.  , 0.  ])
         """
         return np.abs(self.spectrum(f)) ** 2
@@ -208,14 +204,12 @@ class BeaulieuPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.BeaulieuPulse(rolloff=0.25).root()
-            >>> pulse.waveform(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> t = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.waveform(t).round(3)
             array([-0.08 ,  0.215,  0.611,  0.953,  1.087,  0.953,  0.611,  0.215,
                    -0.08 ])
-            >>> np.abs(pulse.spectrum(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )).round(3)
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> np.abs(pulse.spectrum(f)).round(3)
             array([0.   , 0.   , 0.707, 1.   , 1.   , 1.   , 0.707, 0.   , 0.   ])
         """
         return _RootBeaulieuPulse(self)

@@ -56,16 +56,14 @@ class RectangularPulse(abc.Pulse):
         $$
 
         Examples:
+            >>> t = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+
             >>> pulse = komm.RectangularPulse(width=1.0)  # NRZ pulse
-            >>> pulse.waveform(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )
+            >>> pulse.waveform(t)
             array([0., 0., 0., 0., 1., 1., 1., 1., 0.])
 
             >>> pulse = komm.RectangularPulse(width=0.5)  # Halfway RZ pulse
-            >>> pulse.waveform(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )
+            >>> pulse.waveform(t)
             array([0., 0., 0., 0., 1., 1., 0., 0., 0.])
         """
         w = self.width
@@ -80,16 +78,14 @@ class RectangularPulse(abc.Pulse):
         $$
 
         Examples:
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+
             >>> pulse = komm.RectangularPulse(width=1.0)  # NRZ pulse
-            >>> np.abs(pulse.spectrum(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )).round(3)
+            >>> np.abs(pulse.spectrum(f)).round(3)
             array([0.   , 0.3  , 0.637, 0.9  , 1.   , 0.9  , 0.637, 0.3  , 0.   ])
 
             >>> pulse = komm.RectangularPulse(width=0.5)  # Halfway RZ pulse
-            >>> np.abs(pulse.spectrum(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )).round(3)
+            >>> np.abs(pulse.spectrum(f)).round(3)
             array([0.318, 0.392, 0.45 , 0.487, 0.5  , 0.487, 0.45 , 0.392, 0.318])
         """
         w = self.width
@@ -125,16 +121,14 @@ class RectangularPulse(abc.Pulse):
         $$
 
         Examples:
+            >>> tau = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+
             >>> pulse = komm.RectangularPulse(width=1.0)  # NRZ pulse
-            >>> pulse.autocorrelation(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )
+            >>> pulse.autocorrelation(tau)
             array([0.  , 0.25, 0.5 , 0.75, 1.  , 0.75, 0.5 , 0.25, 0.  ])
 
             >>> pulse = komm.RectangularPulse(width=0.5)  # Halfway RZ pulse
-            >>> pulse.autocorrelation(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )
+            >>> pulse.autocorrelation(tau)
             array([0.  , 0.  , 0.  , 0.25, 0.5 , 0.25, 0.  , 0.  , 0.  ])
         """
         w = self.width
@@ -149,16 +143,14 @@ class RectangularPulse(abc.Pulse):
         $$
 
         Examples:
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+
             >>> pulse = komm.RectangularPulse(width=1.0)  # NRZ pulse
-            >>> pulse.energy_spectral_density(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> pulse.energy_spectral_density(f).round(3)
             array([0.   , 0.09 , 0.405, 0.811, 1.   , 0.811, 0.405, 0.09 , 0.   ])
 
             >>> pulse = komm.RectangularPulse(width=0.5)  # Halfway RZ pulse
-            >>> pulse.energy_spectral_density(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> pulse.energy_spectral_density(f).round(3)
             array([0.101, 0.154, 0.203, 0.237, 0.25 , 0.237, 0.203, 0.154, 0.101])
         """
         w = self.width

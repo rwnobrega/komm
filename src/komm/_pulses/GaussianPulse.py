@@ -47,9 +47,8 @@ class GaussianPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.GaussianPulse(half_power_bandwidth=0.25)
-            >>> pulse.waveform(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> t = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.waveform(t).round(3)
             array([0.169, 0.367, 0.641, 0.895, 1.   , 0.895, 0.641, 0.367, 0.169])
         """
         t = np.asarray(t)
@@ -60,9 +59,8 @@ class GaussianPulse(abc.Pulse):
         r"""
         Examples:
             >>> pulse = komm.GaussianPulse(half_power_bandwidth=0.25)
-            >>> np.abs(pulse.spectrum(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )).round(3)
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> np.abs(pulse.spectrum(f)).round(3)
             array([0.005, 0.059, 0.332, 0.939, 1.329, 0.939, 0.332, 0.059, 0.005])
         """
         f = np.asarray(f)
@@ -89,9 +87,8 @@ class GaussianPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.GaussianPulse(half_power_bandwidth=0.25)
-            >>> pulse.autocorrelation(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> tau = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.autocorrelation(tau).round(3)
             array([0.386, 0.569, 0.752, 0.889, 0.939, 0.889, 0.752, 0.569, 0.386])
         """
         tau = np.asarray(tau)
@@ -109,9 +106,8 @@ class GaussianPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.GaussianPulse(half_power_bandwidth=0.25)
-            >>> pulse.energy_spectral_density(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.energy_spectral_density(f).round(3)
             array([0.   , 0.003, 0.11 , 0.883, 1.765, 0.883, 0.11 , 0.003, 0.   ])
         """
         f = np.asarray(f)

@@ -42,9 +42,8 @@ class ManchesterPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.ManchesterPulse()
-            >>> pulse.waveform(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )
+            >>> t = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.waveform(t)
             array([ 0.,  0.,  0.,  0., -1., -1.,  1.,  1.,  0.])
         """
         t = np.asarray(t)
@@ -59,9 +58,8 @@ class ManchesterPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.ManchesterPulse()
-            >>> np.abs(pulse.spectrum(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )).round(3)
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> np.abs(pulse.spectrum(f)).round(3)
             array([0.637, 0.725, 0.637, 0.373, 0.   , 0.373, 0.637, 0.725, 0.637])
         """
         f = np.asarray(f)
@@ -92,9 +90,8 @@ class ManchesterPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.ManchesterPulse()
-            >>> pulse.autocorrelation(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )
+            >>> tau = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.autocorrelation(tau)
             array([ 0.  , -0.25, -0.5 ,  0.25,  1.  ,  0.25, -0.5 , -0.25,  0.  ])
         """
         tau = np.asarray(tau)
@@ -109,9 +106,8 @@ class ManchesterPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.ManchesterPulse()
-            >>> pulse.energy_spectral_density(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.energy_spectral_density(f).round(3)
             array([0.405, 0.525, 0.405, 0.139, 0.   , 0.139, 0.405, 0.525, 0.405])
         """
         f = np.asarray(f)

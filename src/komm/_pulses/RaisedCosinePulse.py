@@ -60,9 +60,8 @@ class RaisedCosinePulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.RaisedCosinePulse(rolloff=0.25)
-            >>> pulse.waveform(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> t = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.waveform(t).round(3)
             array([0.   , 0.29 , 0.627, 0.897, 1.   , 0.897, 0.627, 0.29 , 0.   ])
         """
         return raised_cosine(t, self.rolloff)
@@ -71,9 +70,8 @@ class RaisedCosinePulse(abc.Pulse):
         r"""
         Examples:
             >>> pulse = komm.RaisedCosinePulse(rolloff=0.25)
-            >>> np.abs(pulse.spectrum(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ))
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> np.abs(pulse.spectrum(f))
             array([0. , 0. , 0.5, 1. , 1. , 1. , 0.5, 0. , 0. ])
         """
         β = self.rolloff
@@ -113,9 +111,8 @@ class RaisedCosinePulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.RaisedCosinePulse(rolloff=0.25)
-            >>> pulse.autocorrelation(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> tau = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.autocorrelation(tau).round(3)
             array([0.06 , 0.334, 0.627, 0.853, 0.938, 0.853, 0.627, 0.334, 0.06 ])
         """
         β = self.rolloff
@@ -145,9 +142,8 @@ class RaisedCosinePulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.RaisedCosinePulse(rolloff=0.25)
-            >>> pulse.energy_spectral_density(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.energy_spectral_density(f)
             array([0.  , 0.  , 0.25, 1.  , 1.  , 1.  , 0.25, 0.  , 0.  ])
         """
         return np.abs(self.spectrum(f)) ** 2
@@ -188,14 +184,12 @@ class RaisedCosinePulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.RaisedCosinePulse(rolloff=0.25).root()
-            >>> pulse.waveform(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> t = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.waveform(t).round(3)
             array([-0.064,  0.238,  0.622,  0.943,  1.068,  0.943,  0.622,  0.238,
                    -0.064])
-            >>> np.abs(pulse.spectrum(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )).round(3)
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> np.abs(pulse.spectrum(f)).round(3)
             array([0.   , 0.   , 0.707, 1.   , 1.   , 1.   , 0.707, 0.   , 0.   ])
         """
         return _RootRaisedCosinePulse(self)

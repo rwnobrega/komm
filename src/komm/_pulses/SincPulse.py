@@ -37,9 +37,8 @@ class SincPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.SincPulse()
-            >>> pulse.waveform(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> t = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.waveform(t).round(3)
             array([0.   , 0.3  , 0.637, 0.9  , 1.   , 0.9  , 0.637, 0.3  , 0.   ])
         """
         t = np.asarray(t)
@@ -54,9 +53,8 @@ class SincPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.SincPulse()
-            >>> np.abs(pulse.spectrum(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ))
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> np.abs(pulse.spectrum(f))
             array([0., 0., 1., 1., 1., 1., 0., 0., 0.])
         """
         f = np.asarray(f)
@@ -85,9 +83,8 @@ class SincPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.SincPulse()
-            >>> pulse.autocorrelation(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... ).round(3)
+            >>> tau = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.autocorrelation(tau).round(3)
             array([0.   , 0.3  , 0.637, 0.9  , 1.   , 0.9  , 0.637, 0.3  , 0.   ])
         """
         tau = np.asarray(tau)
@@ -102,9 +99,8 @@ class SincPulse(abc.Pulse):
 
         Examples:
             >>> pulse = komm.SincPulse()
-            >>> pulse.energy_spectral_density(
-            ...     [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0],
-            ... )
+            >>> f = [-1.0, -0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75, 1.0]
+            >>> pulse.energy_spectral_density(f)
             array([0., 0., 1., 1., 1., 1., 0., 0., 0.])
         """
         f = np.asarray(f)
