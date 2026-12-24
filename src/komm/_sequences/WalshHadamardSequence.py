@@ -43,7 +43,7 @@ class WalshHadamardSequence(abc.BinarySequence):
             +1 & -1 & +1 & -1 & -1 & +1 & -1 & +1 \\\\
             +1 & +1 & -1 & -1 & -1 & -1 & +1 & +1 \\\\
             +1 & -1 & -1 & +1 & -1 & +1 & +1 & -1 \\\\
-        \end{bmatrix}
+        \end{bmatrix},
     $$
     $$
         H_8^{\mathrm{d}} =
@@ -56,7 +56,7 @@ class WalshHadamardSequence(abc.BinarySequence):
             +1 & -1 & +1 & -1 & -1 & +1 & -1 & +1 \\\\
             +1 & -1 & -1 & +1 & +1 & -1 & -1 & +1 \\\\
             +1 & -1 & -1 & +1 & -1 & +1 & +1 & -1 \\\\
-        \end{bmatrix}
+        \end{bmatrix},
     $$
     $$
         H_8^{\mathrm{s}} =
@@ -69,7 +69,7 @@ class WalshHadamardSequence(abc.BinarySequence):
             +1 & -1 & -1 & +1 & -1 & +1 & +1 & -1 \\\\
             +1 & -1 & +1 & -1 & -1 & +1 & -1 & +1 \\\\
             +1 & -1 & +1 & -1 & +1 & -1 & +1 & -1 \\\\
-        \end{bmatrix}
+        \end{bmatrix}.
     $$
 
     For more details, see <cite>Gol05, Sec. 13.4.1</cite>, [Wikipedia: Hadamard matrix](https://en.wikipedia.org/wiki/Hadamard_matrix), and [Wikipedia: Walsh matrix](https://en.wikipedia.org/wiki/Walsh_matrix).

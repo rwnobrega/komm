@@ -63,7 +63,7 @@ class ScalarQuantizer(ABC):
         r"""
         Computes the mean squared (quantization) error (MSE) of the quantizer for a given input pdf. It is defined as
         $$
-            \mse = \int_{-\infty}^{\infty} (y - x)^2 f_X(x) \, dx
+            \mse = \int_{-\infty}^{\infty} (y - x)^2 f_X(x) \, dx,
         $$
         where $y$ is the quantized signal and $f_X(x)$ is the pdf of the input signal.
 

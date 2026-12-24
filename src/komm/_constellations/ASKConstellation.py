@@ -137,7 +137,7 @@ class ASKConstellation(abc.Constellation[np.complexfloating]):
         r"""
         For the ASK constellation, the minimum distance is given by
         $$
-            d_{\min} = A
+            d_{\min} = A.
         $$
 
         Examples:
