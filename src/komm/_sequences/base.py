@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from functools import cached_property
-from typing import Any, Generic, TypeVar
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -10,11 +10,9 @@ from .._util.docs import mkdocstrings
 from .._util.validators import validate_bool, validate_integer_array
 from ..types import Array1D
 
-T = TypeVar("T", np.integer, np.floating, np.complexfloating)
-
 
 @mkdocstrings(inherited_members=True)
-class Sequence(ABC, Generic[T]):
+class Sequence[T: (np.integer, np.floating, np.complexfloating)](ABC):
     @cached_property
     @abstractmethod
     def sequence(self) -> Array1D[T]:

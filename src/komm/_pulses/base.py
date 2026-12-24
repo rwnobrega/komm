@@ -2,7 +2,6 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from functools import cached_property
 from math import ceil, floor
-from typing import Generic, TypeVar
 
 import numpy as np
 import numpy.typing as npt
@@ -96,11 +95,8 @@ class Pulse(ABC):
         raise NotImplementedError("'root' is only implemented for Nyquist pulses")
 
 
-T = TypeVar("T", bound=Pulse)
-
-
 @dataclass
-class RootPulse(Pulse, Generic[T]):
+class RootPulse[T: Pulse](Pulse):
     r"""
     Abstract base class for square-root pulses. A *square-root pulse* is a pulse whose spectrum is given by the square root of the spectrum of a given base pulse; the latter must be band-limited with real and non-negative spectrum (e.g., a Nyquist pulse). Concrete subclasses must implement the `waveform` method.
     """

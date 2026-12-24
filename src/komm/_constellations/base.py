@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from math import e, log
-from typing import Generic, Literal, TypeVar, cast
+from typing import Literal, cast
 
 import numpy as np
 import numpy.typing as npt
@@ -13,10 +13,8 @@ from .._util.validators import (
 )
 from ..types import Array1D, Array2D
 
-T = TypeVar("T", np.floating, np.complexfloating)
 
-
-class Constellation(ABC, Generic[T]):
+class Constellation[T: (np.floating, np.complexfloating)](ABC):
     @property
     @abstractmethod
     def matrix(self) -> Array2D[T]:

@@ -1,7 +1,6 @@
 from functools import cache
 from itertools import product
 from math import prod
-from typing import TypeVar
 
 import numpy as np
 import numpy.typing as npt
@@ -10,8 +9,6 @@ from .. import abc
 from .._util.validators import validate_positive_integer
 from ..types import Array2D
 from .Labeling import Labeling
-
-T = TypeVar("T", bound=np.generic)
 
 
 class ProductLabeling(abc.Labeling):

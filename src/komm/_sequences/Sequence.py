@@ -1,5 +1,5 @@
 from functools import cached_property
-from typing import Any, TypeVar
+from typing import Any
 
 import numpy as np
 import numpy.typing as npt
@@ -7,10 +7,8 @@ import numpy.typing as npt
 from .. import abc
 from ..types import Array1D
 
-T = TypeVar("T", np.integer, np.floating, np.complexfloating)
 
-
-class Sequence(abc.Sequence[T]):
+class Sequence[T: (np.integer, np.floating, np.complexfloating)](abc.Sequence[T]):
     r"""
     General real or complex sequence. It is denoted by $x[n]$, and its length (or period) is denoted by $L$.
 

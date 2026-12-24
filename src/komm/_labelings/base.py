@@ -1,13 +1,10 @@
 from abc import ABC, abstractmethod
-from typing import TypeVar
 
 import numpy as np
 import numpy.typing as npt
 
 from .._util.validators import validate_binary_array, validate_integer_array
 from ..types import Array2D
-
-T = TypeVar("T", np.floating, np.complexfloating)
 
 
 class Labeling(ABC):

@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal, TypeAlias
+from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -10,9 +10,9 @@ from .._util.decorators import blockwise
 from .._util.special_functions import boxplus
 from .._util.validators import validate_decision_type, validate_soft_array
 
-Belief: TypeAlias = npt.NDArray[np.floating]
-Decision: TypeAlias = npt.NDArray[np.integer]
-Node: TypeAlias = tuple[int, int]  # depth, index
+type Belief = npt.NDArray[np.floating]
+type Decision = npt.NDArray[np.integer]
+type Node = tuple[int, int]  # depth, index
 
 
 def f(r: Belief, s: Belief) -> Belief:

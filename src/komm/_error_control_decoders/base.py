@@ -1,15 +1,12 @@
 from abc import ABC, abstractmethod
-from typing import Generic, TypeVar
 
 import numpy as np
 import numpy.typing as npt
 
 from .. import abc
 
-T = TypeVar("T", bound=abc.BlockCode)
 
-
-class BlockDecoder(ABC, Generic[T]):
+class BlockDecoder[T: abc.BlockCode](ABC):
     code: T
 
     @abstractmethod
@@ -26,7 +23,7 @@ class BlockDecoder(ABC, Generic[T]):
         raise NotImplementedError
 
 
-class CodewordDecoder(BlockDecoder[T]):
+class CodewordDecoder[T: abc.BlockCode](BlockDecoder[T]):
     @abstractmethod
     def decode_to_codeword(
         self, input: npt.ArrayLike

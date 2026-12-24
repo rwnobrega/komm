@@ -4,7 +4,7 @@ from fractions import Fraction
 from functools import cache, cached_property
 from itertools import islice
 from operator import index
-from typing import Generic, SupportsIndex, TypeVar
+from typing import SupportsIndex
 
 import numpy as np
 import numpy.typing as npt
@@ -22,8 +22,6 @@ from .util import (
     parse_prefix_free,
     parse_uniquely_decodable,
 )
-
-T = TypeVar("T")
 
 
 class SymbolCode(ABC):
@@ -214,7 +212,7 @@ class SymbolCode(ABC):
         raise ValueError("input contains invalid word")
 
 
-class TokenCode(ABC, Generic[T]):
+class TokenCode[T](ABC):
     r"""
     Abstract base class for codes which parse the source sequence into tokens and represent each token in the target alphabet.
     """

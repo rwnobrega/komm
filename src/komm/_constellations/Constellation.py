@@ -1,4 +1,4 @@
-from typing import Literal, TypeVar
+from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
@@ -6,10 +6,8 @@ import numpy.typing as npt
 from .. import abc
 from ..types import Array1D, Array2D
 
-T = TypeVar("T", np.floating, np.complexfloating)
 
-
-class Constellation(abc.Constellation[T]):
+class Constellation[T: (np.floating, np.complexfloating)](abc.Constellation[T]):
     r"""
     General real or complex constellation. A *constellation* of *dimension* $N$ and *order* $M$ is defined by an ordered set $\\{ \mathbf{x}_i : i \in [0 : M) \\}$ of $M$ distinct points in $\mathbb{R}^N$ or $\mathbb{C}^N$, called *symbols*. In this class, the constellation is represented by a matrix $\mathbf{X} \in \mathbb{R}^{M \times N}$ or $\mathbf{X} \in \mathbb{C}^{M \times N}$, where the $i$-th row of $\mathbf{X}$ corresponds to symbol $\mathbf{x}_i$. For more details, see <cite>SA15, Sec. 2.5.1</cite>.
 
