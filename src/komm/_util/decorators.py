@@ -1,17 +1,14 @@
 from collections.abc import Callable
 from functools import wraps
-from typing import TypeVar
 
 import numpy as np
 import numpy.typing as npt
 
 from .progress import tqdm_bar
 
-T = TypeVar("T", bound=np.generic)
-U = TypeVar("U", bound=np.generic)
-
-
-ArrayFunction = Callable[[npt.NDArray[T]], npt.NDArray[U]]
+type ArrayFunction[T: np.generic, U: np.generic] = Callable[
+    [npt.NDArray[T]], npt.NDArray[U]
+]
 
 
 def vectorize(desc: str):
@@ -19,7 +16,9 @@ def vectorize(desc: str):
     Vectorizes a function that accepts a 1D-array and returns a 1D-array. Shows a progress bar with description `desc`.
     """
 
-    def decorator(func: ArrayFunction[T, U]) -> ArrayFunction[T, U]:
+    def decorator[T: np.generic, U: np.generic](
+        func: ArrayFunction[T, U],
+    ) -> ArrayFunction[T, U]:
         @chunkwise(1, desc)
         @wraps(func)
         def wrapper(rows: npt.NDArray[T]) -> npt.NDArray[U]:
@@ -35,7 +34,7 @@ def blockwise(block_size: int):
     Applies a function blockwise to the last dimension of an array.
     """
 
-    def decorator(func: ArrayFunction[T, U]):
+    def decorator[T: np.generic, U: np.generic](func: ArrayFunction[T, U]):
         @wraps(func)
         def wrapper(arr: npt.ArrayLike):
             arr = np.asarray(arr)
@@ -58,7 +57,9 @@ def chunkwise(chunk_size: int, desc: str):
     Vectorizes a function that accepts a 2D-array and returns a 2D-array, acting row by row. Calls it on chunks of `chunk_size` rows. Shows a progress bar with description `desc`.
     """
 
-    def decorator(func: ArrayFunction[T, U]) -> ArrayFunction[T, U]:
+    def decorator[T: np.generic, U: np.generic](
+        func: ArrayFunction[T, U],
+    ) -> ArrayFunction[T, U]:
         @wraps(func)
         def wrapper(arr: npt.NDArray[T]) -> npt.NDArray[U]:
             rows = arr.reshape(-1, arr.shape[-1])
