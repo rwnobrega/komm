@@ -24,6 +24,8 @@
 
 - Implemented [cyclic redundancy check](https://komm.dev/ref/CyclicRedundancyCheck).
 
+- Implemented [general pulse](https://komm.dev/ref/Pulse), given by its waveform.
+
 ### Breaking changes
 
 - Removed class method `maximum_length_sequence` from `LFSRSequence`; use a primitive feedback polynomial.

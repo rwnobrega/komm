@@ -28,6 +28,7 @@ PULSES = [
     komm.GaussianPulse(0.3),
     komm.GaussianPulse(0.75),
     komm.GaussianPulse(),
+    komm.Pulse.from_waveform(np.cos, support=(-np.pi / 2, np.pi / 2)),
 ]
 
 
@@ -79,6 +80,12 @@ def test_pulses_taps():
     np.testing.assert_allclose(
         pulse.taps(samples_per_symbol=3),
         [1.0, 0.0, 0.0, 0.0],
+    )
+
+    pulse = komm.Pulse.from_waveform(np.abs, support=(-1.5, 0.5))
+    np.testing.assert_allclose(
+        pulse.taps(samples_per_symbol=2),
+        [0.0, 1.5, 1.0, 0.5, 0.0, 0.0, 0.0],
     )
 
     pulse = komm.SincPulse()
@@ -147,6 +154,7 @@ def test_sinc_pulse_root():
         komm.ManchesterPulse(),
         komm.GaussianPulse(),
         komm.RaisedCosinePulse(rolloff=0.25).root(),
+        komm.Pulse.from_waveform(np.cos, support=(-np.pi / 2, np.pi / 2)),
     ],
     ids=repr,
 )
