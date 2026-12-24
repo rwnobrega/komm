@@ -74,9 +74,14 @@ class GaussianPulse(abc.Pulse):
         $$
             E = \frac{1}{2 \sqrt{\pi} \bar{B}}.
         $$
+
+        Examples:
+            >>> pulse = komm.GaussianPulse(half_power_bandwidth=0.25)
+            >>> pulse.energy()  # doctest: +FLOAT_CMP
+            0.9394372786996514
         """
         b_bar = self.half_power_bandwidth / np.sqrt(np.log(2))
-        return 1 / (2 * np.sqrt(np.pi) * b_bar)
+        return float(1 / (2 * np.sqrt(np.pi) * b_bar))
 
     def autocorrelation(self, tau: npt.ArrayLike) -> npt.NDArray[np.floating]:
         r"""
