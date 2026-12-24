@@ -151,7 +151,7 @@ class SymbolCode(abc.SymbolCode):
     def source_cardinality(self) -> int:
         r"""
         Examples:
-            >>> code = komm.SymbolCode(3, 2, {0: (0,), 1: (1, 0), 2: (1, 1)})
+            >>> code = komm.SymbolCode.from_codewords([(0,), (1, 0), (1, 1)])
             >>> code.source_cardinality
             3
         """
@@ -161,7 +161,7 @@ class SymbolCode(abc.SymbolCode):
     def target_cardinality(self) -> int:
         r"""
         Examples:
-            >>> code = komm.SymbolCode(3, 2, {0: (0,), 1: (1, 0), 2: (1, 1)})
+            >>> code = komm.SymbolCode.from_codewords([(0,), (1, 0), (1, 1)])
             >>> code.target_cardinality
             2
         """
@@ -171,7 +171,7 @@ class SymbolCode(abc.SymbolCode):
     def enc_mapping(self) -> dict[int, Word]:
         r"""
         Examples:
-            >>> code = komm.SymbolCode(3, 2, {0: (0,), 1: (1, 0), 2: (1, 1)})
+            >>> code = komm.SymbolCode.from_codewords([(0,), (1, 0), (1, 1)])
             >>> code.enc_mapping
             {0: (0,),
              1: (1, 0),
@@ -183,7 +183,11 @@ class SymbolCode(abc.SymbolCode):
     def codewords(self) -> list[Word]:
         r"""
         Examples:
-            >>> code = komm.SymbolCode(3, 2, {0: (0,), 1: (1, 0), 2: (1, 1)})
+            >>> code = komm.SymbolCode.from_enc_mapping({
+            ...     0: (0,),
+            ...     1: (1, 0),
+            ...     2: (1, 1),
+            ... })
             >>> code.codewords
             [(0,), (1, 0), (1, 1)]
         """
@@ -193,7 +197,7 @@ class SymbolCode(abc.SymbolCode):
     def lengths(self) -> list[int]:
         r"""
         Examples:
-            >>> code = komm.SymbolCode(3, 2, {0: (0,), 1: (1, 0), 2: (1, 1)})
+            >>> code = komm.SymbolCode.from_codewords([(0,), (1, 0), (1, 1)])
             >>> code.lengths
             [1, 2, 2]
         """
