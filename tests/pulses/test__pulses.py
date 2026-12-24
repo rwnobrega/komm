@@ -94,6 +94,21 @@ def test_pulses_taps():
     )
 
 
+@pytest.mark.parametrize(
+    "pulse",
+    [
+        komm.SincPulse(),
+        komm.RaisedCosinePulse(rolloff=0.25),
+        komm.RaisedCosinePulse(rolloff=0.25).root(),
+        komm.GaussianPulse(),
+    ],
+    ids=repr,
+)
+def test_pulses_taps_missing_span(pulse: komm.abc.Pulse):
+    with pytest.raises(ValueError, match="require 'span' to be specified"):
+        pulse.taps(samples_per_symbol=4)
+
+
 @pytest.mark.parametrize("pulse", PULSES, ids=repr)
 @pytest.mark.parametrize("method", ["waveform", "autocorrelation"])
 def test_pulses_scalar_input_gives_scalar_output(pulse, method):

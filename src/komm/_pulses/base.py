@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from functools import cached_property
+from math import ceil, floor
 from typing import Generic, TypeVar
 
 import numpy as np
@@ -64,14 +65,17 @@ class Pulse(ABC):
 
         Parameters:
             samples_per_symbol: The number of samples per symbol.
-            span: The time span to consider for the taps. Must be given for pulses with infinite support. For pulses with finite support, the default value is $[0, 1]$.
+            span: The time span to consider for the taps. Must be given for pulses with infinite support. For pulses with finite support $[a, b]$, the default value is $[\lfloor a \rfloor, \lceil b \rceil]$.
         """
-        if span is None and (self.support[0] == -np.inf or self.support[1] == np.inf):
-            raise ValueError(
-                "pulses with infinite support require 'span' to be specified"
-            )
+        if span is None:
+            a, b = self.support
+            if not np.isfinite([a, b]).all():
+                raise ValueError(
+                    "pulses with infinite support require 'span' to be specified"
+                )
+            span = (floor(a), ceil(b))
         sps = samples_per_symbol
-        start, end = span or (0, 1)
+        start, end = span
         t = np.arange(start * sps, end * sps + 1) / sps
         return self.waveform(t)
 
