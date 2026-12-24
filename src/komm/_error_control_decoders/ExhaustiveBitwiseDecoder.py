@@ -57,14 +57,15 @@ class ExhaustiveBitwiseDecoder(abc.CodewordDecoder[abc.BlockCode]):
         r"""
         Examples:
             >>> code = komm.HammingCode(3)
+            >>> l_values = [-1.3, -0.8, +1.1, -0.8, +1.2, -0.2, -1.4]
 
             >>> decoder = komm.ExhaustiveBitwiseDecoder(code)
-            >>> decoder.decode_to_codeword([-1.3, -0.8, +1.1, -0.8, +1.2, -0.2, -1.4])
+            >>> decoder.decode_to_codeword(l_values)
             array([-1.4867878 , -0.47876436,  1.30351111, -0.2634431 ,  1.38090385,
                    -0.20271875, -1.57367212])
 
             >>> decoder = komm.ExhaustiveBitwiseDecoder(code, output_type="hard")
-            >>> decoder.decode_to_codeword([-1.3, -0.8, +1.1, -0.8, +1.2, -0.2, -1.4])
+            >>> decoder.decode_to_codeword(l_values)
             array([1, 1, 0, 1, 0, 1, 1])
         """
         return self._decode(input, self._codewords)
@@ -73,13 +74,14 @@ class ExhaustiveBitwiseDecoder(abc.CodewordDecoder[abc.BlockCode]):
         r"""
         Examples:
             >>> code = komm.HammingCode(3)
+            >>> l_values = [-1.3, -0.8, +1.1, -0.8, +1.2, -0.2, -1.4]
 
             >>> decoder = komm.ExhaustiveBitwiseDecoder(code)
-            >>> decoder.decode([-1.3, -0.8, +1.1, -0.8, +1.2, -0.2, -1.4])
+            >>> decoder.decode(l_values)
             array([-1.4867878 , -0.47876436,  1.30351111, -0.2634431 ])
 
             >>> decoder = komm.ExhaustiveBitwiseDecoder(code, output_type="hard")
-            >>> decoder.decode([-1.3, -0.8, +1.1, -0.8, +1.2, -0.2, -1.4])
+            >>> decoder.decode(l_values)
             array([1, 1, 0, 1])
         """
         return self._decode(input, self._messages)

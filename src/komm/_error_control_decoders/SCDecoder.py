@@ -48,13 +48,14 @@ class SCDecoder(abc.BlockDecoder[PolarCode]):
         r"""
         Examples:
             >>> code = komm.PolarCode(3, [0, 1, 2, 4])
+            >>> l_values = [1.0, -4.0, -3.0, 2.0, -2.0, 3.0, 4.0, -1.0]
 
             >>> decoder = komm.SCDecoder(code)
-            >>> decoder.decode([1.0, -4.0, -3.0, 2.0, -2.0, 3.0, 4.0, -1.0])
+            >>> decoder.decode(l_values)
             array([ -6.84595089,  -5.96379094,  -9.30685282, -20.        ])
 
             >>> decoder = komm.SCDecoder(code, output_type="hard")
-            >>> decoder.decode([1.0, -4.0, -3.0, 2.0, -2.0, 3.0, 4.0, -1.0])
+            >>> decoder.decode(l_values)
             array([1, 1, 1, 1])
         """
 
