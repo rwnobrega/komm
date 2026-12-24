@@ -25,6 +25,18 @@ jobs:
         run: basedpyright
       - name: pytest
         run: pytest
+  minimum-versions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -e ".[test]" numpy==2.1.0 tqdm==4.67.0
+      - name: pytest
+        run: pytest
   # Run once, since pages may be slow
   gallery:
     runs-on: ubuntu-latest

@@ -6,8 +6,8 @@ readme = "README.md"
 authors = [{ name = "Roberto W. Nobrega", email = "rwnobrega@gmail.com" }]
 license = "GPL-3.0-only"
 dependencies = [
-    "numpy>=2.1.1",
-    "tqdm>=4.67.0",
+    "numpy>=2.1",
+    "tqdm>=4.67",
 ]
 requires-python = ">=3.12"
 urls = { home = "https://komm.dev/", repository = "https://github.com/rwnobrega/komm/" }
