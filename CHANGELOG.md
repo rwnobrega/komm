@@ -38,6 +38,8 @@
 
 - Renamed parameter `start_state_polynomial` of `LFSRSequence` to `initial_state`.
 
+- Dropped support for Python 3.11.
+
 ### Fixed
 
 - Fixed `ExhaustiveCodewordDecoder` and `TrellisCodewordDecoder`, whose ties favored the all-zero message.

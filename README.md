@@ -23,7 +23,7 @@ The [project's website](https://komm.dev/) has the [library reference](https://k
 
 ## Installation
 
-Before you start, make sure you have [Python](https://www.python.org/) (version 3.11 or later) installed. Also, you may want to create and activate a [virtual environment](https://docs.python.org/3/library/venv.html) first:
+Before you start, make sure you have [Python](https://www.python.org/) (version 3.12 or later) installed. Also, you may want to create and activate a [virtual environment](https://docs.python.org/3/library/venv.html) first:
 
 ```bash
 python3 -m venv .venv

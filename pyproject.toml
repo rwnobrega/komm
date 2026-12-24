@@ -9,7 +9,7 @@ dependencies = [
     "numpy>=2.1.1",
     "tqdm>=4.67.0",
 ]
-requires-python = ">=3.11"
+requires-python = ">=3.12"
 urls = { home = "https://komm.dev/", repository = "https://github.com/rwnobrega/komm/" }
 
 [project.optional-dependencies]
