@@ -163,12 +163,12 @@ def test_uniform_quantizer_optimal_gaussian(num_levels, step, mse):
 laplacian_table = [
     (2, 1.4142, 0.5000),
     (3, 1.4142, 0.2642),
-    (4, 1.0874, 0.1936),
+    (4, 1.0874, 0.1963),  # 0.1936 in the paper
     (5, 1.0245, 0.1330),
     (6, 0.8707, 0.1095),
     (7, 0.8218, 0.0831),
     (8, 0.7309, 0.0717),
-    (9, 0.6490, 0.0580),
+    (9, 0.6940, 0.0580),  # 0.6490 in the paper
     (10, 0.6335, 0.0515),
     (11, 0.6048, 0.0433),
     (12, 0.5613, 0.0392),
@@ -177,7 +177,7 @@ laplacian_table = [
     (15, 0.4869, 0.0274),
     (16, 0.4610, 0.0254),
     (17, 0.4454, 0.0227),
-    (18, 0.4245, 0.0210),
+    (18, 0.4245, 0.0212),  # 0.0210 in the paper
     (19, 0.4113, 0.0192),
     (20, 0.3940, 0.0180),
     (21, 0.3826, 0.0165),
@@ -201,7 +201,7 @@ def test_uniform_quantizer_laplacian(num_levels, step, mse):
     assert np.isclose(
         quantizer.mean_squared_error(input_pdf=laplacian_pdf, input_range=(-10, 10)),
         mse,
-        atol=5e-3,
+        atol=1e-4,
     )
 
 
