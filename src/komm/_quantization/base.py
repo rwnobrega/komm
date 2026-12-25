@@ -77,7 +77,8 @@ class ScalarQuantizer(ABC):
         """
         # See [Say06, eq. (9.3)].
         x_min, x_max = input_range
-        λ = np.concatenate(([x_min], self.thresholds, [x_max]))
+        thresholds = np.clip(self.thresholds, x_min, x_max)
+        λ = np.concatenate(([x_min], thresholds, [x_max]))
         mse = 0.0
         for i, level in enumerate(self.levels):
             x = np.linspace(λ[i], λ[i + 1], num=points_per_interval, dtype=float)

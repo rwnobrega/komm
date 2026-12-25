@@ -46,6 +46,8 @@
 
 - Fixed the length of `LFSRSequence` for non-primitive feedback polynomials.
 
+- Fixed `mean_squared_error` of quantizers for thresholds outside `input_range`.
+
 ## v0.38.0 (2026-12-08)
 
 ### Added
