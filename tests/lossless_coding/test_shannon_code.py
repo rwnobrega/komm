@@ -84,8 +84,10 @@ def test_shannon_code_kraft(S, rng):
         assert 0.5 < code.kraft_parameter() <= 1
 
 
-def test_shannon_code_almost_deterministic():
-    code = komm.ShannonCode([1.0, 1e-17])
+@pytest.mark.filterwarnings("error")
+@pytest.mark.parametrize("tiny", [1e-17, 1e-310])
+def test_shannon_code_almost_deterministic(tiny):
+    code = komm.ShannonCode([1.0, tiny])
     assert code.codewords[0] == (0,)
     assert is_prefix_free(code.codewords)
     assert code.kraft_parameter() <= 1

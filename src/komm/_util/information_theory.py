@@ -44,13 +44,13 @@ def entropy(pmf: npt.ArrayLike, base: float | Literal["e"] = 2.0) -> float:
     pmf = validate_pmf(pmf)
     base = validate_log_base(base)
     pmf = pmf[pmf > 0]
-    # We compute log(1/p) rather than -log(p) to avoid -0.0.
+    # 1/p may overflow, -log(p) may be -0.0
     if base == "e":
-        log_recip_pmf = np.log(1 / pmf)
+        log_recip_pmf = 0.0 - np.log(pmf)
     elif base == 2.0:
-        log_recip_pmf = np.log2(1 / pmf)
+        log_recip_pmf = 0.0 - np.log2(pmf)
     else:
-        log_recip_pmf = np.log(1 / pmf) / np.log(base)
+        log_recip_pmf = (0.0 - np.log(pmf)) / np.log(base)
     return float(np.dot(pmf, log_recip_pmf))
 
 

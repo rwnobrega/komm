@@ -186,3 +186,9 @@ def test_entropy_deterministic_no_negative_zero(base):
     h = komm.entropy([1.0, 0.0], base=base)
     assert h == 0.0
     assert not np.signbit(h)
+
+
+@pytest.mark.filterwarnings("error")
+@pytest.mark.parametrize("base", [2.0, 3.0, "e"])
+def test_entropy_tiny_probability(base):
+    assert 0.0 < komm.entropy([1.0, 1e-310], base=base) < 1e-300

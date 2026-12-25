@@ -89,7 +89,7 @@ class ShannonCode(abc.SymbolCode):
 
 def shannon_code_lengths(pmf: Array1D[np.floating]) -> Array1D[np.integer]:
     # The lower bound of 1 handles the degenerate case p(x) = 1.
-    lengths = np.maximum(1, np.ceil(np.log2(1 / pmf)))
+    lengths = np.maximum(1, np.ceil(-np.log2(pmf)))
     return lengths.astype(int)
 
 
