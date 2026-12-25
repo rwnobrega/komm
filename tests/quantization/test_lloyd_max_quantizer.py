@@ -13,7 +13,7 @@ from .util import gaussian_pdf, laplacian_pdf, uniform_pdf
 @pytest.mark.parametrize("peak", [1, 2, 3, 4, 5])
 def test_lloyd_max_quantizer_uniform(num_levels, peak):
     quantizer1 = komm.LloydMaxQuantizer(
-        input_pdf=partial(uniform_pdf, peak=peak),
+        input_pdf=partial(uniform_pdf, low=-peak, high=peak),
         input_range=(-peak, peak),
         num_levels=num_levels,
     )
@@ -106,7 +106,7 @@ def test_lloyd_max_quantizer_sayood_table_9_6(
 
 
 def test_lloyd_max_quantizer_invalid_num_levels():
-    pdf, input_range = partial(uniform_pdf, peak=1), (-1, 1)
+    pdf, input_range = partial(uniform_pdf, low=-1, high=1), (-1, 1)
     with pytest.raises(ValueError, match=r"'num_levels' must be at least 2 \(got 1\)"):
         komm.LloydMaxQuantizer(pdf, input_range, num_levels=1)
     with pytest.raises(TypeError, match="'num_levels' must be an integer"):
@@ -124,12 +124,12 @@ def test_lloyd_max_quantizer_invalid_num_levels():
     ],
 )
 def test_lloyd_max_quantizer_invalid_input_range(input_range, message):
-    pdf = partial(uniform_pdf, peak=1)
+    pdf = partial(uniform_pdf, low=-1, high=1)
     with pytest.raises(ValueError, match=escape(message)):
         komm.LloydMaxQuantizer(pdf, input_range, num_levels=2)
 
 
 def test_lloyd_max_quantizer_input_range_not_real():
-    pdf = partial(uniform_pdf, peak=1)
+    pdf = partial(uniform_pdf, low=-1, high=1)
     with pytest.raises(TypeError, match="'input_range' must contain only real numbers"):
         komm.LloydMaxQuantizer(pdf, (-1, 1j), num_levels=2)  # type: ignore

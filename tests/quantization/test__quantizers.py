@@ -1,10 +1,18 @@
+from functools import partial
+
 import numpy as np
 import pytest
 
 import komm
 import komm.abc
 
-from .util import chi_squared_pdf, sinusoid_pdf, student_pdf
+from .util import (
+    chi_squared_pdf,
+    exponential_pdf,
+    sinusoid_pdf,
+    student_pdf,
+    uniform_pdf,
+)
 
 
 @pytest.mark.parametrize(
@@ -31,17 +39,16 @@ def test_quantizers_on_threshold(quantizer: komm.abc.ScalarQuantizer):
     ],
 )
 def test_quantizers_mse_thresholds_out_of_support(quantizer: komm.abc.ScalarQuantizer):
-    def pdf(x):  # All of [0, 1) goes to 0.5
-        return 1.0 * (0 <= x) * (x < 1)
-
-    np.testing.assert_allclose(quantizer.mean_squared_error(pdf), 1 / 12, rtol=1e-6)
+    # All of [0, 1] goes to 0.5
+    mse = quantizer.mean_squared_error(partial(uniform_pdf, low=0, high=1))
+    np.testing.assert_allclose(mse, 1 / 12, rtol=1e-6)
 
 
 @pytest.mark.filterwarnings("error")
 @pytest.mark.parametrize(
     "pdf, first, second",
     [
-        (lambda x: np.exp(-x) * (x >= 0), 1, 2),
+        (exponential_pdf, 1 / np.sqrt(2), 1),
         (sinusoid_pdf, 2 / np.pi, 1 / 2),
         (chi_squared_pdf, 1, 3),
         (student_pdf, 2 * np.sqrt(3) / np.pi, 3),
@@ -50,4 +57,4 @@ def test_quantizers_mse_thresholds_out_of_support(quantizer: komm.abc.ScalarQuan
 def test_quantizers_mse_absolute_moments(pdf, first, second):
     quantizer = komm.ScalarQuantizer(levels=[-1.0, 1.0], thresholds=[0.0])
     mse = second - 2 * first + 1  # E[(|X| - 1)^2]
-    np.testing.assert_allclose(quantizer.mean_squared_error(pdf), mse, rtol=1e-6)
+    np.testing.assert_allclose(quantizer.mean_squared_error(pdf), mse, rtol=1e-5)

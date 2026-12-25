@@ -8,6 +8,7 @@ import komm
 
 from .util import (
     chi_squared_pdf,
+    exponential_pdf,
     gaussian_pdf,
     laplacian_pdf,
     sinusoid_pdf,
@@ -95,7 +96,8 @@ def test_uniform_quantizer_snr(n_bits, peak):
     num_levels = 2**n_bits
     step = 2 * peak / num_levels
     quantizer = komm.UniformQuantizer.mid_riser(num_levels, step)
-    noise_power = quantizer.mean_squared_error(partial(uniform_pdf, peak=peak))
+    pdf = partial(uniform_pdf, low=-peak, high=peak)
+    noise_power = quantizer.mean_squared_error(pdf)
     assert np.isclose(noise_power, quantizer.step**2 / 12)
     signal_power = (2 * peak) ** 2 / 12
     snr_db = 10 * np.log10(signal_power / noise_power)
@@ -209,10 +211,9 @@ def test_uniform_quantizer_optimal_laplacian(num_levels, step, mse):
 @pytest.mark.filterwarnings("error")
 @pytest.mark.parametrize("num_levels, step, mse", laplacian_table[2:7:2])
 def test_uniform_quantizer_optimal_exponential(num_levels, step, mse):
-    def pdf(x):  # Absolute value of the Laplacian
-        return np.sqrt(2) * np.exp(-np.sqrt(2) * x) * (x >= 0)
-
-    quantizer = komm.UniformQuantizer.optimal(num_levels // 2, pdf, num_levels / 4)
+    quantizer = komm.UniformQuantizer.optimal(
+        num_levels // 2, exponential_pdf, num_levels / 4
+    )
     assert np.isclose(quantizer.step, step, atol=3e-4)
 
 
@@ -241,9 +242,7 @@ def test_uniform_quantizer_optimal_two_levels(pdf, step):
     ],
 )
 def test_uniform_quantizer_optimal_offset(num_levels, offset, step):
-    def pdf(x):  # Uniform in [0, 1)
-        return 1.0 * (0 <= x) * (x < 1)
-
+    pdf = partial(uniform_pdf, low=0, high=1)
     quantizer = komm.UniformQuantizer.optimal(num_levels, pdf, offset)
     assert np.isclose(quantizer.step, step)
     assert quantizer.offset == offset

@@ -1,8 +1,8 @@
 import numpy as np
 
 
-def uniform_pdf(x, peak):
-    return 1 / (2 * peak) * (np.abs(x) <= peak)
+def uniform_pdf(x, low, high):
+    return 1 / (high - low) * (low <= x) * (x <= high)
 
 
 def gaussian_pdf(x):
@@ -11,6 +11,10 @@ def gaussian_pdf(x):
 
 def laplacian_pdf(x):
     return 1 / np.sqrt(2) * np.exp(-np.sqrt(2) * np.abs(x))
+
+
+def exponential_pdf(x):  # Absolute value of the Laplacian
+    return np.sqrt(2) * np.exp(-np.sqrt(2) * x) * (x >= 0)
 
 
 def sinusoid_pdf(x):
