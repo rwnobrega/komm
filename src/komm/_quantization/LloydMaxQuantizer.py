@@ -45,7 +45,7 @@ class LloydMaxQuantizer(abc.ScalarQuantizer):
         self._levels, self._thresholds = lloyd_max_quantizer(
             self.num_levels,
             self.input_pdf,
-            points_per_interval=4096,
+            points_per_interval=1024,
             max_iter=1000,
         )
 
@@ -104,8 +104,8 @@ class LloydMaxQuantizer(abc.ScalarQuantizer):
         Examples:
             >>> gaussian_pdf = lambda x: 1/np.sqrt(2*np.pi) * np.exp(-x**2/2)
             >>> quantizer = komm.LloydMaxQuantizer(num_levels=8, input_pdf=gaussian_pdf)
-            >>> quantizer.digitize([0, 1, 2, 3, 4, 5, 6, 7])
-            array([4, 5, 7, 7, 7, 7, 7, 7])
+            >>> quantizer.digitize([-2, -1, 1, 2])
+            array([0, 2, 5, 7])
         """
         return super().digitize(input)
 
@@ -114,8 +114,8 @@ class LloydMaxQuantizer(abc.ScalarQuantizer):
         Examples:
             >>> gaussian_pdf = lambda x: 1/np.sqrt(2*np.pi) * np.exp(-x**2/2)
             >>> quantizer = komm.LloydMaxQuantizer(num_levels=8, input_pdf=gaussian_pdf)
-            >>> quantizer.quantize([0, 1, 2, 3, 4, 5, 6, 7]).round(3)
-            array([0.245, 0.756, 2.152, 2.152, 2.152, 2.152, 2.152, 2.152])
+            >>> quantizer.quantize([-2, -1, 1, 2]).round(3)
+            array([-2.152, -0.756,  0.756,  2.152])
         """
         return super().quantize(input)
 
@@ -131,9 +131,12 @@ def lloyd_max_quantizer(
     x_min, x_max = bulk
     center = 0.5 * (x_min + x_max)
 
-    # Initial guess
-    delta = (x_max - x_min) / num_levels
-    y = np.linspace(x_min + delta / 2, x_max - delta / 2, num=num_levels)
+    # Panter–Dite density, optimal for many levels
+    x, p = next(split_input(input_pdf, support, bulk, np.array([]), 2**16))
+    density = np.cbrt(p * np.gradient(x) ** 2)
+    cdf = (np.cumsum(density) - density / 2) / density.sum()
+    # Small offset avoids saddle points
+    y = np.interp((np.arange(num_levels) + 0.5) / num_levels + 1e-7, cdf, x)
     λ = np.empty(num_levels - 1)
 
     for _ in range(max_iter):

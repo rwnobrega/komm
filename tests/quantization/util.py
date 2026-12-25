@@ -27,3 +27,12 @@ def chi_squared_pdf(x):
 
 def student_pdf(x):  # Three degrees of freedom
     return 2 / (np.pi * np.sqrt(3) * (1 + x**2 / 3) ** 2)
+
+
+def gamma_pdf(x):  # Symmetric version of the chi-squared
+    return chi_squared_pdf(np.abs(x)) / 2
+
+
+def pam_pdf(x):  # 4-PAM with noise variance 0.01
+    pdfs = [10 * gaussian_pdf(10 * (x - a)) for a in [-3, -1, 1, 3]]
+    return np.mean(pdfs, axis=0)

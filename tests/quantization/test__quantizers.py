@@ -9,6 +9,7 @@ import komm.abc
 from .util import (
     chi_squared_pdf,
     exponential_pdf,
+    gamma_pdf,
     gaussian_pdf,
     sinusoid_pdf,
     student_pdf,
@@ -85,5 +86,5 @@ def test_quantizers_output_pmf(pdf, quantile):
 def test_quantizers_output_pmf_sum():
     # Pole inside the middle interval
     quantizer = komm.UniformQuantizer(num_levels=3, step=1.0)
-    pmf = quantizer.output_pmf(lambda x: chi_squared_pdf(np.abs(x)) / 2)
+    pmf = quantizer.output_pmf(gamma_pdf)
     np.testing.assert_allclose(pmf.sum(), 1.0)

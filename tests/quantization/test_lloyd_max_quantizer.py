@@ -8,8 +8,10 @@ import komm
 
 from .util import (
     exponential_pdf,
+    gamma_pdf,
     gaussian_pdf,
     laplacian_pdf,
+    pam_pdf,
     sinusoid_pdf,
     uniform_pdf,
 )
@@ -119,6 +121,27 @@ def test_lloyd_max_quantizer_mean_and_std(mean, std):
     )
     levels = (quantizer2.levels - mean) / std
     assert np.allclose(levels, quantizer1.levels, atol=1e-5)
+
+
+def test_lloyd_max_quantizer_many_levels():
+    quantizer = komm.LloydMaxQuantizer(128, gaussian_pdf)
+    mse = quantizer.mean_squared_error(gaussian_pdf)
+    # Panter–Dite formula
+    assert np.isclose(mse, np.sqrt(3) * np.pi / 2 / 128**2, rtol=0.02)
+
+
+@pytest.mark.parametrize("extra_levels", range(5))
+def test_lloyd_max_quantizer_multimodal(extra_levels):
+    quantizer = komm.LloydMaxQuantizer(4 + extra_levels, pam_pdf)
+    mse = quantizer.mean_squared_error(pam_pdf)
+    # Each extra level splits one peak
+    assert np.isclose(mse, 0.01 * (1 - extra_levels / (2 * np.pi)), rtol=1e-4)
+
+
+def test_lloyd_max_quantizer_saddle_point():
+    quantizer = komm.LloydMaxQuantizer(2, gamma_pdf)
+    # The saddle point, at ±1, gives 2.0
+    assert quantizer.mean_squared_error(gamma_pdf) < 1.9
 
 
 @pytest.mark.parametrize(

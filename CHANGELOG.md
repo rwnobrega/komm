@@ -60,6 +60,8 @@
 
 - Fixed early stopping of `LloydMaxQuantizer` for inputs with small variance or large mean.
 
+- Fixed suboptimal `LloydMaxQuantizer` for many levels and for pdfs with several peaks.
+
 - Fixed overflow of `entropy` and `ShannonCode` for tiny probabilities.
 
 ## v0.38.0 (2026-12-08)

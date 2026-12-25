@@ -11,6 +11,7 @@ from .util import (
     exponential_pdf,
     gaussian_pdf,
     laplacian_pdf,
+    pam_pdf,
     sinusoid_pdf,
     uniform_pdf,
 )
@@ -253,11 +254,7 @@ def test_uniform_quantizer_optimal_offset(num_levels, offset, step):
 
 
 def test_uniform_quantizer_optimal_multimodal():
-    def pdf(x):  # Noisy 4-PAM
-        pdfs = [10 * gaussian_pdf(10 * (x - a)) for a in [-3, -1, 1, 3]]
-        return np.mean(pdfs, axis=0)
-
-    quantizer = komm.UniformQuantizer.optimal(8, pdf)
+    quantizer = komm.UniformQuantizer.optimal(8, pam_pdf)
     assert np.isclose(quantizer.step, 2.0)
 
 
