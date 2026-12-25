@@ -94,7 +94,6 @@ class ScalarQuantizer(abc.ScalarQuantizer):
     def mean_squared_error(
         self,
         input_pdf: Callable[[npt.NDArray[np.floating]], npt.NDArray[np.floating]],
-        input_range: tuple[float, float],
         points_per_interval: int = 4096,
     ) -> float:
         r"""
@@ -104,13 +103,10 @@ class ScalarQuantizer(abc.ScalarQuantizer):
             ...     thresholds=[-1.5, -0.3, 0.8, 1.4],
             ... )
             >>> gaussian_pdf = lambda x: 1/np.sqrt(2*np.pi) * np.exp(-x**2/2)
-            >>> quantizer.mean_squared_error(
-            ...     input_pdf=gaussian_pdf,
-            ...     input_range=(-5, 5),
-            ... )  # doctest: +FLOAT_CMP
-            0.13598089455499335
+            >>> quantizer.mean_squared_error(gaussian_pdf)  # doctest: +FLOAT_CMP
+            0.13598671070671606
         """
-        return super().mean_squared_error(input_pdf, input_range, points_per_interval)
+        return super().mean_squared_error(input_pdf, points_per_interval)
 
     def digitize(self, input: npt.ArrayLike) -> npt.NDArray[np.integer]:
         r"""

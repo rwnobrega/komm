@@ -101,7 +101,7 @@ def test_lloyd_max_quantizer_sayood_table_9_6(
     assert np.allclose(quantizer.thresholds, thresholds, atol=0.0005)
     x = np.linspace(input_range[0], input_range[1], num=1000)
     signal_power = np.trapezoid(input_pdf(x) * x**2, x)
-    noise_power = quantizer.mean_squared_error(input_pdf, input_range)
+    noise_power = quantizer.mean_squared_error(input_pdf)
     assert np.isclose(10 * np.log10(signal_power / noise_power), snr_db, atol=0.05)
 
 

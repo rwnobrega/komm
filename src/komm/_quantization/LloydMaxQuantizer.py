@@ -95,7 +95,6 @@ class LloydMaxQuantizer(abc.ScalarQuantizer):
     def mean_squared_error(
         self,
         input_pdf: Callable[[npt.NDArray[np.floating]], npt.NDArray[np.floating]],
-        input_range: tuple[float, float],
         points_per_interval: int = 4096,
     ) -> float:
         r"""
@@ -106,13 +105,10 @@ class LloydMaxQuantizer(abc.ScalarQuantizer):
             ...     input_range=(-5, 5),
             ...     num_levels=8,
             ... )
-            >>> quantizer.mean_squared_error(
-            ...     input_pdf=gaussian_pdf,
-            ...     input_range=(-5, 5),
-            ... )  # doctest: +FLOAT_CMP
-            0.034542475663845607
+            >>> quantizer.mean_squared_error(gaussian_pdf)  # doctest: +FLOAT_CMP
+            0.03454776440954455
         """
-        return super().mean_squared_error(input_pdf, input_range, points_per_interval)
+        return super().mean_squared_error(input_pdf, points_per_interval)
 
     def digitize(self, input: npt.ArrayLike) -> npt.NDArray[np.integer]:
         r"""

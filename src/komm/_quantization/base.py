@@ -6,6 +6,7 @@ import numpy as np
 import numpy.typing as npt
 
 from ..types import Array1D
+from .util import locate_pdf, split_input
 
 
 class ScalarQuantizer(ABC):
@@ -57,7 +58,6 @@ class ScalarQuantizer(ABC):
     def mean_squared_error(
         self,
         input_pdf: Callable[[npt.NDArray[np.floating]], npt.NDArray[np.floating]],
-        input_range: tuple[float, float],
         points_per_interval: int = 4096,
     ) -> float:
         r"""
@@ -68,20 +68,18 @@ class ScalarQuantizer(ABC):
         where $y$ is the quantized signal and $f_X(x)$ is the pdf of the input signal.
 
         Parameters:
-            input_pdf: The pdf $f_X(x)$ of the input signal.
-            input_range: The range $(x_\mathrm{min}, x_\mathrm{max})$ of the input signal.
+            input_pdf: The pdf $f_X(x)$ of the input signal. Must be defined for all $x \in \mathbb{R}$ and integrate to $1$.
             points_per_interval: The number of points per interval for numerical integration. The default value is `4096`.
 
         Returns:
             mse: The mean square quantization error.
         """
         # See [Say06, eq. (9.3)].
-        x_min, x_max = input_range
-        thresholds = np.clip(self.thresholds, x_min, x_max)
-        λ = np.concatenate(([x_min], thresholds, [x_max]))
-        mse = 0.0
-        for i, level in enumerate(self.levels):
-            x = np.linspace(λ[i], λ[i + 1], num=points_per_interval, dtype=float)
-            integrand = (level - x) ** 2 * input_pdf(x)
-            mse += np.trapezoid(integrand, x)
-        return float(mse)
+        support, bulk = locate_pdf(input_pdf)
+        pieces = split_input(
+            input_pdf, support, bulk, self.thresholds, points_per_interval
+        )
+        return sum(
+            float(np.dot((level - x) ** 2, p))
+            for level, (x, p) in zip(self.levels, pieces)
+        )

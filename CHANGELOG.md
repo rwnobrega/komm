@@ -42,13 +42,15 @@
 
 - Dropped support for Python 3.11.
 
+- Removed parameter `input_range` from `mean_squared_error` of quantizers; the input pdf must be defined on the whole real line.
+
 ### Fixed
 
 - Fixed `ExhaustiveCodewordDecoder` and `TrellisCodewordDecoder`, whose ties favored the all-zero message.
 
 - Fixed the length of `LFSRSequence` for non-primitive feedback polynomials.
 
-- Fixed `mean_squared_error` of quantizers for thresholds outside `input_range`.
+- Fixed `mean_squared_error` of quantizers for unbounded pdfs and for thresholds outside the support of the pdf.
 
 ## v0.38.0 (2026-12-08)
 

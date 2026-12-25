@@ -19,3 +19,7 @@ def sinusoid_pdf(x):
 
 def chi_squared_pdf(x):
     return 1 / np.sqrt(2 * np.pi * x) * np.exp(-x / 2) * (x >= 0)
+
+
+def student_pdf(x):  # Three degrees of freedom
+    return 2 / (np.pi * np.sqrt(3) * (1 + x**2 / 3) ** 2)

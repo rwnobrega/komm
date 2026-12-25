@@ -95,10 +95,7 @@ def test_uniform_quantizer_snr(n_bits, peak):
     num_levels = 2**n_bits
     step = 2 * peak / num_levels
     quantizer = komm.UniformQuantizer.mid_riser(num_levels, step)
-    noise_power = quantizer.mean_squared_error(
-        input_pdf=partial(uniform_pdf, peak=peak),
-        input_range=(-peak, peak),
-    )
+    noise_power = quantizer.mean_squared_error(partial(uniform_pdf, peak=peak))
     assert np.isclose(noise_power, quantizer.step**2 / 12)
     signal_power = (2 * peak) ** 2 / 12
     snr_db = 10 * np.log10(signal_power / noise_power)
@@ -150,11 +147,7 @@ gaussian_table = [
 @pytest.mark.parametrize("num_levels, step, mse", gaussian_table)
 def test_uniform_quantizer_gaussian(num_levels, step, mse):
     quantizer = komm.UniformQuantizer(num_levels=num_levels, step=step)
-    assert np.isclose(
-        quantizer.mean_squared_error(input_pdf=gaussian_pdf, input_range=(-6, 6)),
-        mse,
-        atol=5e-5,
-    )
+    assert np.isclose(quantizer.mean_squared_error(gaussian_pdf), mse, atol=5e-5)
 
 
 @pytest.mark.parametrize("num_levels, step, mse", gaussian_table[:7])
@@ -204,11 +197,7 @@ laplacian_table = [
 @pytest.mark.parametrize("num_levels, step, mse", laplacian_table)
 def test_uniform_quantizer_laplacian(num_levels, step, mse):
     quantizer = komm.UniformQuantizer(num_levels=num_levels, step=step)
-    assert np.isclose(
-        quantizer.mean_squared_error(input_pdf=laplacian_pdf, input_range=(-10, 10)),
-        mse,
-        atol=1e-4,
-    )
+    assert np.isclose(quantizer.mean_squared_error(laplacian_pdf), mse, atol=1e-4)
 
 
 @pytest.mark.parametrize("num_levels, step, mse", laplacian_table[:7])

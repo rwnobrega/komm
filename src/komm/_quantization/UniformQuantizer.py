@@ -186,28 +186,21 @@ class UniformQuantizer(abc.ScalarQuantizer):
     def mean_squared_error(
         self,
         input_pdf: Callable[[npt.NDArray[np.floating]], npt.NDArray[np.floating]],
-        input_range: tuple[float, float],
         points_per_interval: int = 4096,
     ) -> float:
         r"""
         Examples:
             >>> quantizer = komm.UniformQuantizer(num_levels=4, step=2.0)
             >>> gaussian_pdf = lambda x: 1/np.sqrt(2*np.pi) * np.exp(-x**2/2)
-            >>> quantizer.mean_squared_error(
-            ...     input_pdf=gaussian_pdf,
-            ...     input_range=(-5, 5),
-            ... )  # doctest: +FLOAT_CMP
-            0.3363025489037716
+            >>> quantizer.mean_squared_error(gaussian_pdf)  # doctest: +FLOAT_CMP
+            0.33630528708592056
             >>> uniform_pdf = lambda x: 1/8 * (np.abs(x) <= 4)
-            >>> quantizer.mean_squared_error(
-            ...     input_pdf=uniform_pdf,
-            ...     input_range=(-4, 4),
-            ... )  # doctest: +FLOAT_CMP
-            0.3333333730891729
+            >>> quantizer.mean_squared_error(uniform_pdf)  # doctest: +FLOAT_CMP
+            0.3333333676694088
             >>> quantizer.step**2 / 12  # doctest: +FLOAT_CMP
             0.3333333333333333
         """
-        return super().mean_squared_error(input_pdf, input_range, points_per_interval)
+        return super().mean_squared_error(input_pdf, points_per_interval)
 
     def digitize(self, input: npt.ArrayLike) -> npt.NDArray[np.integer]:
         r"""
