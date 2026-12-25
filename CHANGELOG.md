@@ -26,6 +26,8 @@
 
 - Implemented [general pulse](https://komm.dev/ref/Pulse), given by its waveform or its spectrum.
 
+- Added class method `optimal` to [uniform quantizers](https://komm.dev/ref/UniformQuantizer/#optimal), for a given input pdf.
+
 ### Breaking changes
 
 - Removed class method `maximum_length_sequence` from `LFSRSequence`; use a primitive feedback polynomial.

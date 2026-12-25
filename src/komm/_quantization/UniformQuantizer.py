@@ -1,5 +1,6 @@
 from collections.abc import Callable
 from functools import cached_property
+from typing import Self
 
 import numpy as np
 import numpy.typing as npt
@@ -7,6 +8,7 @@ import numpy.typing as npt
 from .. import abc
 from .._util.validators import validate_float, validate_integer, validate_positive_float
 from ..types import Array1D
+from .util import validate_input_range
 
 
 class UniformQuantizer(abc.ScalarQuantizer):
@@ -111,6 +113,53 @@ class UniformQuantizer(abc.ScalarQuantizer):
             offset=0.0 if num_levels % 2 == 1 else -0.5,
         )
 
+    @classmethod
+    def optimal(
+        cls,
+        num_levels: int,
+        input_pdf: Callable[[npt.NDArray[np.floating]], npt.NDArray[np.floating]],
+        input_range: tuple[float, float],
+        offset: float = 0.0,
+    ) -> Self:
+        r"""
+        Constructs the uniform quantizer with the *optimal* step for a given input pdf. Of all uniform quantizers with $L$ levels and offset $\theta$, this method returns the one that minimizes the [mean squared error](./#mean_squared_error).
+
+        Parameters:
+            num_levels: The number of quantization levels $L$. It must be greater than $1$.
+
+            input_pdf: The pdf $f_X(x)$ of the input signal. Must be finite in the input range.
+
+            input_range: The range $(x_\mathrm{min}, x_\mathrm{max})$ of the input signal. Must be finite and satisfy $x_\mathrm{min} < x_\mathrm{max}$.
+
+            offset: The offset $\theta$ of the quantizer. The default value is $0$. For non-negative input signals, $L/2$ avoids negative levels.
+
+        Examples:
+            >>> gaussian_pdf = lambda x: 1/np.sqrt(2*np.pi) * np.exp(-x**2/2)
+            >>> quantizer = komm.UniformQuantizer.optimal(
+            ...     num_levels=8,
+            ...     input_pdf=gaussian_pdf,
+            ...     input_range=(-5, 5),
+            ... )
+            >>> quantizer.step  # doctest: +FLOAT_CMP
+            0.5860084349811394
+            >>> quantizer.levels.round(3)
+            array([-2.051, -1.465, -0.879, -0.293,  0.293,  0.879,  1.465,  2.051])
+
+            >>> exponential_pdf = lambda x: np.exp(-x)
+            >>> quantizer = komm.UniformQuantizer.optimal(
+            ...     num_levels=8,
+            ...     input_pdf=exponential_pdf,
+            ...     input_range=(0, 20),
+            ...     offset=4.0,
+            ... )
+            >>> quantizer.levels.round(3)
+            array([0.326, 0.978, 1.63 , 2.282, 2.934, 3.586, 4.238, 4.89 ])
+        """
+        num_levels = validate_integer(num_levels, low=2)
+        input_range = validate_input_range(input_range)
+        step = optimal_step(num_levels, input_pdf, input_range, offset)
+        return cls(num_levels, step, offset)
+
     @cached_property
     def levels(self) -> Array1D[np.floating]:
         r"""
@@ -183,3 +232,35 @@ class UniformQuantizer(abc.ScalarQuantizer):
             array([-3.,  1.,  3.])
         """
         return super().quantize(input)
+
+
+def optimal_step(
+    num_levels: int,
+    input_pdf: Callable[[npt.NDArray[np.floating]], npt.NDArray[np.floating]],
+    input_range: tuple[float, float],
+    offset: float,
+) -> float:
+    def mse(step: float, points_per_interval: int = 256) -> float:
+        quantizer = UniformQuantizer(num_levels, step, offset)
+        return quantizer.mean_squared_error(input_pdf, input_range, points_per_interval)
+
+    # Larger steps waste all but one level
+    max_step = 2 * max(map(abs, input_range))
+    min_step = max_step / (100 * num_levels)
+
+    # Coarse scan, since local minima may exist
+    steps: list[float] = np.geomspace(min_step, max_step, num=400).tolist()
+    best = min(steps, key=mse)
+    if not np.isfinite(mse(best)):
+        raise ValueError("'input_pdf' must be finite in 'input_range'")
+    ratio = steps[1] / steps[0]
+    low, high = best / ratio, best * ratio
+
+    # Ternary search
+    while high - low > 1e-6 * high:
+        third = (high - low) / 3
+        if mse(low + third, 4096) < mse(high - third, 4096):
+            high -= third
+        else:
+            low += third
+    return (low + high) / 2
