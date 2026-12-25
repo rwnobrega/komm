@@ -38,7 +38,7 @@ test_cases = [
         "num_levels": 6,
         "levels": [-1.894, -1.0, -0.3177, 0.3177, 1.0, 1.894],
         "thresholds": [-1.447, -0.6589, 0.0, 0.6589, 1.447],
-        "snr_db": 12.41,
+        "snr_db": 12.37,  # 12.41 in the book
     },
     {
         # In the book, level "0.7560" is "0.6812" and threshold "0.5006" is "0.7560".
@@ -60,7 +60,7 @@ test_cases = [
         "num_levels": 6,
         "levels": [-2.5535, -1.1393, -0.2998, 0.2998, 1.1393, 2.5535],
         "thresholds": [-1.8464, -0.7195, 0.0, 0.7195, 1.8464],
-        "snr_db": 10.51,
+        "snr_db": 10.46,  # 10.51 in the book
     },
     {
         "input_pdf": laplacian_pdf,
@@ -94,7 +94,7 @@ def test_lloyd_max_quantizer_sayood_table_9_6(
     assert np.allclose(quantizer.thresholds, thresholds, atol=0.0005)
     signal_power = 1.0
     noise_power = quantizer.mean_squared_error(input_pdf)
-    assert np.isclose(10 * np.log10(signal_power / noise_power), snr_db, atol=0.05)
+    assert np.isclose(10 * np.log10(signal_power / noise_power), snr_db, atol=0.005)
 
 
 @pytest.mark.filterwarnings("error")
