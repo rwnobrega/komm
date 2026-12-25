@@ -212,7 +212,7 @@ class Constellation[T: (np.floating, np.complexfloating)](ABC):
         $$
             f_Y(\mathbf{y}) = \sum_{j \in [0 : M)} p_j f_{Y \mid X}(\mathbf{y} \mid \mathbf{x}\_j).
         $$
-        The noise $Z$ is as in [posteriors](#posteriors). For more details, see <cite>SA15, Sec. 4.2</cite>.
+        The noise $Z$ is as in [posteriors](./#posteriors). For more details, see <cite>SA15, Sec. 4.2</cite>.
 
         This method computes the expectation numerically, by the trapezoidal rule.
 

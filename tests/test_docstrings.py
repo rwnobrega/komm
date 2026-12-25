@@ -64,3 +64,8 @@ def misindented_sections(path):
 )
 def test_section_indentation(path):
     assert list(misindented_sections(path)) == []
+
+
+def test_same_page_links():
+    # mkdocstrings breaks "](#", but not "](./#"
+    assert [path for path in SRC.rglob("*.py") if "](#" in path.read_text()] == []
