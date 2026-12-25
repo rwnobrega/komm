@@ -42,7 +42,9 @@
 
 - Dropped support for Python 3.11.
 
-- Removed parameter `input_range` from `mean_squared_error` of quantizers; the input pdf must be defined on the whole real line.
+- Removed parameter `input_range` from `LloydMaxQuantizer` and from `mean_squared_error` of quantizers; the input pdf must be defined on the whole real line.
+
+- Swapped the order of the parameters of `LloydMaxQuantizer` to `(num_levels, input_pdf)`.
 
 ### Fixed
 
@@ -50,7 +52,9 @@
 
 - Fixed the length of `LFSRSequence` for non-primitive feedback polynomials.
 
-- Fixed `mean_squared_error` of quantizers for unbounded pdfs and for thresholds outside the support of the pdf.
+- Fixed `LloydMaxQuantizer` and `mean_squared_error` of quantizers for unbounded pdfs.
+
+- Fixed `mean_squared_error` of quantizers for thresholds outside the support of the pdf.
 
 ## v0.38.0 (2026-12-08)
 

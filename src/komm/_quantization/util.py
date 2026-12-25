@@ -4,19 +4,7 @@ from itertools import pairwise
 import numpy as np
 import numpy.typing as npt
 
-from .._util.validators import validate_float_array
 from ..types import Array1D
-
-
-def validate_input_range(input_range: tuple[float, float]) -> tuple[float, float]:
-    x_min, x_max = validate_float_array(input_range, shape=(2,)).tolist()
-    if not np.isfinite([x_min, x_max]).all():
-        raise ValueError(f"'input_range' must be finite (got {(x_min, x_max)})")
-    if not x_min < x_max:
-        raise ValueError(
-            f"'input_range' must satisfy x_min < x_max (got {(x_min, x_max)})"
-        )
-    return x_min, x_max
 
 
 def evaluate_pdf(
@@ -48,12 +36,13 @@ def locate_pdf(
 
     # Mix log and linear grids
     x = np.union1d(np.clip(x, x_min, x_max), np.linspace(x_min, x_max, num=2**14))
-    cdf = np.cumsum(evaluate_pdf(input_pdf, (x[:-1] + x[1:]) / 2) * np.diff(x))
+    p = evaluate_pdf(input_pdf, (x[:-1] + x[1:]) / 2) * np.diff(x)
+    cdf = np.concatenate(([0.0], np.cumsum(p)))
     if not np.isclose(cdf[-1], 1.0, atol=1e-2):
         raise ValueError(f"'input_pdf' must integrate to 1 (got {cdf[-1]:.3g})")
 
     # Range with nearly all the probability
-    low, high = np.interp([1e-6, cdf[-1] - 1e-6], cdf, x[1:]).tolist()
+    low, high = np.interp([1e-6, cdf[-1] - 1e-6], cdf, x).tolist()
     return (x_min, x_max), (low, high)
 
 
