@@ -85,6 +85,20 @@ class LloydMaxQuantizer(abc.ScalarQuantizer):
         """
         return super().mean_squared_error(input_pdf, points_per_interval)
 
+    def output_pmf(
+        self,
+        input_pdf: Callable[[npt.NDArray[np.floating]], npt.NDArray[np.floating]],
+        points_per_interval: int = 4096,
+    ) -> Array1D[np.floating]:
+        r"""
+        Examples:
+            >>> gaussian_pdf = lambda x: 1/np.sqrt(2*np.pi) * np.exp(-x**2/2)
+            >>> quantizer = komm.LloydMaxQuantizer(num_levels=8, input_pdf=gaussian_pdf)
+            >>> quantizer.output_pmf(gaussian_pdf).round(3)
+            array([0.04 , 0.107, 0.161, 0.192, 0.192, 0.161, 0.107, 0.04 ])
+        """
+        return super().output_pmf(input_pdf, points_per_interval)
+
     def digitize(self, input: npt.ArrayLike) -> npt.NDArray[np.integer]:
         r"""
         Examples:

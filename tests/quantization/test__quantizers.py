@@ -9,6 +9,7 @@ import komm.abc
 from .util import (
     chi_squared_pdf,
     exponential_pdf,
+    gaussian_pdf,
     sinusoid_pdf,
     student_pdf,
     uniform_pdf,
@@ -38,10 +39,11 @@ def test_quantizers_on_threshold(quantizer: komm.abc.ScalarQuantizer):
         komm.UniformQuantizer(num_levels=8, step=1.0),
     ],
 )
-def test_quantizers_mse_thresholds_out_of_support(quantizer: komm.abc.ScalarQuantizer):
+def test_quantizers_thresholds_out_of_support(quantizer: komm.abc.ScalarQuantizer):
     # All of [0, 1] goes to 0.5
-    mse = quantizer.mean_squared_error(partial(uniform_pdf, low=0, high=1))
-    np.testing.assert_allclose(mse, 1 / 12, rtol=1e-6)
+    pdf = partial(uniform_pdf, low=0, high=1)
+    np.testing.assert_allclose(quantizer.mean_squared_error(pdf), 1 / 12, rtol=1e-6)
+    np.testing.assert_allclose(quantizer.output_pmf(pdf), quantizer.levels == 0.5)
 
 
 @pytest.mark.filterwarnings("error")
@@ -58,3 +60,30 @@ def test_quantizers_mse_absolute_moments(pdf, first, second):
     quantizer = komm.ScalarQuantizer(levels=[-1.0, 1.0], thresholds=[0.0])
     mse = second - 2 * first + 1  # E[(|X| - 1)^2]
     np.testing.assert_allclose(quantizer.mean_squared_error(pdf), mse, rtol=1e-5)
+
+
+@pytest.mark.filterwarnings("error")
+@pytest.mark.parametrize(
+    "pdf, quantile",
+    [
+        (partial(uniform_pdf, low=0, high=1), lambda u: u),
+        (gaussian_pdf, lambda u: komm.gaussian_q_inv(1 - u)),
+        (exponential_pdf, lambda u: -np.log(1 - u) / np.sqrt(2)),
+        (sinusoid_pdf, lambda u: -np.cos(np.pi * u)),
+        (chi_squared_pdf, lambda u: komm.gaussian_q_inv((1 - u) / 2) ** 2),
+    ],
+)
+def test_quantizers_output_pmf(pdf, quantile):
+    quantizer = komm.ScalarQuantizer(
+        levels=quantile(np.array([0.05, 0.2, 0.45, 0.8])),
+        thresholds=quantile(np.array([0.1, 0.3, 0.6])),
+    )
+    pmf = quantizer.output_pmf(pdf)
+    np.testing.assert_allclose(pmf, [0.1, 0.2, 0.3, 0.4], rtol=1e-5)
+
+
+def test_quantizers_output_pmf_sum():
+    # Pole inside the middle interval
+    quantizer = komm.UniformQuantizer(num_levels=3, step=1.0)
+    pmf = quantizer.output_pmf(lambda x: chi_squared_pdf(np.abs(x)) / 2)
+    np.testing.assert_allclose(pmf.sum(), 1.0)

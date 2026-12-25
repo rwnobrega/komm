@@ -108,6 +108,26 @@ class ScalarQuantizer(abc.ScalarQuantizer):
         """
         return super().mean_squared_error(input_pdf, points_per_interval)
 
+    def output_pmf(
+        self,
+        input_pdf: Callable[[npt.NDArray[np.floating]], npt.NDArray[np.floating]],
+        points_per_interval: int = 4096,
+    ) -> Array1D[np.floating]:
+        r"""
+        Examples:
+            >>> quantizer = komm.ScalarQuantizer(
+            ...     levels=[-2.0, -1.0, 0.0, 1.0, 2.0],
+            ...     thresholds=[-1.5, -0.3, 0.8, 1.4],
+            ... )
+            >>> gaussian_pdf = lambda x: 1/np.sqrt(2*np.pi) * np.exp(-x**2/2)
+            >>> pmf = quantizer.output_pmf(gaussian_pdf)
+            >>> pmf.round(3)
+            array([0.067, 0.315, 0.406, 0.131, 0.081])
+            >>> komm.entropy(pmf)  # doctest: +FLOAT_CMP
+            1.991269121146953
+        """
+        return super().output_pmf(input_pdf, points_per_interval)
+
     def digitize(self, input: npt.ArrayLike) -> npt.NDArray[np.integer]:
         r"""
         Examples:

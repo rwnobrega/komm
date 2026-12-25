@@ -108,52 +108,54 @@ def test_uniform_quantizer_snr(n_bits, peak):
 # Quantizing for Minimum Distortion.
 # Table II.
 gaussian_table = [
-    (2, 1.596, 0.3634),
-    (3, 1.224, 0.1902),
-    (4, 0.9957, 0.1188),
-    (5, 0.8430, 0.08218),
-    (6, 0.7334, 0.06065),
-    (7, 0.6508, 0.04686),
-    (8, 0.5860, 0.03744),
-    (9, 0.5338, 0.03069),
-    (10, 0.4908, 0.02568),
-    (11, 0.4546, 0.02185),
-    (12, 0.4238, 0.01885),
-    (13, 0.3972, 0.01645),
-    (14, 0.3739, 0.01450),
-    (15, 0.3534, 0.01289),
-    (16, 0.3352, 0.01154),
-    (17, 0.3189, 0.01040),
-    (18, 0.3042, 0.009430),
-    (19, 0.2909, 0.008594),
-    (20, 0.2788, 0.007869),
-    (21, 0.2678, 0.007235),
-    (22, 0.2576, 0.006678),
-    (23, 0.2482, 0.006185),
-    (24, 0.2396, 0.005747),
-    (25, 0.2315, 0.005355),
-    (26, 0.2240, 0.005004),
-    (27, 0.2171, 0.004687),
-    (28, 0.2105, 0.004401),
-    (29, 0.2044, 0.004141),
-    (30, 0.1987, 0.003905),
-    (31, 0.1932, 0.003688),
-    (32, 0.1881, 0.003490),
-    (33, 0.1833, 0.003308),
-    (34, 0.1787, 0.003141),
-    (35, 0.1744, 0.002986),
-    (36, 0.1703, 0.002843),
+    (2, 1.596, 0.3634, 1.000),
+    (3, 1.224, 0.1902, 1.536),
+    (4, 0.9957, 0.1188, 1.904),
+    (5, 0.8430, 0.08218, 2.183),
+    (6, 0.7334, 0.06065, 2.409),
+    (7, 0.6508, 0.04686, 2.598),
+    (8, 0.5860, 0.03744, 2.761),
+    (9, 0.5338, 0.03069, 2.904),
+    (10, 0.4908, 0.02568, 3.032),
+    (11, 0.4546, 0.02185, 3.148),
+    (12, 0.4238, 0.01885, 3.253),
+    (13, 0.3972, 0.01645, 3.350),
+    (14, 0.3739, 0.01450, 3.440),
+    (15, 0.3534, 0.01289, 3.524),
+    (16, 0.3352, 0.01154, 3.602),
+    (17, 0.3189, 0.01040, 3.676),
+    (18, 0.3042, 0.009430, 3.746),
+    (19, 0.2909, 0.008594, 3.811),
+    (20, 0.2788, 0.007869, 3.874),
+    (21, 0.2678, 0.007235, 3.933),
+    (22, 0.2576, 0.006678, 3.990),
+    (23, 0.2482, 0.006185, 4.045),
+    (24, 0.2396, 0.005747, 4.097),
+    (25, 0.2315, 0.005355, 4.146),
+    (26, 0.2240, 0.005004, 4.194),
+    (27, 0.2171, 0.004687, 4.241),
+    (28, 0.2105, 0.004401, 4.285),
+    (29, 0.2044, 0.004141, 4.328),
+    (30, 0.1987, 0.003905, 4.370),
+    (31, 0.1932, 0.003688, 4.410),
+    (32, 0.1881, 0.003490, 4.449),
+    (33, 0.1833, 0.003308, 4.487),
+    (34, 0.1787, 0.003141, 4.524),
+    (35, 0.1744, 0.002986, 4.560),
+    (36, 0.1703, 0.002843, 4.594),
 ]
 
 
-@pytest.mark.parametrize("num_levels, step, mse", gaussian_table)
-def test_uniform_quantizer_gaussian(num_levels, step, mse):
+@pytest.mark.parametrize("num_levels, step, mse, entropy", gaussian_table)
+def test_uniform_quantizer_gaussian(num_levels, step, mse, entropy):
     quantizer = komm.UniformQuantizer(num_levels=num_levels, step=step)
     assert np.isclose(quantizer.mean_squared_error(gaussian_pdf), mse, atol=5e-5)
+    pmf = quantizer.output_pmf(gaussian_pdf)
+    assert np.isclose(komm.entropy(pmf), entropy, atol=8e-4)
 
 
-@pytest.mark.parametrize("num_levels, step, mse", gaussian_table[:7])
-def test_uniform_quantizer_optimal_gaussian(num_levels, step, mse):
+@pytest.mark.parametrize("num_levels, step, mse, entropy", gaussian_table[:7])
+def test_uniform_quantizer_optimal_gaussian(num_levels, step, mse, entropy):
     quantizer = komm.UniformQuantizer.optimal(num_levels, gaussian_pdf)
     assert np.isclose(quantizer.step, step, atol=3e-4)
 
@@ -162,55 +164,57 @@ def test_uniform_quantizer_optimal_gaussian(num_levels, step, mse):
 # Quantizing Characteristics for Signals Having Laplacian Amplitude Probability Density Function.
 # Table 1.
 laplacian_table = [
-    (2, 1.4142, 0.5000),
-    (3, 1.4142, 0.2642),
-    (4, 1.0874, 0.1963),  # 0.1936 in the paper
-    (5, 1.0245, 0.1330),
-    (6, 0.8707, 0.1095),
-    (7, 0.8218, 0.0831),
-    (8, 0.7309, 0.0717),
-    (9, 0.6940, 0.0580),  # 0.6490 in the paper
-    (10, 0.6335, 0.0515),
-    (11, 0.6048, 0.0433),
-    (12, 0.5613, 0.0392),
-    (13, 0.5385, 0.0339),
-    (14, 0.5056, 0.0310),
-    (15, 0.4869, 0.0274),
-    (16, 0.4610, 0.0254),
-    (17, 0.4454, 0.0227),
-    (18, 0.4245, 0.0212),  # 0.0210 in the paper
-    (19, 0.4113, 0.0192),
-    (20, 0.3940, 0.0180),
-    (21, 0.3826, 0.0165),
-    (22, 0.3680, 0.0156),
-    (23, 0.3581, 0.0144),
-    (24, 0.3456, 0.0136),
-    (25, 0.3369, 0.0127),
-    (26, 0.3261, 0.0120),
-    (27, 0.3184, 0.0112),
-    (28, 0.3089, 0.0107),
-    (29, 0.3020, 0.0101),
-    (30, 0.2937, 0.0096),
-    (31, 0.2875, 0.0091),
-    (32, 0.2800, 0.0087),
+    (2, 1.4142, 0.5000, 1.0000),
+    (3, 1.4142, 0.2642, 1.3169),
+    (4, 1.0874, 0.1963, 1.7507),  # 0.1936 in the paper
+    (5, 1.0245, 0.1330, 1.8649),
+    (6, 0.8707, 0.1095, 2.1255),
+    (7, 0.8218, 0.0831, 2.2073),
+    (8, 0.7309, 0.0717, 2.3919),
+    (9, 0.6940, 0.0580, 2.4607),  # 0.6490 in the paper
+    (10, 0.6335, 0.0515, 2.6028),
+    (11, 0.6048, 0.0433, 2.6636),
+    (12, 0.5613, 0.0392, 2.7788),
+    (13, 0.5385, 0.0339, 2.8336),
+    (14, 0.5056, 0.0310, 2.9303),
+    (15, 0.4869, 0.0274, 2.9802),
+    (16, 0.4610, 0.0254, 3.0634),
+    (17, 0.4454, 0.0227, 3.1093),
+    (18, 0.4245, 0.0212, 3.1822),  # 0.0210 in the paper
+    (19, 0.4113, 0.0192, 3.2249),
+    (20, 0.3940, 0.0180, 3.2897),
+    (21, 0.3826, 0.0165, 3.3293),
+    (22, 0.3680, 0.0156, 3.3878),
+    (23, 0.3581, 0.0144, 3.4249),
+    (24, 0.3456, 0.0136, 3.4781),
+    (25, 0.3369, 0.0127, 3.5130),
+    (26, 0.3261, 0.0120, 3.5619),
+    (27, 0.3184, 0.0112, 3.5947),
+    (28, 0.3089, 0.0107, 3.6398),
+    (29, 0.3020, 0.0101, 3.6708),
+    (30, 0.2937, 0.0096, 3.7128),
+    (31, 0.2875, 0.0091, 3.7423),
+    (32, 0.2800, 0.0087, 3.7813),
 ]
 
 
-@pytest.mark.parametrize("num_levels, step, mse", laplacian_table)
-def test_uniform_quantizer_laplacian(num_levels, step, mse):
+@pytest.mark.parametrize("num_levels, step, mse, entropy", laplacian_table)
+def test_uniform_quantizer_laplacian(num_levels, step, mse, entropy):
     quantizer = komm.UniformQuantizer(num_levels=num_levels, step=step)
     assert np.isclose(quantizer.mean_squared_error(laplacian_pdf), mse, atol=1e-4)
+    pmf = quantizer.output_pmf(laplacian_pdf)
+    assert np.isclose(komm.entropy(pmf), entropy, atol=4e-4)
 
 
-@pytest.mark.parametrize("num_levels, step, mse", laplacian_table[:7])
-def test_uniform_quantizer_optimal_laplacian(num_levels, step, mse):
+@pytest.mark.parametrize("num_levels, step, mse, entropy", laplacian_table[:7])
+def test_uniform_quantizer_optimal_laplacian(num_levels, step, mse, entropy):
     quantizer = komm.UniformQuantizer.optimal(num_levels, laplacian_pdf)
     assert np.isclose(quantizer.step, step, atol=3e-4)
 
 
 @pytest.mark.filterwarnings("error")
-@pytest.mark.parametrize("num_levels, step, mse", laplacian_table[2:7:2])
-def test_uniform_quantizer_optimal_exponential(num_levels, step, mse):
+@pytest.mark.parametrize("num_levels, step, mse, entropy", laplacian_table[2:7:2])
+def test_uniform_quantizer_optimal_exponential(num_levels, step, mse, entropy):
     quantizer = komm.UniformQuantizer.optimal(
         num_levels // 2, exponential_pdf, num_levels / 4
     )

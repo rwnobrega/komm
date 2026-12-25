@@ -202,6 +202,23 @@ class UniformQuantizer(abc.ScalarQuantizer):
         """
         return super().mean_squared_error(input_pdf, points_per_interval)
 
+    def output_pmf(
+        self,
+        input_pdf: Callable[[npt.NDArray[np.floating]], npt.NDArray[np.floating]],
+        points_per_interval: int = 4096,
+    ) -> Array1D[np.floating]:
+        r"""
+        Examples:
+            >>> quantizer = komm.UniformQuantizer(num_levels=4, step=2.0)
+            >>> gaussian_pdf = lambda x: 1/np.sqrt(2*np.pi) * np.exp(-x**2/2)
+            >>> quantizer.output_pmf(gaussian_pdf).round(3)
+            array([0.023, 0.477, 0.477, 0.023])
+            >>> uniform_pdf = lambda x: 1/8 * (np.abs(x) <= 4)
+            >>> quantizer.output_pmf(uniform_pdf).round(3)
+            array([0.25, 0.25, 0.25, 0.25])
+        """
+        return super().output_pmf(input_pdf, points_per_interval)
+
     def digitize(self, input: npt.ArrayLike) -> npt.NDArray[np.integer]:
         r"""
         Examples:
