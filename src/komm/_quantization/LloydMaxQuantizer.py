@@ -14,7 +14,7 @@ from .util import locate_pdf, split_input
 @dataclass
 class LloydMaxQuantizer(abc.ScalarQuantizer):
     r"""
-    Lloyd–Max scalar quantizer. It is a [scalar quantizer](/ref/ScalarQuantizer) that minimizes the mean squared error (MSE) between the input signal $X$ and its quantized version. For more details, see <cite>Say06, Sec. 9.6.1</cite>.
+    Lloyd–Max scalar quantizer. It is a [scalar quantizer](/ref/ScalarQuantizer) that minimizes the mean squared error (MSE) between the input signal $X$ and its quantized version. The minimum is global for log-concave <span>pdf</span>s, but may be local for others. For more details, see <cite>Say06, Sec. 9.6.1</cite>.
 
     Parameters:
         num_levels: The number $L$ of quantization levels. It must be greater than $1$.
