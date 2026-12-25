@@ -115,6 +115,7 @@ def lloyd_max_quantizer(
     # See [Say06, eqs. (9.27) and (9.28)].
     support, bulk = locate_pdf(input_pdf)
     x_min, x_max = bulk
+    center = 0.5 * (x_min + x_max)
 
     # Initial guess
     delta = (x_max - x_min) / num_levels
@@ -128,7 +129,8 @@ def lloyd_max_quantizer(
         for i, (x, p) in enumerate(pieces):
             if p.sum() != 0:
                 y[i] = np.dot(x, p) / p.sum()
-        if np.allclose(y, y_old):
+        # Tolerance independent of mean and scale
+        if np.allclose(y - center, y_old - center, atol=1e-9 * (x_max - x_min)):
             break
 
     return y, λ

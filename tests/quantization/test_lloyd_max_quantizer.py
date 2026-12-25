@@ -111,6 +111,16 @@ def test_lloyd_max_quantizer_infinite_pdf():
     assert np.allclose(quantizer.levels, [-2 / np.pi, 2 / np.pi])
 
 
+@pytest.mark.parametrize("mean, std", [(0, 1e-8), (1000, 1)])
+def test_lloyd_max_quantizer_mean_and_std(mean, std):
+    quantizer1 = komm.LloydMaxQuantizer(8, gaussian_pdf)
+    quantizer2 = komm.LloydMaxQuantizer(
+        8, lambda x: gaussian_pdf((x - mean) / std) / std
+    )
+    levels = (quantizer2.levels - mean) / std
+    assert np.allclose(levels, quantizer1.levels, atol=1e-5)
+
+
 @pytest.mark.parametrize(
     "num_levels, pdf, error, message",
     [

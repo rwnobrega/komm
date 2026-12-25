@@ -56,6 +56,8 @@
 
 - Fixed `mean_squared_error` of quantizers for thresholds outside the support of the pdf.
 
+- Fixed early stopping of `LloydMaxQuantizer` for inputs with small variance or large mean.
+
 ## v0.38.0 (2026-12-08)
 
 ### Added
