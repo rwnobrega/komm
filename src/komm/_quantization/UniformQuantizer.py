@@ -8,7 +8,7 @@ import numpy.typing as npt
 from .. import abc
 from .._util.validators import validate_float, validate_integer, validate_positive_float
 from ..types import Array1D
-from .util import validate_input_range
+from .util import locate_pdf, split_input
 
 
 class UniformQuantizer(abc.ScalarQuantizer):
@@ -118,7 +118,6 @@ class UniformQuantizer(abc.ScalarQuantizer):
         cls,
         num_levels: int,
         input_pdf: Callable[[npt.NDArray[np.floating]], npt.NDArray[np.floating]],
-        input_range: tuple[float, float],
         offset: float = 0.0,
     ) -> Self:
         r"""
@@ -127,9 +126,7 @@ class UniformQuantizer(abc.ScalarQuantizer):
         Parameters:
             num_levels: The number of quantization levels $L$. It must be greater than $1$.
 
-            input_pdf: The pdf $f_X(x)$ of the input signal. Must be finite in the input range.
-
-            input_range: The range $(x_\mathrm{min}, x_\mathrm{max})$ of the input signal. Must be finite and satisfy $x_\mathrm{min} < x_\mathrm{max}$.
+            input_pdf: The pdf $f_X(x)$ of the input signal. Must be defined for all $x \in \mathbb{R}$ and integrate to $1$.
 
             offset: The offset $\theta$ of the quantizer. The default value is $0$. For non-negative input signals, $L/2$ avoids negative levels.
 
@@ -138,26 +135,23 @@ class UniformQuantizer(abc.ScalarQuantizer):
             >>> quantizer = komm.UniformQuantizer.optimal(
             ...     num_levels=8,
             ...     input_pdf=gaussian_pdf,
-            ...     input_range=(-5, 5),
             ... )
             >>> quantizer.step  # doctest: +FLOAT_CMP
-            0.5860084349811394
+            0.5860194257362359
             >>> quantizer.levels.round(3)
             array([-2.051, -1.465, -0.879, -0.293,  0.293,  0.879,  1.465,  2.051])
 
-            >>> exponential_pdf = lambda x: np.exp(-x)
+            >>> exponential_pdf = lambda x: np.exp(-x) * (x >= 0)
             >>> quantizer = komm.UniformQuantizer.optimal(
             ...     num_levels=8,
             ...     input_pdf=exponential_pdf,
-            ...     input_range=(0, 20),
             ...     offset=4.0,
             ... )
             >>> quantizer.levels.round(3)
             array([0.326, 0.978, 1.63 , 2.282, 2.934, 3.586, 4.238, 4.89 ])
         """
         num_levels = validate_integer(num_levels, low=2)
-        input_range = validate_input_range(input_range)
-        step = optimal_step(num_levels, input_pdf, input_range, offset)
+        step = optimal_step(num_levels, input_pdf, offset)
         return cls(num_levels, step, offset)
 
     @cached_property
@@ -237,22 +231,27 @@ class UniformQuantizer(abc.ScalarQuantizer):
 def optimal_step(
     num_levels: int,
     input_pdf: Callable[[npt.NDArray[np.floating]], npt.NDArray[np.floating]],
-    input_range: tuple[float, float],
     offset: float,
 ) -> float:
+    support, bulk = locate_pdf(input_pdf)
+
     def mse(step: float, points_per_interval: int = 256) -> float:
         quantizer = UniformQuantizer(num_levels, step, offset)
-        return quantizer.mean_squared_error(input_pdf, input_range, points_per_interval)
+        pieces = split_input(
+            input_pdf, support, bulk, quantizer.thresholds, points_per_interval
+        )
+        return sum(
+            float(np.dot((level - x) ** 2, p))
+            for level, (x, p) in zip(quantizer.levels, pieces)
+        )
 
     # Larger steps waste all but one level
-    max_step = 2 * max(map(abs, input_range))
+    max_step = 2 * max(map(abs, bulk))
     min_step = max_step / (100 * num_levels)
 
     # Coarse scan, since local minima may exist
     steps: list[float] = np.geomspace(min_step, max_step, num=400).tolist()
     best = min(steps, key=mse)
-    if not np.isfinite(mse(best)):
-        raise ValueError("'input_pdf' must be finite in 'input_range'")
     ratio = steps[1] / steps[0]
     low, high = best / ratio, best * ratio
 

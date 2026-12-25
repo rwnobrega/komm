@@ -6,7 +6,13 @@ import pytest
 
 import komm
 
-from .util import gaussian_pdf, laplacian_pdf, uniform_pdf
+from .util import (
+    chi_squared_pdf,
+    gaussian_pdf,
+    laplacian_pdf,
+    sinusoid_pdf,
+    uniform_pdf,
+)
 
 
 def test_uniform_quantizer_mid_riser():
@@ -153,7 +159,7 @@ def test_uniform_quantizer_gaussian(num_levels, step, mse):
 
 @pytest.mark.parametrize("num_levels, step, mse", gaussian_table[:7])
 def test_uniform_quantizer_optimal_gaussian(num_levels, step, mse):
-    quantizer = komm.UniformQuantizer.optimal(num_levels, gaussian_pdf, (-6, 6))
+    quantizer = komm.UniformQuantizer.optimal(num_levels, gaussian_pdf)
     assert np.isclose(quantizer.step, step, atol=3e-4)
 
 
@@ -207,42 +213,70 @@ def test_uniform_quantizer_laplacian(num_levels, step, mse):
 
 @pytest.mark.parametrize("num_levels, step, mse", laplacian_table[:7])
 def test_uniform_quantizer_optimal_laplacian(num_levels, step, mse):
-    quantizer = komm.UniformQuantizer.optimal(num_levels, laplacian_pdf, (-10, 10))
+    quantizer = komm.UniformQuantizer.optimal(num_levels, laplacian_pdf)
     assert np.isclose(quantizer.step, step, atol=3e-4)
 
 
-@pytest.mark.parametrize("offset, step", [(0.0, 1 / 4), (4.0, 1 / 8)])
-def test_uniform_quantizer_optimal_offset(offset, step):
-    # Uniform pdf in [0, 1)
-    quantizer = komm.UniformQuantizer.optimal(8, np.ones_like, (0, 1), offset)
+@pytest.mark.filterwarnings("error")
+@pytest.mark.parametrize("num_levels, step, mse", laplacian_table[2:7:2])
+def test_uniform_quantizer_optimal_exponential(num_levels, step, mse):
+    def pdf(x):  # Absolute value of the Laplacian
+        return np.sqrt(2) * np.exp(-np.sqrt(2) * x) * (x >= 0)
+
+    quantizer = komm.UniformQuantizer.optimal(num_levels // 2, pdf, num_levels / 4)
+    assert np.isclose(quantizer.step, step, atol=3e-4)
+
+
+# Optimal step for two levels: 2 E[|X|]
+@pytest.mark.parametrize(
+    "pdf, step",
+    [
+        (lambda x: gaussian_pdf(x / 1e6) / 1e6, 2e6 * np.sqrt(2 / np.pi)),
+        (lambda x: gaussian_pdf(x * 1e6) * 1e6, 2e-6 * np.sqrt(2 / np.pi)),
+        (lambda x: gaussian_pdf(x - 1000), 2000),
+        (sinusoid_pdf, 4 / np.pi),
+        (lambda x: chi_squared_pdf(x / 2) / 2, 4),
+    ],
+)
+def test_uniform_quantizer_optimal_two_levels(pdf, step):
+    quantizer = komm.UniformQuantizer.optimal(2, pdf)
+    assert np.isclose(quantizer.step, step, atol=0.0)
+
+
+@pytest.mark.parametrize(
+    "num_levels, offset, step",
+    [
+        (3, 0.25, 4 / (5 + np.sqrt(3.4))),  # Zero of the MSE derivative
+        (8, 0.0, 1 / 4),
+        (8, 4.0, 1 / 8),
+    ],
+)
+def test_uniform_quantizer_optimal_offset(num_levels, offset, step):
+    def pdf(x):  # Uniform in [0, 1)
+        return 1.0 * (0 <= x) * (x < 1)
+
+    quantizer = komm.UniformQuantizer.optimal(num_levels, pdf, offset)
     assert np.isclose(quantizer.step, step)
     assert quantizer.offset == offset
 
 
 def test_uniform_quantizer_optimal_multimodal():
     def pdf(x):  # Noisy 4-PAM
-        return np.sum([gaussian_pdf(10 * (x - a)) for a in [-3, -1, 1, 3]], axis=0)
+        pdfs = [10 * gaussian_pdf(10 * (x - a)) for a in [-3, -1, 1, 3]]
+        return np.mean(pdfs, axis=0)
 
-    quantizer = komm.UniformQuantizer.optimal(8, pdf, (-5, 5))
+    quantizer = komm.UniformQuantizer.optimal(8, pdf)
     assert np.isclose(quantizer.step, 2.0)
 
 
 @pytest.mark.parametrize(
-    "num_levels, input_range, message",
+    "num_levels, pdf, message",
     [
-        (0, (-6, 6), "'num_levels' must be at least 2 (got 0)"),
-        (8, (6, -6), "'input_range' must satisfy x_min < x_max (got (6.0, -6.0))"),
+        (0, gaussian_pdf, "'num_levels' must be at least 2 (got 0)"),
+        (8, np.zeros_like, "'input_pdf' must integrate to 1 (got 0)"),
+        (8, np.ones_like, "'input_pdf' must integrate to 1 (got 2e+09)"),
     ],
 )
-def test_uniform_quantizer_optimal_invalid(num_levels, input_range, message):
+def test_uniform_quantizer_optimal_invalid(num_levels, pdf, message):
     with pytest.raises(ValueError, match=escape(message)):
-        komm.UniformQuantizer.optimal(num_levels, gaussian_pdf, input_range)
-
-
-@pytest.mark.filterwarnings("ignore::RuntimeWarning")
-def test_uniform_quantizer_optimal_infinite_pdf():
-    def pdf(x):  # Sinusoid
-        return 1 / (np.pi * np.sqrt(1 - x**2))
-
-    with pytest.raises(ValueError, match="'input_pdf' must be finite in 'input_range'"):
-        komm.UniformQuantizer.optimal(8, pdf, (-1, 1))
+        komm.UniformQuantizer.optimal(num_levels, pdf)
