@@ -15,7 +15,7 @@ from ..types import Array2D
 
 class NaturalLabeling(abc.Labeling):
     r"""
-    Natural binary labeling. It is a [binary labeling](/ref/Labeling) in which integer $i \in [0 : 2^m)$ is mapped to its base-$2$ representation (MSB-first).
+    Natural binary labeling. It is a [binary labeling](/ref/Labeling) in which integer $i \in [0 : 2^m)$ is mapped to its base-$2$ representation (MSB-first). For more details, see <cite>AA11, Sec. II-B</cite>.
 
     Parameters:
         num_bits: The number $m$ of bits of each label. Must satisfy $m \geq 1$.
