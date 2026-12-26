@@ -145,6 +145,13 @@ def test_validate_integer_array_bool_and_empty():
     assert array.size == 0
 
 
+@pytest.mark.parametrize("value, dtype", [(2**63 - 1, np.int64), (2**63, np.uint64)])
+def test_validate_integer_array_uint64(value, dtype):
+    array = validate_integer_array(np.array([value], dtype=np.uint64))
+    assert array.dtype == dtype
+    np.testing.assert_equal(array, [value])
+
+
 @pytest.mark.parametrize(
     "value, got",
     [

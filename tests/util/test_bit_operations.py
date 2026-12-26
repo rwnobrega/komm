@@ -63,6 +63,16 @@ def test_bit_operations_bit_order():
     )
 
 
+@pytest.mark.parametrize("dtype", [np.uint8, np.uint64])
+def test_bit_operations_input_dtype(dtype):
+    integers = komm.bits_to_int(np.array([0, 1, 1, 1], dtype=dtype), width=2)
+    assert integers.dtype == np.int64
+    np.testing.assert_equal(integers, [2, 3])
+    bits = komm.int_to_bits(np.array([2, 3], dtype=dtype), width=2)
+    assert bits.dtype == np.int64
+    np.testing.assert_equal(bits, [0, 1, 1, 1])
+
+
 def test_bit_operations_invalid():
     with pytest.raises(ValueError, match="last dimension of 'input' must be"):
         komm.bits_to_int([0, 1, 0], width=2)

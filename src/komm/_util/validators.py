@@ -146,6 +146,8 @@ def validate_integer_array(
         raise TypeError(
             f"'{arg_name()}' must contain only integers (got {value.dtype})"
         )
+    if value.dtype == np.uint64 and value.max() < 2**63:
+        value = value.astype(int)  # uint64 and int64 promote to float64
     if low is not None and high is not None:
         if not (value.min() >= low and value.max() < high):
             raise ValueError(f"elements of '{arg_name()}' must be in [{low}:{high})")

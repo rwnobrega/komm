@@ -118,7 +118,7 @@ def test_hard_decoders_input_not_integer(decoder, method):
 
 
 @pytest.mark.parametrize("decoder", hard_decoders)
-@pytest.mark.parametrize("dtype", [bool, np.uint8])
+@pytest.mark.parametrize("dtype", [bool, np.uint8, np.uint64])
 def test_hard_decoders_input_dtype(decoder, dtype, rng):
     r = rng.integers(0, 2, decoder.code.length)
     np.testing.assert_array_equal(decoder.decode(r.astype(dtype)), decoder.decode(r))
