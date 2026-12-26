@@ -30,6 +30,8 @@
 
 - Added method `output_pmf` to [quantizers](https://komm.dev/ref/ScalarQuantizer/#output_pmf), for a given input pdf.
 
+- Implemented [folded labeling](https://komm.dev/ref/FoldedLabeling).
+
 ### Breaking changes
 
 - Removed class method `maximum_length_sequence` from `LFSRSequence`; use a primitive feedback polynomial.

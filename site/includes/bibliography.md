@@ -1,3 +1,4 @@
+*[AA11]: Erik Agrell and Alex Alvarado. Optimal alphabets and binary labelings for BICM at low SNR. IEEE Transactions on Information Theory, 57(10):6650–6672, 2011.
 *[Abr00]: Sílvio A. Abrantes. Codificação de Fonte: Duas Breves Visitas. FEUP Edições, 2000. ISBN 978-9727520398.
 *[Abr10]: Sílvio A. Abrantes. Códigos Correctores de Erros em Comunicações Digitais. FEUP Edições, 2010. ISBN 978-9727521272.
 *[And22]: Jeffrey G. Andrews. A Primer on Zadoff Chu Sequences. arXiv:2211.05702v2 [cs.IT], 2022.

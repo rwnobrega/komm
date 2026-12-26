@@ -14,6 +14,11 @@ num_bits = [1, 2, 3]
 for args in product(num_bits):
     params.append(komm.NaturalLabeling(*args))
 
+# Folded
+num_bits = [1, 2, 3]
+for args in product(num_bits):
+    params.append(komm.FoldedLabeling(*args))
+
 # Reflected
 num_bits = [1, 2, 3]
 for args in product(num_bits):
@@ -95,6 +100,7 @@ def test_labeling_invalid_input(labeling: komm.abc.Labeling):
     "cls, message",
     [
         (komm.NaturalLabeling, "'num_bits' must be a positive integer"),
+        (komm.FoldedLabeling, "'num_bits' must be a positive integer"),
         (komm.ReflectedLabeling, "'num_bits' must be a positive integer"),
         (komm.ReflectedRectangularLabeling, "'num_bits' must be at least 2"),
     ],

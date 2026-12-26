@@ -90,6 +90,7 @@ from ._integer_coding.TabooCode import TabooCode
 from ._integer_coding.UnaryCode import UnaryCode
 
 # Labelings
+from ._labelings.FoldedLabeling import FoldedLabeling
 from ._labelings.Labeling import Labeling
 from ._labelings.NaturalLabeling import NaturalLabeling
 from ._labelings.ProductLabeling import ProductLabeling
@@ -229,6 +230,7 @@ __all__ = [
     "TabooCode",
     "UnaryCode",
     # _labelings
+    "FoldedLabeling",
     "Labeling",
     "NaturalLabeling",
     "ProductLabeling",
