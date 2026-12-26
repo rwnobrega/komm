@@ -62,7 +62,7 @@ class Labeling(ABC):
         Returns the indices corresponding to a given sequence of bits.
 
         Parameters:
-            bits: The bits to be converted to indices. Must be an array with elements in $\mathbb{B}$ whose last dimension is a multiple $m$.
+            bits: The bits to be converted to indices. Must be an array with elements in $\mathbb{B}$ whose last dimension is a multiple of $m$.
 
         Returns:
             indices: The indices corresponding to the given bits. Has the same shape as `bits`, but with the last dimension contracted by a factor of $m$.
