@@ -23,7 +23,7 @@ def test_labeling_reflected():
         ],
     )
     lab = komm.ReflectedLabeling(3)
-    # There is a typo in [AS15, Fig. 2.12], where the last two columns are swapped.
+    # [SA15, Fig. 2.13]
     assert np.array_equal(
         lab.matrix,
         [
