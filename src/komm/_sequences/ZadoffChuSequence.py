@@ -85,7 +85,7 @@ class ZadoffChuSequence(abc.Sequence[np.complexfloating]):
         For Zadoff–Chu sequences with $q$ coprime to $L$, it is given by
         $$
             \tilde{R}[\ell] = \begin{cases}
-                L, & \ell = 0, \, \pm L, \, \pm 2L, \ldots, \\\\
+                L, & \ell \bmod L = 0, \\\\
                 0, & \text{otherwise}.
             \end{cases}
         $$

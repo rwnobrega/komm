@@ -124,7 +124,7 @@ class LFSRSequence(abc.BinarySequence):
         For [maximum-length sequences](./#is_maximum_length), it is given by
         $$
             \tilde{R}[\ell] = \begin{cases}
-                L, & \ell = 0, \, \pm L, \, \pm 2L, \ldots, \\\\
+                L, & \ell \bmod L = 0, \\\\
                 -1, & \text{otherwise}.
             \end{cases}
         $$

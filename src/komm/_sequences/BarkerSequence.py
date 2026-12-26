@@ -70,7 +70,7 @@ class BarkerSequence(abc.BinarySequence):
         $$
             R[\ell] = \begin{cases}
                 L, & \ell = 0, \\\\
-                (-1)^{(L - 1) / 2}, & \ell = \pm 2, \, \pm 4, \ldots, \, \pm (L - 1), \\\\
+                (-1)^{(L - 1) / 2}, & 0 < |\ell| < L, \, \text{$\ell$ even}, \\\\
                 0, & \text{otherwise}.
             \end{cases}
         $$
@@ -89,7 +89,7 @@ class BarkerSequence(abc.BinarySequence):
         For Barker sequences of odd length, it is given by
         $$
             \tilde{R}[\ell] = \begin{cases}
-                L, & \ell = 0, \, \pm L, \, \pm 2L, \ldots, \\\\
+                L, & \ell \bmod L = 0, \\\\
                 (-1)^{(L - 1) / 2}, & \text{otherwise}.
             \end{cases}
         $$

@@ -91,7 +91,7 @@ class FrankSequence(abc.Sequence[np.complexfloating]):
         For Frank sequences with $q$ coprime to $N$, it is given by
         $$
             \tilde{R}[\ell] = \begin{cases}
-                L, & \ell = 0, \, \pm L, \, \pm 2L, \ldots, \\\\
+                L, & \ell \bmod L = 0, \\\\
                 0, & \text{otherwise}.
             \end{cases}
         $$
