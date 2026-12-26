@@ -120,8 +120,8 @@ class FoldedLabeling(abc.Labeling):
         r"""
         Examples:
             >>> labeling = komm.FoldedLabeling(3)
-            >>> labeling.marginalize([0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.3])
-            array([-0.40546511,  0.40546511,  0.40546511])
+            >>> labeling.marginalize([0.1, 0.1, 0.1, 0.1, 0.1, 0.3, 0.1, 0.1])
+            array([-0.40546511, -0.40546511,  0.40546511])
         """
         return super().marginalize(metrics)
 

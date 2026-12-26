@@ -34,12 +34,16 @@ class ReflectedLabeling(abc.Labeling):
     def matrix(self) -> Array2D[np.integer]:
         r"""
         Examples:
-            >>> labeling = komm.ReflectedLabeling(2)
+            >>> labeling = komm.ReflectedLabeling(3)
             >>> labeling.matrix
-            array([[0, 0],
-                   [0, 1],
-                   [1, 1],
-                   [1, 0]])
+            array([[0, 0, 0],
+                   [0, 0, 1],
+                   [0, 1, 1],
+                   [0, 1, 0],
+                   [1, 1, 0],
+                   [1, 1, 1],
+                   [1, 0, 1],
+                   [1, 0, 0]])
         """
         m = self._num_bits
         ints = np.arange(1 << m)
@@ -50,9 +54,9 @@ class ReflectedLabeling(abc.Labeling):
     def num_bits(self) -> int:
         r"""
         Examples:
-            >>> labeling = komm.ReflectedLabeling(2)
+            >>> labeling = komm.ReflectedLabeling(3)
             >>> labeling.num_bits
-            2
+            3
         """
         return self._num_bits
 
@@ -60,9 +64,9 @@ class ReflectedLabeling(abc.Labeling):
     def cardinality(self) -> int:
         r"""
         Examples:
-            >>> labeling = komm.ReflectedLabeling(2)
+            >>> labeling = komm.ReflectedLabeling(3)
             >>> labeling.cardinality
-            4
+            8
         """
         m = self._num_bits
         return 2**m
@@ -72,21 +76,28 @@ class ReflectedLabeling(abc.Labeling):
     def inverse_mapping(self) -> dict[tuple[int, ...], int]:
         r"""
         Examples:
-            >>> labeling = komm.ReflectedLabeling(2)
+            >>> labeling = komm.ReflectedLabeling(3)
             >>> labeling.inverse_mapping
-            {(0, 0): 0, (0, 1): 1, (1, 1): 2, (1, 0): 3}
+            {(0, 0, 0): 0,
+             (0, 0, 1): 1,
+             (0, 1, 1): 2,
+             (0, 1, 0): 3,
+             (1, 1, 0): 4,
+             (1, 1, 1): 5,
+             (1, 0, 1): 6,
+             (1, 0, 0): 7}
         """
         return super().inverse_mapping
 
     def indices_to_bits(self, indices: npt.ArrayLike) -> npt.NDArray[np.integer]:
         r"""
         Examples:
-            >>> labeling = komm.ReflectedLabeling(2)
-            >>> labeling.indices_to_bits([2, 0])
-            array([1, 1, 0, 0])
-            >>> labeling.indices_to_bits([[2, 0], [3, 3]])
-            array([[1, 1, 0, 0],
-                   [1, 0, 1, 0]])
+            >>> labeling = komm.ReflectedLabeling(3)
+            >>> labeling.indices_to_bits([5, 0])
+            array([1, 1, 1, 0, 0, 0])
+            >>> labeling.indices_to_bits([[5, 0], [7, 7]])
+            array([[1, 1, 1, 0, 0, 0],
+                   [1, 0, 0, 1, 0, 0]])
         """
         m = self._num_bits
         indices = validate_integer_array(indices, low=0, high=2**m)
@@ -96,12 +107,12 @@ class ReflectedLabeling(abc.Labeling):
     def bits_to_indices(self, bits: npt.ArrayLike) -> npt.NDArray[np.integer]:
         r"""
         Examples:
-            >>> labeling = komm.ReflectedLabeling(2)
-            >>> labeling.bits_to_indices([1, 1, 0, 0])
-            array([2, 0])
-            >>> labeling.bits_to_indices([[1, 1, 0, 0], [1, 0, 1, 0]])
-            array([[2, 0],
-                   [3, 3]])
+            >>> labeling = komm.ReflectedLabeling(3)
+            >>> labeling.bits_to_indices([1, 1, 1, 0, 0, 0])
+            array([5, 0])
+            >>> labeling.bits_to_indices([[1, 1, 1, 0, 0, 0], [1, 0, 0, 1, 0, 0]])
+            array([[5, 0],
+                   [7, 7]])
         """
         m = self._num_bits
         bits = validate_binary_array(bits)
@@ -114,11 +125,8 @@ class ReflectedLabeling(abc.Labeling):
     def marginalize(self, metrics: npt.ArrayLike) -> npt.NDArray[np.floating]:
         r"""
         Examples:
-            >>> labeling = komm.ReflectedLabeling(2)
-            >>> labeling.marginalize([0.1, 0.2, 0.3, 0.4, 0.25, 0.25, 0.25, 0.25])
-            array([-0.84729786,  0.        ,  0.        ,  0.        ])
-            >>> labeling.marginalize([[0.1, 0.2, 0.3, 0.4], [0.25, 0.25, 0.25, 0.25]])
-            array([[-0.84729786,  0.        ],
-                   [ 0.        ,  0.        ]])
+            >>> labeling = komm.ReflectedLabeling(3)
+            >>> labeling.marginalize([0.1, 0.1, 0.1, 0.1, 0.1, 0.3, 0.1, 0.1])
+            array([-0.40546511, -0.40546511, -0.40546511])
         """
         return super().marginalize(metrics)
