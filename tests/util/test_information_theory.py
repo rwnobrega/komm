@@ -1,3 +1,4 @@
+from math import log
 from re import escape
 
 import numpy as np
@@ -92,6 +93,16 @@ def test_relative_entropy_never_nan(rng):
         pmf /= pmf.sum()
         qpm /= qpm.sum()
         assert not np.isnan(komm.relative_entropy(pmf, qpm))
+
+
+@pytest.mark.filterwarnings("error")
+@pytest.mark.parametrize(
+    "base, expected",
+    [(2.0, 536), (4.0, 268), ("e", 536 * log(2))],
+)
+def test_relative_entropy_tiny_probability(base, expected):
+    result = komm.relative_entropy([0.5, 0.5], [1.0, 2.0**-1074], base=base)
+    np.testing.assert_allclose(result, expected)
 
 
 @pytest.mark.parametrize(

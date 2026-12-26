@@ -151,13 +151,14 @@ def relative_entropy(
         raise ValueError("inputs must have the same shape")
     mask = pmf > 0
     pmf, qmf = pmf[mask], qmf[mask]
+    # pmf / qmf may overflow
     with np.errstate(divide="ignore"):
         if base == "e":
-            log_quotient = np.log(pmf / qmf)
+            log_quotient = np.log(pmf) - np.log(qmf)
         elif base == 2.0:
-            log_quotient = np.log2(pmf / qmf)
+            log_quotient = np.log2(pmf) - np.log2(qmf)
         else:
-            log_quotient = np.log(pmf / qmf) / np.log(base)
+            log_quotient = (np.log(pmf) - np.log(qmf)) / np.log(base)
     return float(np.dot(pmf, log_quotient))
 
 

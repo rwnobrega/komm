@@ -62,7 +62,7 @@
 
 - Fixed suboptimal `LloydMaxQuantizer` for many levels and for pdfs with several peaks.
 
-- Fixed overflow of `entropy` and `ShannonCode` for tiny probabilities.
+- Fixed overflow of `entropy`, `relative_entropy`, and `ShannonCode` for tiny probabilities.
 
 ## v0.38.0 (2026-12-08)
 
