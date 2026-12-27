@@ -19,6 +19,8 @@ BINARY_SEQUENCES = [
     komm.KasamiSequence(lfsr3, shift=2),
     komm.LFSRSequence(0b10011),
     komm.LFSRSequence(0b10101),
+    komm.LegendreSequence(11),
+    komm.LegendreSequence(13),
     komm.WalshHadamardSequence(16),
     komm.WalshHadamardSequence(16, index=5),
 ]

@@ -116,6 +116,7 @@ Sequences:
   - BinarySequence
   - BarkerSequence
   - WalshHadamardSequence
+  - LegendreSequence
   - LFSRSequence
   - GoldSequence
   - KasamiSequence

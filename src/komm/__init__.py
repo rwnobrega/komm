@@ -134,6 +134,7 @@ from ._sequences.FrankSequence import FrankSequence
 from ._sequences.GoldSequence import GoldSequence
 from ._sequences.KasamiSequence import KasamiSequence
 from ._sequences.LFSRSequence import LFSRSequence
+from ._sequences.LegendreSequence import LegendreSequence
 from ._sequences.Sequence import Sequence
 from ._sequences.WalshHadamardSequence import WalshHadamardSequence
 from ._sequences.ZadoffChuSequence import ZadoffChuSequence
@@ -270,6 +271,7 @@ __all__ = [
     "GoldSequence",
     "KasamiSequence",
     "LFSRSequence",
+    "LegendreSequence",
     "Sequence",
     "WalshHadamardSequence",
     "ZadoffChuSequence",

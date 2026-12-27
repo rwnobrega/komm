@@ -20,6 +20,7 @@
 *[Hay04]: Simon Haykin. Communication Systems. John Wiley & Sons, 4th edition, 2004. ISBN 978-0471178699.
 *[HK97]: Tor Helleseth and Torleiv Kløve. The Newton radius of codes. IEEE Transactions on Information Theory, 43(6):1820–1831, 1997.
 *[HP03]: W. Cary Huffman and Vera Pless. Fundamentals of Error-Correcting Codes. Cambridge University Press, 2003. ISBN 978-0521782807.
+*[Ipa05]: Valery P. Ipatov. Spread Spectrum and CDMA: Principles and Applications. John Wiley & Sons, 2005. ISBN 978-0470091784.
 *[ISO24]: ISO/IEC. Information technology — Automatic identification and data capture techniques — QR code bar code symbology specification. ISO/IEC 18004:2024, 2024.
 *[JS72]: Frederick Jelinek and Kenneth S. Schneider. On variable-length-to-block coding. IEEE Transactions on Information Theory, 18(6):765–774, 1972.
 *[JZ15]: Rolf Johannesson and Kamil Sh. Zigangirov. Fundamentals of Convolutional Coding. Wiley-IEEE Press, 2nd edition, 2015. ISBN 978-0470276839.
@@ -39,6 +40,7 @@
 *[Say06]: Khalid Sayood. Introduction to Data Compression. Elsevier, 3rd edition, 2006. ISBN 978-0126208627.
 *[Skl01]: Bernard Sklar. Digital Communications: Fundamentals and Applications. Prentice Hall, 2nd edition, 2001. ISBN 978-0130847881.
 *[SM10]: David Salomon and Giovanni Motta. Handbook of Data Compression. Springer, 5th edition, 2010. ISBN 978-1848829022.
+*[Tur64]: Richard J. Turyn. The linear generation of the Legendre sequence. Journal of the Society for Industrial and Applied Mathematics, 12(1):115–116, 1964.
 *[vL72]: Jacobus H. van Lint. A new description of the Nadler code. IEEE Transactions on Information Theory, 18(6):825–826, 1972.
 *[WBR01]: Christian Weiß, Christian Bettstetter, and Sven Riedel. Code construction and decoding of parallel concatenated tail-biting codes. IEEE Transactions on Information Theory, 47(1):366–386, 2001.
 *[XiD03]: Sebastià Xambó i Descamps. Block Error-Correcting Codes: A Computational Primer. Springer-Verlag, 2003. ISBN 978-3642189975.
