@@ -22,7 +22,7 @@ class LegendreSequence(abc.BinarySequence):
     $$
     That is, $x[0] = 1$ and $x[n] = \left( \frac{n}{L} \right)$ for $n \neq 0$, where $\left( \frac{n}{L} \right)$ is the *Legendre symbol*.
 
-    If $L \equiv 3 \pmod 4$, its [cyclic autocorrelation](./#cyclic_autocorrelation) is $-1$ except at multiples of $L$, as in [maximum-length sequences](/ref/LFSRSequence/#is_maximum_length). For more details, see <cite>Ipa05, Sec. 6.9</cite>.
+    If $L \equiv 3 \pmod 4$, its [cyclic autocorrelation](./#cyclic_autocorrelation) is $-1$ except at multiples of $L$, as in [maximum-length sequences](/ref/LFSRSequence/#is_maximum_length). In this case, the *Paley construction* gives a Hadamard matrix of order $L + 1$ from the shifts of the sequence <cite>MS77, Ch. 2, §3</cite>. For more details, see <cite>Ipa05, Sec. 6.9</cite>.
 
     Parameters:
         length: The length $L$ of the Legendre sequence. Must be an odd prime.

@@ -31,7 +31,7 @@ class WalshHadamardSequence(abc.BinarySequence):
             H_{2^{m-1}} & -H_{2^{m-1}}
         \end{bmatrix},
     $$
-    for $m = 1, 2, \ldots$. In *dyadic ordering* (also known as *Paley ordering*), the matrix $H_L^{\mathrm{d}}$ is obtained by applying the bit-reversal permutation to the rows of $H_L$. In *sequency ordering* (also known as *Walsh ordering*), the matrix $H_L^{\mathrm{s}}$ is obtained by applying the Gray-code permutation to the rows of $H_L^{\mathrm{d}}$; its row $i$ has exactly $i$ sign changes. For example, for $L = 8$,
+    for $m = 1, 2, \ldots$. This recursion is the *Sylvester construction* of Hadamard matrices. In *dyadic ordering* (also known as *Paley ordering*), the matrix $H_L^{\mathrm{d}}$ is obtained by applying the bit-reversal permutation to the rows of $H_L$. In *sequency ordering* (also known as *Walsh ordering*), the matrix $H_L^{\mathrm{s}}$ is obtained by applying the Gray-code permutation to the rows of $H_L^{\mathrm{d}}$; its row $i$ has exactly $i$ sign changes. For example, for $L = 8$,
     $$
         H_8 =
         \begin{bmatrix}
