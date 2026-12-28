@@ -44,14 +44,25 @@ bound = sum(B[j] * pairwise(j) for j in range(len(B)))
 uncoded = komm.gaussian_q(np.sqrt(2 * ebn0))
 
 # %%
+constellation = komm.PAMConstellation(2)
+grid_db = np.linspace(-1, 0, 11)
+capacity = []
+for n0 in eb / 10 ** (grid_db / 10):
+    capacity.append(constellation.mutual_information(n0 / 2))
+
+limit_db = np.interp(rate, capacity, grid_db)
+print(f"{limit_db:.2f}")
+
+# %%
 import matplotlib.pyplot as plt
 
 fig, ax = plt.subplots()
 ax.semilogy(ebn0_db, uncoded, "k--", label="Uncoded")
 ax.semilogy(ebn0_db[2:8], bound, "C0", label="Union bound")
 ax.semilogy(ebn0_db[:7], ber, "C0o", label="Simulation")
-ax.set(xlabel=r"$E_\mathrm{b}/N_0$ (dB)", ylabel="BER", ylim=(1e-6, 1e-1))
-ax.set_xticks(ebn0_db)
+ax.axvline(limit_db, color="C0", ls=":", label="Shannon limit")
+ax.set(xlabel=r"$E_\mathrm{b}/N_0$ (dB)", ylabel="BER")
+ax.set(xlim=(-1.5, 10.5), ylim=(1e-6, 1e-1), xticks=range(-1, 11))
 ax.grid(which="both")
-ax.legend(loc="lower left")
+ax.legend(loc="upper right")
 plt.show()

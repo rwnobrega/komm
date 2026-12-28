@@ -2,8 +2,6 @@
 # https://komm.dev/gallery/nadler-code/
 
 # %%
-from itertools import product
-
 import numpy as np
 import komm
 
@@ -17,19 +15,17 @@ table = [
     "00110 1010100", "00110 0101011", "11101 0100000", "11101 1011111",
     "01111 0011000", "01111 1100111", "10111 1001010", "10111 0110101",
 ]
-nadler = np.array([[int(b) for b in row if b != " "] for row in table])
+words = np.array([[int(b) for b in row if b != " "] for row in table])
+nadler = komm.Codebook(words)
 
 # %%
-x = nadler[0] ^ nadler[2] ^ nadler[4]
-print(any(np.array_equal(x, v) for v in nadler))
+print(komm.Codebook(words ^ words[0]).is_linear())
 
 # %%
-def codeword_distance_distribution(codewords):
-    M, n = codewords.shape
-    distances = np.sum(codewords[:, np.newaxis] ^ codewords, axis=-1)
-    return np.bincount(distances.ravel(), minlength=n + 1) / M
+print(nadler.codeword_distance_distribution())
 
-print(codeword_distance_distribution(nadler))
+# %%
+print(nadler.is_distance_invariant())
 
 # %%
 rm = komm.ReedMullerCode(mu=4, rho=1)
@@ -38,14 +34,7 @@ linear = komm.BlockCode(generator_matrix=G)
 print(linear.codeword_weight_distribution())
 
 # %%
-def received_distance_distribution(codewords):
-    M, n = codewords.shape
-    received = np.array(list(product([0, 1], repeat=n)))
-    distances = np.sum(received[:, np.newaxis] ^ codewords, axis=-1)
-    d = np.min(distances, axis=-1)
-    return np.bincount(d, minlength=n + 1) / M
-
-alpha_nadler = received_distance_distribution(nadler)
+alpha_nadler = nadler.received_distance_distribution()
 print(alpha_nadler)
 
 # %%
@@ -72,9 +61,9 @@ ax.legend()
 plt.show()
 
 # %%
-parity = np.sum(nadler, axis=1, keepdims=True) % 2
-vanlint = np.delete(np.hstack([nadler, parity]), 2, axis=1)
-print(codeword_distance_distribution(vanlint))
+parity = np.sum(words, axis=1, keepdims=True) % 2
+vanlint = komm.Codebook(np.delete(np.hstack([words, parity]), 2, axis=1))
+print(vanlint.codeword_distance_distribution())
 
 # %%
-print(received_distance_distribution(vanlint))
+print(vanlint.received_distance_distribution())

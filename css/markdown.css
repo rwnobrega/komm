@@ -14,6 +14,10 @@ div .centered p {
   content: "]";
 }
 
+.md-typeset :not(cite) > abbr {
+  border-bottom: none;
+}
+
 .md-typeset a[href^="http"]:not(.md-content__button)::after {
   content: "\2060"; /* Word joiner: icon never wraps alone. */
   padding-right: 0.9em;
