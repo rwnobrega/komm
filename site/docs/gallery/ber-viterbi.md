@@ -71,6 +71,21 @@ The bound goes from $2$ to $7$ dB, with the rate of the terminated code. Without
 
 ```
 
+The [Shannon limit](shannon-limit.md) for the rate $R$ of the terminated code is the smallest $E_\mathrm{b} / N_0$ for which the capacity of the channel reaches $R$. With soft decisions, the capacity is the [mutual information](/ref/Constellation#mutual_information) of the [PAM constellation](/ref/PAMConstellation) of order $2$ with equally likely points. By interpolation, the limit is about $-0.50$ dB:
+
+```pycon
+>>> constellation = komm.PAMConstellation(2)
+>>> grid_db = np.linspace(-1, 0, 11)
+>>> capacity = []
+>>> for n0 in eb / 10 ** (grid_db / 10):
+...     capacity.append(constellation.mutual_information(n0 / 2))
+
+>>> limit_db = np.interp(rate, capacity, grid_db)
+>>> print(f"{limit_db:.2f}")
+-0.50
+
+```
+
 To plot the curves, with [Matplotlib](https://matplotlib.org):
 
 ```python
@@ -80,15 +95,16 @@ fig, ax = plt.subplots()
 ax.semilogy(ebn0_db, uncoded, "k--", label="Uncoded")
 ax.semilogy(ebn0_db[2:8], bound, "C0", label="Union bound")
 ax.semilogy(ebn0_db[:7], ber, "C0o", label="Simulation")
-ax.set(xlabel=r"$E_\mathrm{b}/N_0$ (dB)", ylabel="BER", ylim=(1e-6, 1e-1))
-ax.set_xticks(ebn0_db)
+ax.axvline(limit_db, color="C0", ls=":", label="Shannon limit")
+ax.set(xlabel=r"$E_\mathrm{b}/N_0$ (dB)", ylabel="BER")
+ax.set(xlim=(-1.5, 10.5), ylim=(1e-6, 1e-1), xticks=range(-1, 11))
 ax.grid(which="both")
-ax.legend(loc="lower left")
+ax.legend(loc="upper right")
 plt.show()
 ```
 
 <figure markdown>
-  ![Bit error rate of soft-decision Viterbi decoding of the (3, 1, 2) convolutional code over the AWGN channel, by simulation and by the union bound, compared with uncoded transmission.](/fig/ber_viterbi.svg)
+  ![Bit error rate of soft-decision Viterbi decoding of the (3, 1, 2) convolutional code over the AWGN channel, by simulation and by the union bound, compared with uncoded transmission and with the Shannon limit.](/fig/ber_viterbi.svg)
 </figure>
 
-The union bound is loose for low $E_\mathrm{b} / N_0$, where it even exceeds the BER of uncoded transmission, and tight for high $E_\mathrm{b} / N_0$. At $6$ dB, the simulation lands on the bound, within its statistical error. For a BER of $10^{-5}$, the code needs about $6.2$ dB, by the bound, against $9.6$ dB without coding, a gain of about $3.4$ dB. For high $E_\mathrm{b} / N_0$, the gain approaches $10 \log_{10} (R d_\mathrm{free})$ dB, which is about $3.7$ dB for $R = 1 / 3$ and $d_\mathrm{free} = 7$.
+The union bound is loose for low $E_\mathrm{b} / N_0$, where it even exceeds the BER of uncoded transmission, and tight for high $E_\mathrm{b} / N_0$. At $6$ dB, the simulation lands on the bound, within its statistical error. For a BER of $10^{-5}$, the code needs about $6.2$ dB, by the bound, against $9.6$ dB without coding, a gain of about $3.4$ dB. For high $E_\mathrm{b} / N_0$, the gain approaches $10 \log_{10} (R d_\mathrm{free})$ dB, which is about $3.7$ dB for $R = 1 / 3$ and $d_\mathrm{free} = 7$. The Shannon limit, in turn, is about $6.7$ dB below the $6.2$ dB of the code: above $-0.50$ dB, there are codes of this rate with error probability as small as desired.
