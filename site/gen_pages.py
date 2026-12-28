@@ -1,4 +1,5 @@
 import inspect
+import tomllib
 from pathlib import Path
 
 import mkdocs_gen_files
@@ -11,7 +12,9 @@ import komm
 def get_data(toc):
     src_dir = Path(komm.__file__).parents[1]
     repo_url = mkdocs_gen_files.FilesEditor.current().config.repo_url
-    src_url = f"{repo_url}blob/v{komm.__version__}/src"
+    # komm.__version__ is stale until reinstalled
+    version = tomllib.loads(Path("pyproject.toml").read_text())["project"]["version"]
+    src_url = f"{repo_url}blob/v{version}/src"
 
     def _get_source_url(obj):
         lines, start = inspect.getsourcelines(obj)
