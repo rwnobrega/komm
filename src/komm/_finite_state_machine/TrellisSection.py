@@ -74,7 +74,7 @@ class TrellisSection:
         if not np.all(entered > 0):
             raise ValueError("'transitions' must enter every next state")
         if outputs is None:
-            outputs = np.tile(np.arange(self.num_input_symbols), (self.num_states, 1))
+            outputs = np.tile(np.arange(self.input_cardinality), (self.num_states, 1))
         self.outputs: Array2D[np.integer] = validate_integer_array(
             outputs, low=0, shape=self.transitions.shape
         )
@@ -117,7 +117,7 @@ class TrellisSection:
         return int(self.transitions.max()) + 1
 
     @property
-    def num_input_symbols(self) -> int:
+    def input_cardinality(self) -> int:
         r"""
         The size (cardinality) of the input alphabet $\mathcal{X}$.
 
@@ -126,7 +126,7 @@ class TrellisSection:
             ...     transitions=[[0, -1], [1, -1], [0, -1], [1, -1]],
             ...     outputs=[[0, 3], [1, 2], [3, 0], [2, 1]],
             ... )
-            >>> section.num_input_symbols
+            >>> section.input_cardinality
             2
         """
         return self.transitions.shape[1]

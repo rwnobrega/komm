@@ -87,7 +87,7 @@ class MooreMachine:
         return self.transitions.shape[0]
 
     @cached_property
-    def num_input_symbols(self) -> int:
+    def input_cardinality(self) -> int:
         r"""
         The size (cardinality) of the input alphabet $\mathcal{X}$.
 
@@ -96,13 +96,13 @@ class MooreMachine:
             ...     transitions=[[0, 1], [2, 3], [0, 1], [2, 3]],
             ...     outputs=[0, 0, 1, 1],
             ... )
-            >>> machine.num_input_symbols
+            >>> machine.input_cardinality
             2
         """
         return self.transitions.shape[1]
 
     @cached_property
-    def num_output_symbols(self) -> int:
+    def output_cardinality(self) -> int:
         r"""
         The size (cardinality) of the output alphabet $\mathcal{Y}$.
 
@@ -111,7 +111,7 @@ class MooreMachine:
             ...     transitions=[[0, 1], [2, 3], [0, 1], [2, 3]],
             ...     outputs=[0, 0, 1, 1],
             ... )
-            >>> machine.num_output_symbols
+            >>> machine.output_cardinality
             2
         """
         return int(np.amax(self.outputs)) + 1
@@ -146,7 +146,7 @@ class MooreMachine:
             >>> final_state
             2
         """
-        calX = self.num_input_symbols
+        calX = self.input_cardinality
         input = validate_integer_array(input, low=0, high=calX, ndim=1)
         initial_state = validate_integer(initial_state, low=0, high=self.num_states)
         output = np.empty_like(input, dtype=int)

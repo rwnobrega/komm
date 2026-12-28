@@ -190,7 +190,7 @@ class LowRateConvolutionalCode(abc.ConvolutionalCode):
         Examples:
             >>> code = komm.LowRateConvolutionalCode([0o117, 0o155])
             >>> fsm = code.finite_state_machine()
-            >>> (fsm.num_input_symbols, fsm.num_output_symbols, fsm.num_states)
+            >>> (fsm.input_cardinality, fsm.output_cardinality, fsm.num_states)
             (2, 4, 64)
         """
         return super().finite_state_machine()

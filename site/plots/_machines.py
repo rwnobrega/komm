@@ -21,7 +21,7 @@ def mealy(machine, positions):
 
 
 def moore(machine, positions, symbols=None):
-    symbols = symbols or range(machine.num_output_symbols)
+    symbols = symbols or range(machine.output_cardinality)
     nodes = [f"${s}/{symbols[y]}$" for s, y in enumerate(machine.outputs)]
     edges = [(s, n, f"${x}$") for (s, x), n in np.ndenumerate(machine.transitions)]
     return diagram(positions, nodes, edges)

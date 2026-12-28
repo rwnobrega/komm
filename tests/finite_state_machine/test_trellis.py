@@ -27,7 +27,7 @@ def random_trellis(rng: np.random.Generator, length: int) -> komm.Trellis:
 
 def all_paths(trellis: komm.Trellis):
     # Initial state, inputs, outputs, final state
-    num_inputs = trellis[0].num_input_symbols
+    num_inputs = trellis[0].input_cardinality
     for s0 in range(trellis[0].num_states):
         for inputs in product(range(num_inputs), repeat=len(trellis)):
             s, outputs = s0, []

@@ -161,7 +161,7 @@ class ConvolutionalCode(ABC):
         # The all-zero response sorts first
         _, classes = np.unique(response, axis=0, return_inverse=True)
         classes = classes.ravel()
-        transitions = np.empty((classes.max() + 1, fsm.num_input_symbols), dtype=int)
+        transitions = np.empty((classes.max() + 1, fsm.input_cardinality), dtype=int)
         outputs = np.empty_like(transitions)
         transitions[classes] = classes[fsm.transitions]
         outputs[classes] = fsm.outputs
@@ -227,7 +227,7 @@ class ConvolutionalCode(ABC):
         fsm = self._observable_quotient()
         nxt: list[list[int]] = fsm.transitions.tolist()
         out: list[list[int]] = fsm.outputs.tolist()
-        inputs = range(fsm.num_input_symbols)
+        inputs = range(fsm.input_cardinality)
         w_in = [x.bit_count() for x in inputs]
         w_out = [[y.bit_count() for y in row] for row in out]
 
@@ -295,7 +295,7 @@ class ConvolutionalCode(ABC):
             w, s = heappop(heap)
             if s == 0 and w > 0:
                 return int(w)
-            for x in range(fsm.num_input_symbols):
+            for x in range(fsm.input_cardinality):
                 s1 = fsm.transitions[s][x]
                 w1 = w + fsm.outputs[s][x].bit_count()
                 if w1 < best[s1]:

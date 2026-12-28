@@ -242,7 +242,7 @@ class Trellis(Sequence[TrellisSection]):
         # Backward recursion, with the posteriors
         beta = np.broadcast_to(final_metrics, (*shape, self[-1].num_next_states))
         if symbols == "input":
-            log_posteriors = np.empty((*shape, len(self), self[0].num_input_symbols))
+            log_posteriors = np.empty((*shape, len(self), self[0].input_cardinality))
         else:  # symbols == "output"
             log_posteriors = np.full(branch_metrics.shape, -np.inf)
         for t in reversed(range(len(self))):

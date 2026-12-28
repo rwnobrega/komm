@@ -233,7 +233,7 @@ class HighRateConvolutionalCode(abc.ConvolutionalCode):
         Examples:
             >>> code = komm.HighRateConvolutionalCode([0o12, 0o15, 0o13, 0o11])
             >>> fsm = code.finite_state_machine()
-            >>> (fsm.num_input_symbols, fsm.num_output_symbols, fsm.num_states)
+            >>> (fsm.input_cardinality, fsm.output_cardinality, fsm.num_states)
             (8, 16, 8)
         """
         return super().finite_state_machine()

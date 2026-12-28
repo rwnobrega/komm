@@ -616,10 +616,10 @@ def path_weights_by_search(code, max_weight):
         if s == 0:
             counts[i, j] += 1
             return
-        for x in range(fsm.num_input_symbols):
+        for x in range(fsm.input_cardinality):
             search(s, x, i, j)
 
-    for x in range(1, fsm.num_input_symbols):
+    for x in range(1, fsm.input_cardinality):
         search(0, x, 0, 0)
     num_rows = max((i for i, _ in counts), default=0) + 1
     table = np.zeros((num_rows, max_weight + 1), dtype=int)

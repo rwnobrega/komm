@@ -463,7 +463,7 @@ def reachable_sections(
     inputs = np.empty((states.size, num_blocks), dtype=int)
     index = np.arange(states.size)
     for t in reversed(range(num_blocks)):
-        index, inputs[:, t] = np.divmod(firsts[t][index], fsm.num_input_symbols)
+        index, inputs[:, t] = np.divmod(firsts[t][index], fsm.input_cardinality)
     return sections, states, inputs
 
 
@@ -569,7 +569,7 @@ class ZeroTermination(TerminationStrategy):
             next_keys, next_index = np.unique(
                 np.column_stack([paths, tail[:, j + 1 :]]), axis=0, return_inverse=True
             )
-            transitions = np.full((keys.shape[0], fsm.num_input_symbols), -1)
+            transitions = np.full((keys.shape[0], fsm.input_cardinality), -1)
             transitions[index.ravel(), tail[:, j]] = next_index.ravel()
             sections.append(TrellisSection(transitions, fsm.outputs[keys[:, 0]]))
             keys, index = next_keys, next_index

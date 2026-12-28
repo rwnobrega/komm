@@ -50,6 +50,8 @@
 
 - Swapped the order of the parameters of `LloydMaxQuantizer` to `(num_levels, input_pdf)`.
 
+- Renamed property `num_input_symbols` of `MealyMachine`, `MooreMachine`, and `TrellisSection` to `input_cardinality`, and `num_output_symbols` of the first two to `output_cardinality`.
+
 ### Fixed
 
 - Fixed `ExhaustiveCodewordDecoder` and `TrellisCodewordDecoder`, whose ties favored the all-zero message.

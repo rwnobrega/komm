@@ -144,7 +144,7 @@ def trellis_words(trellis: komm.Trellis) -> list[tuple[int, ...]]:
         paths = [
             (section.transitions[s, x], word + (section.outputs[s, x],))
             for s, word in paths
-            for x in range(section.num_input_symbols)
+            for x in range(section.input_cardinality)
             if section.transitions[s, x] >= 0
         ]
     return sorted(word for _, word in paths)
