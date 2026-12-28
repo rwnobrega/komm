@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Added
+
+- Added `py.typed` marker, so that type checkers use the annotations of the library.
+
 ## v0.39.0 (2026-12-28)
 
 ### Added
