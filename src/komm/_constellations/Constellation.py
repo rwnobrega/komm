@@ -15,12 +15,23 @@ class Constellation[T: (np.floating, np.complexfloating)](abc.Constellation[T]):
         matrix: The constellation matrix $\mathbf{X}$. Must be a non-empty 2D-array of shape $(M, N)$ with real or complex entries and distinct rows. A 1D-array of size $M$ is taken as a column ($N = 1$).
 
     Examples:
-        The real constellation depicted in the figure below has $M = 5$ and $N = 2$.
-        <figure markdown>
-        ![Example for real constellation with M = 5 and N = 2](/fig/constellation_crux.svg)
-        </figure>
+        1. The real constellation depicted in the figure below has $M = 5$ and $N = 2$.
+            <figure markdown>
+            ![Example for real constellation with M = 5 and N = 2](/fig/constellation_crux.svg)
+            </figure>
 
-            >>> const = komm.Constellation([[0, 4], [-2, 2], [2, 2], [1, 1], [0, -2]])
+                >>> const = komm.Constellation(
+                ...     [[0, 4], [-2, 2], [2, 2], [1, 1], [0, -2]]
+                ... )
+
+        1. The complex constellation below has $M = 4$ and $N = 1$, so its matrix can be given as a 1D-array.
+
+                >>> const = komm.Constellation([1, 1j, -1, -1j])
+                >>> const.matrix
+                array([[ 1.+0.j],
+                       [ 0.+1.j],
+                       [-1.+0.j],
+                       [-0.-1.j]])
     """
 
     def __init__(self, matrix: npt.ArrayLike) -> None:
