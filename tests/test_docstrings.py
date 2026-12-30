@@ -26,11 +26,7 @@ def long_example_lines(path):
                 yield i + 1
 
 
-@pytest.mark.parametrize(
-    "path",
-    sorted(SRC.rglob("*.py")),
-    ids=lambda path: path.relative_to(SRC).as_posix(),
-)
+@pytest.mark.parametrize("path", sorted(SRC.rglob("*.py")))
 def test_example_width(path):
     assert list(long_example_lines(path)) == []
 
@@ -57,11 +53,7 @@ def misindented_sections(path):
                 yield node.lineno + i
 
 
-@pytest.mark.parametrize(
-    "path",
-    sorted(SRC.rglob("*.py")),
-    ids=lambda path: path.relative_to(SRC).as_posix(),
-)
+@pytest.mark.parametrize("path", sorted(SRC.rglob("*.py")))
 def test_section_indentation(path):
     assert list(misindented_sections(path)) == []
 

@@ -1,4 +1,5 @@
 import zlib
+from pathlib import Path
 
 import numpy
 import pytest
@@ -35,3 +36,5 @@ def pytest_make_parametrize_id(val):
     # Default ids depend on position
     if type(val).__module__.startswith("komm."):
         return repr(val)
+    if isinstance(val, Path):
+        return val.relative_to(Path(__file__).parent).as_posix()

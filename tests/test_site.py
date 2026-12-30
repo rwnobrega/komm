@@ -15,10 +15,6 @@ def long_code_lines(path):
             yield i + 1
 
 
-@pytest.mark.parametrize(
-    "path",
-    sorted(DOCS.rglob("*.md")),
-    ids=lambda path: path.relative_to(DOCS).as_posix(),
-)
+@pytest.mark.parametrize("path", sorted(DOCS.rglob("*.md")))
 def test_code_width(path):
     assert list(long_code_lines(path)) == []
