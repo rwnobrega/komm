@@ -2,6 +2,7 @@ import numpy as np
 import pytest
 
 import komm
+from komm._util.matrices import rref
 
 
 def test_reed_muller_code_4_2_parameters():
@@ -56,6 +57,16 @@ def test_reed_muller_hamming_equivalence(mu):
     reed_muller = komm.ReedMullerCode(mu, mu - 2)
     hamming = komm.HammingCode(mu, extended=True)
     assert komm.Codebook.is_equivalent(reed_muller, hamming)
+
+
+@pytest.mark.parametrize("mu", range(3, 7))
+def test_reed_muller_u_u_plus_v(mu):
+    for rho in range(1, mu - 1):
+        G = komm.ReedMullerCode(mu, rho).generator_matrix
+        G1 = komm.ReedMullerCode(mu - 1, rho).generator_matrix
+        G2 = komm.ReedMullerCode(mu - 1, rho - 1).generator_matrix
+        blocks = [[G1, G1], [np.zeros_like(G2), G2]]
+        np.testing.assert_equal(rref(G), rref(np.block(blocks)))
 
 
 def test_reed_muller_code_4_2_GH_orthogonality():

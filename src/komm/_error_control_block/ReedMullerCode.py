@@ -38,6 +38,7 @@ class ReedMullerCode(BlockCode):
         - For $\rho = \mu - 2$ it is equivalent to the extended [Hamming code](/ref/HammingCode) with parameter $\mu$.
         - For $\rho = \mu - 1$ it reduces to the [single parity-check code](/ref/SingleParityCheckCode) of length $2^\mu$.
         - The dual of the code with parameters $(\mu, \rho)$ is the code with parameters $(\mu, \mu - \rho - 1)$.
+        - For $1 \leq \rho \leq \mu - 2$ it is the $(u \mid u + v)$ construction of the codes with parameters $(\mu - 1, \rho)$ and $(\mu - 1, \rho - 1)$ <cite>LC04, Sec. 4.4</cite>.
 
     Parameters:
         mu: The parameter $\mu$ of the code.
