@@ -45,9 +45,6 @@ class ScalarQuantizer(abc.ScalarQuantizer):
     def __init__(self, levels: npt.ArrayLike, thresholds: npt.ArrayLike) -> None:
         self._levels = validate_float_array(levels, ndim=1)
         self._thresholds = validate_float_array(thresholds, ndim=1)
-        self.__post_init__()
-
-    def __post_init__(self) -> None:
         if not self.thresholds.size == self.levels.size - 1:
             raise ValueError("'len(thresholds)' must be equal to 'len(levels) - 1'")
 

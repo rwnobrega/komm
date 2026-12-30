@@ -27,9 +27,6 @@ class BinaryPolynomialFraction:
     def __init__(self, numerator: SupportsInt, denominator: SupportsInt = 0b1) -> None:
         self.numerator = BinaryPolynomial(numerator)
         self.denominator = BinaryPolynomial(denominator)
-        self.__post_init__()
-
-    def __post_init__(self):
         if self.denominator == 0b0:
             raise ZeroDivisionError("denominator cannot be zero")
         gcd = BinaryPolynomial.gcd(self.numerator, self.denominator)
