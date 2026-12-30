@@ -55,6 +55,10 @@ class UniformQuantizer(abc.ScalarQuantizer):
         self.step = validate_positive_float(step)
         self.offset = validate_float(offset)
 
+    def __repr__(self) -> str:
+        args = f"num_levels={self.num_levels}, step={self.step}, offset={self.offset}"
+        return f"{self.__class__.__name__}({args})"
+
     @classmethod
     def mid_riser(cls, num_levels: int, step: float):
         r"""

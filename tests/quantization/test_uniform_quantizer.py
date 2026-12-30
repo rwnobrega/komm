@@ -17,6 +17,11 @@ from .util import (
 )
 
 
+def test_uniform_quantizer_repr():
+    quantizer = komm.UniformQuantizer(4, 0.5, offset=2.0)
+    assert repr(quantizer) == "UniformQuantizer(num_levels=4, step=0.5, offset=2.0)"
+
+
 def test_uniform_quantizer_mid_riser():
     quantizer = komm.UniformQuantizer.mid_riser(num_levels=8, step=1.0)
     assert np.allclose(quantizer.levels, [-3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5])
