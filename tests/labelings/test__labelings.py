@@ -30,7 +30,7 @@ for args in product(num_bits):
     params.append(komm.ReflectedRectangularLabeling(*args))
 
 
-@pytest.fixture(params=params, ids=lambda labeling: repr(labeling))
+@pytest.fixture(params=params, ids=repr)
 def labeling(request: pytest.FixtureRequest):
     return request.param
 

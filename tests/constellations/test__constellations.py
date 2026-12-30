@@ -63,7 +63,7 @@ for args in product(order, base_amplitude):
     params.append(komm.SimplexConstellation(*args))
 
 
-@pytest.fixture(params=params, ids=lambda const: repr(const))
+@pytest.fixture(params=params, ids=repr)
 def const(request: pytest.FixtureRequest):
     return request.param
 
