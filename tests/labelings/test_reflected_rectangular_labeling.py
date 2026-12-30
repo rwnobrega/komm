@@ -4,7 +4,7 @@ import pytest
 import komm
 
 
-def test_labeling_reflected_retangular_tuple():
+def test_labeling_reflected_rectangular_tuple():
     assert np.array_equal(
         komm.ReflectedRectangularLabeling((1, 1)).matrix,
         [
@@ -63,7 +63,7 @@ def test_labeling_reflected_retangular_tuple():
     )
 
 
-def test_labeling_reflected_retangular_int():
+def test_labeling_reflected_rectangular_int():
     assert np.array_equal(
         komm.ReflectedRectangularLabeling(2).matrix,
         [
@@ -96,7 +96,7 @@ def test_labeling_reflected_retangular_int():
     )
 
 
-def test_labeling_reflected_retangular_invalid():
+def test_labeling_reflected_rectangular_invalid():
     with pytest.raises(ValueError, match="elements of 'num_bits' must be at least 1"):
         komm.ReflectedRectangularLabeling((-1, 2))
     with pytest.raises(TypeError, match="'num_bits' must contain only integers"):

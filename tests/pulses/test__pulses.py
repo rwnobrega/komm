@@ -7,7 +7,6 @@ import komm.abc
 PULSES = [
     komm.RectangularPulse(),
     komm.ManchesterPulse(),
-    # komm.SincPulse(),
     komm.RaisedCosinePulse(rolloff=0.25),
     komm.RaisedCosinePulse(rolloff=0.3),
     komm.RaisedCosinePulse(rolloff=0.75),
