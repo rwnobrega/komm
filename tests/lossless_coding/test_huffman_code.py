@@ -29,6 +29,20 @@ def test_huffman_code_books(counts, policy, codewords, average_length):
     assert np.isclose(code.average_length(pmf), average_length)
 
 
+@pytest.mark.parametrize(
+    "counts, policy, codewords",
+    [
+        ([4, 2, 2, 1, 1], "high", "00 01 10 110 111"),
+        ([1, 1, 2, 1, 1, 2, 1, 1], "high", "000 001 010 011 100 101 110 111"),
+        ([1, 1, 2, 1, 1, 2, 1, 1], "low", "010 011 00 100 101 110 1110 1111"),
+    ],
+)
+def test_huffman_code_canonical(counts, policy, codewords):
+    pmf = np.array(counts) / np.sum(counts)
+    code = komm.HuffmanCode(pmf, policy=policy, assignment="canonical")
+    assert code.codewords == [tuple(map(int, word)) for word in codewords.split()]
+
+
 def test_huffman_code_extended():
     # [Hay04, p. 620, Problem 9.13]
     pmf1 = [0.7, 0.15, 0.15]
@@ -37,48 +51,6 @@ def test_huffman_code_extended():
     pmf2 = extended_pmf(pmf1, 2)
     code2 = komm.HuffmanCode(pmf2)
     assert np.isclose(code2.average_length(pmf2) / 2, 1.1975)
-
-
-def test_huffman_code_haykin_1_canonical():
-    # [Hay04, p. 579]
-    pmf = [0.4, 0.2, 0.2, 0.1, 0.1]
-    code = komm.HuffmanCode(pmf, assignment="canonical")
-    assert code.enc_mapping == {
-        0: (0, 0),
-        1: (0, 1),
-        2: (1, 0),
-        3: (1, 1, 0),
-        4: (1, 1, 1),
-    }
-
-
-def test_huffman_code_haykin_2_canonical():
-    # [Hay04, p. 620, Problem 9.11]
-    pmf = [0.1, 0.1, 0.2, 0.1, 0.1, 0.2, 0.1, 0.1]
-    code1 = komm.HuffmanCode(pmf, policy="high", assignment="canonical")
-    assert code1.enc_mapping == {
-        0: (0, 0, 0),
-        1: (0, 0, 1),
-        2: (0, 1, 0),
-        3: (0, 1, 1),
-        4: (1, 0, 0),
-        5: (1, 0, 1),
-        6: (1, 1, 0),
-        7: (1, 1, 1),
-    }
-    assert np.isclose(code1.average_length(pmf), 3.0)
-    code2 = komm.HuffmanCode(pmf, policy="low", assignment="canonical")
-    assert code2.enc_mapping == {
-        2: (0, 0),
-        0: (0, 1, 0),
-        1: (0, 1, 1),
-        3: (1, 0, 0),
-        4: (1, 0, 1),
-        5: (1, 1, 0),
-        6: (1, 1, 1, 0),
-        7: (1, 1, 1, 1),
-    }
-    assert np.isclose(code2.average_length(pmf), 3.0)
 
 
 @pytest.mark.parametrize(
