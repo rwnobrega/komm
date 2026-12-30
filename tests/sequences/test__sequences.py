@@ -35,7 +35,7 @@ SEQUENCES = [
 
 
 @pytest.mark.parametrize("normalized", [False, True])
-@pytest.mark.parametrize("seq", SEQUENCES, ids=repr)
+@pytest.mark.parametrize("seq", SEQUENCES)
 def test_sequence_equivalence(seq: komm.abc.Sequence[Any], normalized: bool):
     ref = komm.Sequence(seq.sequence)
     other = komm.Sequence(np.arange(seq.length))
@@ -63,7 +63,7 @@ def test_sequence_equivalence(seq: komm.abc.Sequence[Any], normalized: bool):
     )
 
 
-@pytest.mark.parametrize("seq", BINARY_SEQUENCES, ids=repr)
+@pytest.mark.parametrize("seq", BINARY_SEQUENCES)
 def test_binary_sequence_equivalence(seq: komm.abc.BinarySequence):
     ref = komm.BinarySequence(seq.bits)
     np.testing.assert_equal(seq.sequence, ref.sequence)

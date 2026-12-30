@@ -63,7 +63,7 @@ for args in product(order, base_amplitude):
     params.append(komm.SimplexConstellation(*args))
 
 
-@pytest.fixture(params=params, ids=repr)
+@pytest.fixture(params=params)
 def const(request: pytest.FixtureRequest):
     return request.param
 
@@ -179,7 +179,6 @@ def test_constellation_equivalence_high_snr(const: komm.abc.Constellation, rng):
         komm.BiorthogonalConstellation(8),
         komm.SimplexConstellation(4),
     ],
-    ids=repr,
 )
 def test_posteriors_calibration_monte_carlo(const: komm.abc.Constellation):
     # Calibration property: using exactly the GaussianChannel's noise_power,
@@ -219,7 +218,7 @@ supported = [
 ]
 
 
-@pytest.mark.parametrize("const", supported, ids=repr)
+@pytest.mark.parametrize("const", supported)
 def test_constellation_mutual_information_limits(const: komm.abc.Constellation, rng):
     priors = rng.dirichlet(np.ones(const.order))
     noiseless = const.mutual_information(const.minimum_distance() ** 2 / 1000, priors)
@@ -230,7 +229,7 @@ def test_constellation_mutual_information_limits(const: komm.abc.Constellation, 
     np.testing.assert_allclose(single, 0.0, atol=1e-12)
 
 
-@pytest.mark.parametrize("const", supported, ids=repr)
+@pytest.mark.parametrize("const", supported)
 def test_constellation_mutual_information_base(const: komm.abc.Constellation):
     bits = const.mutual_information(1.0)
     np.testing.assert_allclose(
@@ -243,7 +242,7 @@ def test_constellation_mutual_information_base(const: komm.abc.Constellation):
     )
 
 
-@pytest.mark.parametrize("const", supported, ids=repr)
+@pytest.mark.parametrize("const", supported)
 def test_constellation_mutual_information_monte_carlo(
     const: komm.abc.Constellation, rng
 ):

@@ -12,7 +12,6 @@ import komm
         (komm.ManchesterPulse(), (0, 1), 1e-12),
         (komm.GaussianPulse(), (-1, 1), 1e-6),
     ],
-    ids=repr,
 )
 def test_pulse_from_waveform(known, support, atol):
     pulse = komm.Pulse.from_waveform(known.waveform, support)
@@ -33,7 +32,6 @@ def test_pulse_from_waveform(known, support, atol):
         (komm.RaisedCosinePulse(rolloff=0.25).root(), 0.625),
         (komm.BeaulieuPulse(rolloff=0.25), 0.625),
     ],
-    ids=repr,
 )
 def test_pulse_from_spectrum(known, bandwidth):
     pulse = komm.Pulse.from_spectrum(known.spectrum, bandwidth)

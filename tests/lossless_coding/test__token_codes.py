@@ -17,7 +17,6 @@ LZ_KWARGS = dict(search_size=2**12, lookahead_size=16, source_cardinality=256)
         komm.LempelZivWelchCode(source_cardinality=256),
         komm.RunLengthCode(source_cardinality=256, max_run_length=16),
     ],
-    ids=lambda code: type(code).__name__,
 )
 def code(request: pytest.FixtureRequest):
     return request.param

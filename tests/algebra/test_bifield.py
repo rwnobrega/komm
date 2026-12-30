@@ -23,7 +23,7 @@ for degree, modulus in [(4, 0b11111), (6, 0b1001001)]:
     params.append(komm.FiniteBifield(degree, modulus))
 
 
-@pytest.fixture(params=params, ids=repr)
+@pytest.fixture(params=params)
 def field(request: pytest.FixtureRequest):
     return request.param
 

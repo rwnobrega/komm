@@ -9,7 +9,6 @@ import komm.abc
         komm.VariableToFixedCode.from_sourcewords([(0,), (1, 0), (1, 1)]),
         komm.TunstallCode([0.6, 0.3, 0.1], 3),
     ],
-    ids=lambda code: type(code).__name__,
 )
 def code(request: pytest.FixtureRequest):
     return request.param

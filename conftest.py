@@ -29,3 +29,9 @@ def _chdir_to_page(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPat
     # Pages read files beside them
     if request.node.path.suffix == ".md":
         monkeypatch.chdir(request.node.path.parent)
+
+
+def pytest_make_parametrize_id(val):
+    # Default ids depend on position
+    if type(val).__module__.startswith("komm."):
+        return repr(val)

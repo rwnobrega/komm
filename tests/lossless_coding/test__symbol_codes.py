@@ -20,7 +20,6 @@ from .util import extended_pmf
         komm.ShannonFanoEliasCode([0.2, 0.4, 0.2, 0.1, 0.1]),
         komm.TruncatedBinaryCode(5),
     ],
-    ids=lambda code: type(code).__name__,
 )
 def code(request: pytest.FixtureRequest):
     return request.param

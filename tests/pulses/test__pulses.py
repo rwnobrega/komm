@@ -29,14 +29,14 @@ PULSES = [
 ]
 
 
-@pytest.mark.parametrize("pulse", PULSES + [komm.SincPulse()], ids=repr)
+@pytest.mark.parametrize("pulse", PULSES + [komm.SincPulse()])
 def test_pulses_spectrum_vs_energy_spectral_density(pulse: komm.abc.Pulse):
     fs = np.linspace(-2.0, 2.0, 101)
     S = np.abs(pulse.spectrum(fs)) ** 2
     np.testing.assert_allclose(S, pulse.energy_spectral_density(fs))
 
 
-@pytest.mark.parametrize("pulse", PULSES + [komm.SincPulse()], ids=repr)
+@pytest.mark.parametrize("pulse", PULSES + [komm.SincPulse()])
 def test_pulses_energy_vs_autocorrelation(pulse: komm.abc.Pulse):
     np.testing.assert_allclose([pulse.energy()], pulse.autocorrelation([0.0]))
 
@@ -52,9 +52,7 @@ def involves_beaulieu(pulse: komm.abc.Pulse) -> bool:
 # version decay only as 1/τ². The windowed Fourier transform below (|τ| ≤ 20)
 # is then not accurate enough for these pulses; the identity is instead
 # verified without truncation error in test_beaulieu_pulse.py.
-@pytest.mark.parametrize(
-    "pulse", [p for p in PULSES if not involves_beaulieu(p)], ids=repr
-)
+@pytest.mark.parametrize("pulse", [p for p in PULSES if not involves_beaulieu(p)])
 def test_pulses_energy_spectral_density_vs_autocorrelation(pulse: komm.abc.Pulse):
     τs = np.linspace(-20.0, 20.0, 10001)
     fs = np.linspace(-2.0, 2.0, 101)
@@ -63,7 +61,7 @@ def test_pulses_energy_spectral_density_vs_autocorrelation(pulse: komm.abc.Pulse
     np.testing.assert_allclose(S, pulse.energy_spectral_density(fs), atol=1e-3)
 
 
-@pytest.mark.parametrize("pulse", PULSES, ids=repr)
+@pytest.mark.parametrize("pulse", PULSES)
 def test_pulses_waveform_vs_autocorrelation(pulse: komm.abc.Pulse):
     ts = np.linspace(-20.0, 20.0, 10001)
     τs = np.linspace(-2.0, 2.0, 101)
@@ -107,21 +105,20 @@ def test_pulses_taps():
         komm.GaussianPulse(),
         komm.Pulse.from_spectrum(np.cos, bandwidth=np.pi / 2),
     ],
-    ids=repr,
 )
 def test_pulses_taps_missing_span(pulse: komm.abc.Pulse):
     with pytest.raises(ValueError, match="require 'span' to be specified"):
         pulse.taps(samples_per_symbol=4)
 
 
-@pytest.mark.parametrize("pulse", PULSES, ids=repr)
+@pytest.mark.parametrize("pulse", PULSES)
 @pytest.mark.parametrize("method", ["waveform", "autocorrelation"])
 def test_pulses_scalar_input_gives_scalar_output(pulse, method):
     result = getattr(pulse, method)(0.5)
     assert np.ndim(result) == 0
 
 
-@pytest.mark.parametrize("pulse", PULSES, ids=repr)
+@pytest.mark.parametrize("pulse", PULSES)
 @pytest.mark.parametrize("method", ["waveform", "autocorrelation"])
 def test_pulses_array_input_preserves_shape(pulse, method):
     t = np.linspace(-2.0, 2.0, 7)
@@ -131,7 +128,7 @@ def test_pulses_array_input_preserves_shape(pulse, method):
     assert result_2d.shape == (1, t.size)
 
 
-@pytest.mark.parametrize("pulse", PULSES, ids=repr)
+@pytest.mark.parametrize("pulse", PULSES)
 def test_pulses_scalar_and_array_values_agree(pulse):
     ts = [-1.0, -0.5, 0.0, 0.5, 1.0]
     for method in ["waveform", "autocorrelation"]:
@@ -154,7 +151,6 @@ def test_sinc_pulse_root():
         komm.RaisedCosinePulse(rolloff=0.25).root(),
         komm.Pulse.from_waveform(np.cos, support=(-np.pi / 2, np.pi / 2)),
     ],
-    ids=repr,
 )
 def test_pulses_root_not_implemented(pulse: komm.abc.Pulse):
     with pytest.raises(NotImplementedError, match="Nyquist pulses"):
