@@ -79,7 +79,8 @@ def test_huffman_code_invalid_assignment():
 @pytest.mark.parametrize("source_cardinality", range(2, 7))
 @pytest.mark.parametrize("order", range(1, 4))
 def test_huffman_code_policy(source_cardinality, order, rng):
-    pmf = extended_pmf(rng.dirichlet(np.ones(source_cardinality)), order)
+    counts = rng.integers(1, 6, source_cardinality)  # Small, for ties
+    pmf = extended_pmf(counts / counts.sum(), order)
     code_high = komm.HuffmanCode(pmf, policy="high")
     code_low = komm.HuffmanCode(pmf, policy="low")
     assert np.isclose(code_high.average_length(pmf), code_low.average_length(pmf))
@@ -100,7 +101,8 @@ def test_huffman_code_complete(policy, source_cardinality, order, rng):
 @pytest.mark.parametrize("order", range(1, 4))
 def test_huffman_code_assignment(policy, source_cardinality, order, rng):
     # Assignment preserves the lengths, and 'canonical' agrees with 'from_lengths'.
-    pmf = extended_pmf(rng.dirichlet(np.ones(source_cardinality)), order)
+    counts = rng.integers(1, 6, source_cardinality)  # Small, for ties
+    pmf = extended_pmf(counts / counts.sum(), order)
     code_tree = komm.HuffmanCode(pmf, policy=policy)
     code_canonical = komm.HuffmanCode(pmf, policy=policy, assignment="canonical")
     assert code_canonical.lengths == code_tree.lengths
