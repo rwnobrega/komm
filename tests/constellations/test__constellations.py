@@ -122,11 +122,7 @@ def test_constellation_equivalence_properties(const: komm.abc.Constellation):
     np.testing.assert_allclose(ref.minimum_distance(), const.minimum_distance())
 
 
-@pytest.mark.parametrize(
-    "noise_power",
-    [0.01, 0.03, 0.1, 0.3, 1.0, 3.0],
-    ids=lambda x: f"noise_power={x}",
-)
+@pytest.mark.parametrize("noise_power", [0.01, 0.03, 0.1, 0.3, 1.0, 3.0])
 def test_constellation_equivalence_mod_demod(
     const: komm.abc.Constellation, noise_power, rng
 ):
