@@ -9,7 +9,7 @@ from .. import abc
 from .._algebra.BinaryPolynomial import BinaryPolynomial
 from .._algebra.BinaryPolynomialFraction import BinaryPolynomialFraction
 from .._finite_state_machine.MealyMachine import MealyMachine
-from .._util.format import format_list_no_quotes as fmt
+from .._util.format import format_list as fmt
 from .._util.matrices import polynomial_values
 from .._util.validators import validate_integer_array
 from ..types import Array1D, Array2D

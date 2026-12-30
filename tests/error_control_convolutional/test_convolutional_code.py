@@ -46,6 +46,13 @@ def test_convolutional_code_basic():
     np.testing.assert_equal(code.degree, 2)
 
 
+def test_convolutional_code_repr():
+    code = komm.ConvolutionalCode([[0b111, 0b101], [0b11, 0b1]], [0b111, 0b11])
+    args = "feedforward_polynomials=[[0b111, 0b101], [0b11, 0b1]]"
+    args += ", feedback_polynomials=[0b111, 0b11]"
+    assert repr(code) == f"ConvolutionalCode({args})"
+
+
 def test_convolutional_code_encode_books():
     # [Abr10, p. 307]
     code = komm.ConvolutionalCode(

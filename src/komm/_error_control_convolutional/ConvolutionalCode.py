@@ -10,7 +10,7 @@ from .. import abc
 from .._algebra.BinaryPolynomial import BinaryPolynomial
 from .._algebra.BinaryPolynomialFraction import BinaryPolynomialFraction
 from .._finite_state_machine.MealyMachine import MealyMachine
-from .._util.format import format_list_no_quotes as fmt
+from .._util.format import format_list as fmt
 from .._util.matrices import block_diagonal, polynomial_rank, polynomial_values
 from .._util.validators import validate_integer_array
 from ..types import Array1D, Array2D
@@ -113,7 +113,7 @@ class ConvolutionalCode(abc.ConvolutionalCode):
                 raise ValueError("feedback and feedforward rows must be coprime")
 
     def __repr__(self) -> str:
-        args = f"feedforward_polynomials={fmt(self.feedforward_polynomials)}"
+        args = f"feedforward_polynomials={fmt(map(fmt, self.feedforward_polynomials))}"
         if not np.all([q == 1 for q in self.feedback_polynomials]):
             args += f", feedback_polynomials={fmt(self.feedback_polynomials)}"
         return f"{self.__class__.__name__}({args})"
