@@ -1,6 +1,6 @@
 # Nadler code
 
-Nadler found by hand a binary code with $M = 32$ codewords of length $n = 12$ and minimum distance $5$ <cite>Nad62</cite>. The code is not linear, and Nadler was not sure that a linear code with these parameters could be found. In fact, none exists: the largest minimum distance of a linear code with these parameters is $4$ (see [codetables.de](https://www.codetables.de/BKLC/BKLC.php?q=2&n=12&k=5)).
+Nadler found by hand a binary code with $M = 32$ codewords of length $n = 12$ and minimum distance $5$ <cite>Nad62</cite>. The code is not linear, and Nadler was not sure that a linear code with these parameters could be found. In fact, none exists: the largest minimum distance of a linear code with these parameters is $4$ (see [codetables.de](https://www.codetables.de/BKLC/BKLC.php?q=2&n=12&k=5)). Length $12$ is the shortest at which a nonlinear code with $2^k$ codewords has a larger minimum distance than every linear one.
 
 He listed the codewords in $16$ pairs, where the two words of each pair have the same first $5$ bits and complementary last $7$ bits. The first $5$ bits run over the $16$ words of length $5$ and even weight. The last $7$ bits run over a cyclic Hamming code in the first $8$ pairs, in the order of its cyclic shifts, and over a translate of another Hamming code in the last $8$:
 
