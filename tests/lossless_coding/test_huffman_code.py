@@ -29,6 +29,15 @@ def test_huffman_code_books(counts, policy, codewords, average_length):
     assert np.isclose(code.average_length(pmf), average_length)
 
 
+def test_huffman_code_original_paper():
+    # [Huf52, p. 1100, Table II]
+    pmf = np.array([20, 18, 10, 10, 10, 6, 6, 4, 4, 4, 4, 3, 1]) / 100
+    code = komm.HuffmanCode(pmf, policy="low")
+    codewords = "10 000 011 110 111 0101 00100 00101 01000 01001 00110 001110 001111"
+    assert code.codewords == [tuple(map(int, word)) for word in codewords.split()]
+    assert np.isclose(code.average_length(pmf), 3.42)
+
+
 @pytest.mark.parametrize(
     "counts, policy, codewords",
     [

@@ -20,6 +20,7 @@
 *[Hay04]: Simon Haykin. Communication Systems. John Wiley & Sons, 4th edition, 2004. ISBN 978-0471178699.
 *[HK97]: Tor Helleseth and Torleiv Kløve. The Newton radius of codes. IEEE Transactions on Information Theory, 43(6):1820–1831, 1997.
 *[HP03]: W. Cary Huffman and Vera Pless. Fundamentals of Error-Correcting Codes. Cambridge University Press, 2003. ISBN 978-0521782807.
+*[Huf52]: David A. Huffman. A method for the construction of minimum-redundancy codes. Proceedings of the IRE, 40(9):1098–1101, 1952.
 *[Ipa05]: Valery P. Ipatov. Spread Spectrum and CDMA: Principles and Applications. John Wiley & Sons, 2005. ISBN 978-0470091784.
 *[ISO24]: ISO/IEC. Information technology — Automatic identification and data capture techniques — QR code bar code symbology specification. ISO/IEC 18004:2024, 2024.
 *[JS72]: Frederick Jelinek and Kenneth S. Schneider. On variable-length-to-block coding. IEEE Transactions on Information Theory, 18(6):765–774, 1972.
