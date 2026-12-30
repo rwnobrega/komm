@@ -110,14 +110,14 @@ def test_pulses_taps_missing_span(pulse: komm.abc.Pulse):
         pulse.taps(samples_per_symbol=4)
 
 
-@pytest.mark.parametrize("pulse", PULSES)
+@pytest.mark.parametrize("pulse", PULSES + [komm.SincPulse()])
 @pytest.mark.parametrize("method", ["waveform", "autocorrelation"])
 def test_pulses_scalar_input_gives_scalar_output(pulse, method):
     result = getattr(pulse, method)(0.5)
     assert np.ndim(result) == 0
 
 
-@pytest.mark.parametrize("pulse", PULSES)
+@pytest.mark.parametrize("pulse", PULSES + [komm.SincPulse()])
 @pytest.mark.parametrize("method", ["waveform", "autocorrelation"])
 def test_pulses_array_input_preserves_shape(pulse, method):
     t = np.linspace(-2.0, 2.0, 7)
@@ -127,7 +127,7 @@ def test_pulses_array_input_preserves_shape(pulse, method):
     assert result_2d.shape == (1, t.size)
 
 
-@pytest.mark.parametrize("pulse", PULSES)
+@pytest.mark.parametrize("pulse", PULSES + [komm.SincPulse()])
 def test_pulses_scalar_and_array_values_agree(pulse):
     ts = [-1.0, -0.5, 0.0, 0.5, 1.0]
     for method in ["waveform", "autocorrelation"]:
