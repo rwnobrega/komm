@@ -615,12 +615,20 @@ def test_validate_transition_matrix_not_real():
 def test_validate_choice():
     x = "b"
     assert validate_choice(x, ["a", "b"]) == "b"
-    x = "c"
-    with pytest.raises(ValueError, match="'x' must be 'a' or 'b'"):
-        validate_choice(x, ["a", "b"])
-    x = 4
-    with pytest.raises(ValueError, match="'x' must be 1, 2 or 3"):
-        validate_choice(x, [1, 2, 3])
+
+
+@pytest.mark.parametrize(
+    "x, choices, message",
+    [
+        ("c", ["a", "b"], "'x' must be 'a' or 'b'"),
+        (4, [1, 2, 3], "'x' must be 1, 2 or 3"),
+        (np.array(["a", "b"]), ["a", "b"], "'x' must be 'a' or 'b'"),
+        (np.array(["a"]), ["a", "b"], "'x' must be 'a' or 'b'"),
+    ],
+)
+def test_validate_choice_invalid(x, choices, message):
+    with pytest.raises(ValueError, match=message):
+        validate_choice(x, choices)
 
 
 def test_arg_name_partial():

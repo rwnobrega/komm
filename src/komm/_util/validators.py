@@ -1,7 +1,7 @@
 import ast
 import inspect
 import linecache
-from collections.abc import Sequence
+from collections.abc import Hashable, Sequence
 from functools import partial
 from itertools import islice
 from numbers import Real
@@ -245,7 +245,7 @@ def validate_bool(value: object) -> bool:
 
 
 def validate_choice[T](value: T, choices: Sequence[T]) -> T:
-    if value not in choices:
+    if not (isinstance(value, Hashable) and value in choices):
         *init, last = map(repr, choices)
         raise ValueError(f"'{arg_name()}' must be {', '.join(init)} or {last}")
     return value
