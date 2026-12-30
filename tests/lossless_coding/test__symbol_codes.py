@@ -38,17 +38,6 @@ def code(request: pytest.FixtureRequest):
         partial(komm.ShannonCode, assignment="canonical"),
         partial(komm.ShannonFanoEliasCode),
     ],
-    ids=[
-        "HuffmanCode-high-tree",
-        "HuffmanCode-low-tree",
-        "HuffmanCode-high-canonical",
-        "HuffmanCode-low-canonical",
-        "FanoCode-tree",
-        "FanoCode-canonical",
-        "ShannonCode-cumulative",
-        "ShannonCode-canonical",
-        "ShannonFanoEliasCode",
-    ],
 )
 def constructor(request: pytest.FixtureRequest):
     return request.param
