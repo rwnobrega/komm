@@ -29,7 +29,7 @@ class Constellation[T: (np.floating, np.complexfloating)](abc.Constellation[T]):
         if matrix.ndim == 1:
             matrix = matrix.reshape(-1, 1)
         if not matrix.ndim == 2:
-            raise ValueError("'matrix' must be a 2D-array")
+            raise ValueError("'matrix' must be a 1D- or 2D-array")
         if not matrix.size > 0:
             raise ValueError("'matrix' must be non-empty")
         if not len(set(tuple(row) for row in matrix)) == matrix.shape[0]:
