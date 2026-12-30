@@ -238,13 +238,6 @@ def marcum_q_inv(
     return float(result) if np.ndim(result) == 0 else result
 
 
-def logcosh(x: npt.ArrayLike) -> np.floating:
-    # https://stackoverflow.com/a/57786270/
-    s = np.sign(x) * x
-    p = np.exp(-2 * s)
-    return s + np.log1p(p) - np.log(2)
-
-
 def boxplus(a: npt.ArrayLike, b: npt.ArrayLike) -> npt.NDArray[np.floating] | float:
     r"""
     Computes the box-plus operation. It is defined by
