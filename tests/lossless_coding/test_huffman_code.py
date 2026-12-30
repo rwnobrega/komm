@@ -88,6 +88,14 @@ def test_huffman_code_haykin_3():
     assert np.isclose(code2.average_length(pmf2) / 2, 1.1975)
 
 
+def test_huffman_code_cover():
+    # [CT06, Example 5.6.1]
+    pmf = [0.25, 0.25, 0.2, 0.15, 0.15]
+    code = komm.HuffmanCode(pmf)
+    assert code.codewords == [(0, 1), (1, 0), (1, 1), (0, 0, 0), (0, 0, 1)]
+    assert np.isclose(code.average_length(pmf), 2.3)
+
+
 def test_huffman_code_haykin_1_canonical():
     # [Hay04, p. 579]
     pmf = [0.4, 0.2, 0.2, 0.1, 0.1]
