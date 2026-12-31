@@ -48,6 +48,22 @@ def test_bch_generator_polynomial():
         )
 
 
+@pytest.mark.parametrize(
+    "tau, dimension",
+    [
+        (1, 26),
+        (2, 21),
+        (3, 16),
+        (5, 11),
+        (7, 6),
+        (15, 1),
+    ],
+)
+def test_bch_dimension(tau, dimension):
+    code = komm.BCHCode(mu=5, delta=2 * tau + 1)
+    assert (code.length, code.dimension) == (31, dimension)
+
+
 parameters = {
     2: [3],
     3: [3, 7],
