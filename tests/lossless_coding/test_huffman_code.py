@@ -1,3 +1,5 @@
+from itertools import product
+
 import numpy as np
 import pytest
 
@@ -83,6 +85,19 @@ def test_huffman_code_invalid_policy():
 def test_huffman_code_invalid_assignment():
     with pytest.raises(ValueError, match="'assignment' must be 'tree' or 'canonical'"):
         komm.HuffmanCode([0.5, 0.5], assignment="unknown")  # type: ignore
+
+
+@pytest.mark.parametrize("policy", ["high", "low"])
+@pytest.mark.parametrize("source_cardinality", range(2, 7))
+def test_huffman_code_optimal(policy, source_cardinality, rng):
+    # All lengths that satisfy Kraft inequality
+    S = source_cardinality
+    lengths = np.array(list(product(range(1, S), repeat=S)))
+    lengths = lengths[np.sum(0.5**lengths, axis=1) <= 1]
+    for _ in range(10):
+        pmf = rng.dirichlet(np.ones(S))
+        code = komm.HuffmanCode(pmf, policy=policy)
+        assert np.isclose(code.average_length(pmf), np.min(lengths @ pmf))
 
 
 @pytest.mark.parametrize("source_cardinality", range(2, 7))
