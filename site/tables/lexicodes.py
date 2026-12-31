@@ -29,7 +29,7 @@ def data():
 def table(rows):
     cells = []
     for row in rows:
-        ks = ["" if k is None else f"${k}$" for k in row["k"][:20]]
+        ks = ["—" if k is None else f"${k}$" for k in row["k"][:20]]
         ks += [""] * (20 - len(ks))
         cells.append([f"${row['n']}$", *ks])
     header = ["$n \\backslash d$", *(f"${d}$" for d in range(1, 21))]
