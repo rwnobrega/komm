@@ -47,6 +47,15 @@ def test_hamming_code_weight_distributions():
     )
 
 
+@pytest.mark.parametrize("mu", range(2, 6))
+def test_hamming_code_is_perfect(mu):
+    code = komm.HammingCode(mu)
+    np.testing.assert_equal(
+        code.coset_leader_weight_distribution(),
+        [1, code.length] + [0] * (code.length - 1),
+    )
+
+
 def test_hamming_code_large():
     code = komm.HammingCode(7)
     distribution = code.codeword_weight_distribution()
