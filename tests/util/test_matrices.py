@@ -14,6 +14,7 @@ from komm._util.matrices import (
     invariant_factors,
     matmul,
     matrix_power,
+    null_matrix,
     polynomial_rank,
     pseudo_inverse,
     rank,
@@ -382,3 +383,12 @@ def test_polynomial_rank(rng):
         matrix = rng.integers(0, 16, size=(k, n))
         assert polynomial_rank(matrix) == len(invariant_factors(matrix))
         assert polynomial_rank(matrix.T) == len(invariant_factors(matrix))
+
+
+def test_null_matrix(rng):
+    for _ in range(200):
+        r, n = rng.integers(1, 8, size=2)
+        matrix = rng.integers(0, 2, size=(r, n))
+        null = null_matrix(matrix)
+        np.testing.assert_equal(matrix @ null.T % 2, 0)
+        assert rank(null) == null.shape[0] == n - rank(matrix)

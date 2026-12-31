@@ -294,13 +294,13 @@ def null_matrix(matrix: npt.ArrayLike) -> Array2D[np.integer]:
     r"""
     Computes a null matrix of a matrix in $\ZZ_2$.
     """
-    _, reduced, pivots = xrref(matrix)
-    n_cols = reduced.shape[1]
-    n_pivots = pivots.size
-    null = np.empty((n_cols - n_pivots, n_cols), dtype=int)
-    not_pivots = np.setdiff1d(range(n_cols), pivots)
-    null[:, not_pivots] = np.eye(n_cols - n_pivots, dtype=int)
-    null[:, pivots] = reduced[:n_pivots, not_pivots].T
+    reduced = rref(matrix)
+    n = reduced.shape[1]
+    reduced = reduced[reduced.any(axis=1)]
+    pivots = np.argmax(reduced, axis=1)
+    free = np.delete(np.arange(n), pivots)
+    null = np.eye(n, dtype=int)[free]
+    null[:, pivots] = reduced[:, free].T
     return null
 
 
