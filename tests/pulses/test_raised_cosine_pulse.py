@@ -11,6 +11,28 @@ def test_raised_cosine_pulse_repr():
     assert repr(pulse) == "RaisedCosinePulse(rolloff=0.25).root()"
 
 
+@pytest.mark.parametrize("rolloff", [0.0, 0.25, 0.35, 0.5, 0.75, 1.0])
+def test_raised_cosine_pulse_is_nyquist(rolloff):
+    pulse = komm.RaisedCosinePulse(rolloff)
+    ns = np.arange(-8, 9)
+    np.testing.assert_allclose(pulse.waveform(ns), ns == 0, atol=1e-12)
+
+
+@pytest.mark.parametrize("rolloff", [0.25, 0.35, 0.5, 0.75, 1.0])
+def test_raised_cosine_pulse_singularities(rolloff):
+    pulse = komm.RaisedCosinePulse(rolloff)
+    root = pulse.root()
+    for function, t in [
+        (pulse.waveform, 1 / (2 * rolloff)),
+        (pulse.autocorrelation, 1 / (2 * rolloff)),
+        (pulse.autocorrelation, 1 / rolloff),
+        (root.waveform, 0.0),
+        (root.waveform, 1 / (4 * rolloff)),
+    ]:
+        left, value, right = function([t - 1e-4, t, t + 1e-4])
+        np.testing.assert_allclose(value, (left + right) / 2, atol=1e-6)
+
+
 def test_raised_cosine_pulse_autocorrelation_scalar():
     β = 0.25
     pulse = komm.RaisedCosinePulse(rolloff=β)
