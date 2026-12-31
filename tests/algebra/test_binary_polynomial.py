@@ -1,4 +1,5 @@
 from itertools import permutations
+from math import gcd
 from re import escape
 
 import numpy as np
@@ -244,6 +245,19 @@ def test_binary_polynomial_primitive_element():
     # fmt: on
     for value in range(513):
         assert komm.BinaryPolynomial(value).is_primitive() == (value in primitive)
+
+
+def test_binary_polynomial_count_by_degree():
+    irreducible = {}
+    for m in range(1, 14):
+        polys = [komm.BinaryPolynomial(value) for value in range(2**m, 2 ** (m + 1))]
+        irreducible[m] = sum(poly.is_irreducible() for poly in polys)
+        primitive = sum(poly.is_primitive() for poly in polys)
+        # Irreducible factors of X^(2^m) + X
+        assert sum(d * irreducible[d] for d in irreducible if m % d == 0) == 2**m
+        # Primitive elements of the field
+        n = 2**m - 1
+        assert m * primitive == sum(gcd(i, n) == 1 for i in range(n))
 
 
 def test_binary_polynomial_is_primitive_high_degree():
