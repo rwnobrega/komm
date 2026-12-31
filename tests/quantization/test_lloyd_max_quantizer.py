@@ -108,6 +108,13 @@ def test_lloyd_max_quantizer_exponential(case):
     assert np.allclose(quantizer.levels, case["levels"][num_levels:], atol=0.0005)
 
 
+def test_lloyd_max_quantizer_two_levels():
+    quantizer = komm.LloydMaxQuantizer(2, gaussian_pdf)
+    level = np.sqrt(2 / np.pi)
+    assert np.allclose(quantizer.levels, [-level, level])
+    assert np.isclose(quantizer.mean_squared_error(gaussian_pdf), 1 - 2 / np.pi)
+
+
 def test_lloyd_max_quantizer_infinite_pdf():
     quantizer = komm.LloydMaxQuantizer(2, sinusoid_pdf)
     assert np.allclose(quantizer.levels, [-2 / np.pi, 2 / np.pi])
