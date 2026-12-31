@@ -200,7 +200,6 @@ class ConvolutionalCode(ABC):
         ɑ_k = BinaryPolynomialFraction(factors[-1], q).numerator
         return len(ɑ_k.exponents()) != 1
 
-    @cache
     @abstractmethod
     def path_weight_distribution(self, max_weight: int) -> Array2D[np.integer]:
         r"""
@@ -224,6 +223,10 @@ class ConvolutionalCode(ABC):
             ValueError: If the state diagram has a cycle of zero output weight (that is, if the encoder is catastrophic), or if some $B_j$ exceeds $2^{63} - 1$.
         """
         max_weight = validate_nonnegative_integer(max_weight)
+        return self._path_weight_distribution(max_weight)
+
+    @cache
+    def _path_weight_distribution(self, max_weight: int) -> Array2D[np.integer]:
         fsm = self._observable_quotient()
         nxt: list[list[int]] = fsm.transitions.tolist()
         out: list[list[int]] = fsm.outputs.tolist()

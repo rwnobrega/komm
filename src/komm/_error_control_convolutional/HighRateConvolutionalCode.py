@@ -248,7 +248,6 @@ class HighRateConvolutionalCode(abc.ConvolutionalCode):
         """
         return super().is_catastrophic()
 
-    @cache
     def path_weight_distribution(self, max_weight: int) -> Array2D[np.integer]:
         r"""
         Examples:

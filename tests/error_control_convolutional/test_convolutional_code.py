@@ -710,3 +710,17 @@ def test_convolutional_code_path_weight_distribution_invalid(
     code = komm.ConvolutionalCode(feedforward_polynomials, feedback_polynomials)
     with pytest.raises(error, match=message):
         code.path_weight_distribution(max_weight)
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        komm.ConvolutionalCode([[0o7, 0o5]]),
+        komm.LowRateConvolutionalCode([0o7, 0o5]),
+        komm.HighRateConvolutionalCode([0o7, 0o5]),
+    ],
+)
+def test_convolutional_code_path_weight_distribution_not_integer(code):
+    code.path_weight_distribution(7)  # Fills the cache
+    with pytest.raises(TypeError, match="'max_weight' must be an integer"):
+        code.path_weight_distribution(7.0)
