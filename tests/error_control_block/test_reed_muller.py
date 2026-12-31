@@ -1,3 +1,5 @@
+from math import comb
+
 import numpy as np
 import pytest
 
@@ -9,6 +11,16 @@ def test_reed_muller_code_4_2_parameters():
     code = komm.ReedMullerCode(4, 2)
     assert (code.length, code.dimension, code.redundancy) == (16, 11, 5)
     assert code.minimum_distance() == 4
+
+
+@pytest.mark.parametrize("mu", range(1, 7))
+def test_reed_muller_code_parameters(mu):
+    for rho in range(mu):
+        code = komm.ReedMullerCode(mu, rho)
+        assert code.length == 2**mu
+        assert code.dimension == sum(comb(mu, i) for i in range(rho + 1))
+        weights = np.flatnonzero(code.codeword_weight_distribution())
+        assert code.minimum_distance() == weights[1]
 
 
 def test_reed_muller_code_4_2_generator_matrix():
