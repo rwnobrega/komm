@@ -84,6 +84,13 @@ def test_lzw_encode_decode(source_cardinality, target_cardinality, rng):
     np.testing.assert_equal(code.decode(code.encode(message)), message)
 
 
+@pytest.mark.parametrize("k", range(100))
+def test_lzw_zeros(k):
+    code = komm.LempelZivWelchCode(source_cardinality=2)
+    source = np.zeros(k, dtype=int)
+    np.testing.assert_equal(code.decode(code.encode(source)), source)
+
+
 def test_lzw_invalid_input():
     code = komm.LempelZivWelchCode(source_cardinality=27)
     code.encode([0, 10, 26])
