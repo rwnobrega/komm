@@ -18,6 +18,14 @@ def test_raised_cosine_pulse_is_nyquist(rolloff):
     np.testing.assert_allclose(pulse.waveform(ns), ns == 0, atol=1e-12)
 
 
+@pytest.mark.parametrize("rolloff, t", [(0.25, 6.0), (0.75, 2.0), (1.0, 1.5)])
+def test_raised_cosine_pulse_no_negative_zero(rolloff, t):
+    pulse = komm.RaisedCosinePulse(rolloff=rolloff)
+    y = pulse.waveform([-t, t])
+    assert np.all(y == 0.0)
+    assert not np.any(np.signbit(y))
+
+
 @pytest.mark.parametrize("rolloff", [0.25, 0.35, 0.5, 0.75, 1.0])
 def test_raised_cosine_pulse_singularities(rolloff):
     pulse = komm.RaisedCosinePulse(rolloff)
@@ -53,11 +61,3 @@ def test_raised_cosine_pulse_rolloff_not_real():
     with pytest.raises(TypeError, match=r"'rolloff' must be a real number \(got str\)"):
         komm.RaisedCosinePulse(rolloff="0.5")  # type: ignore
     assert type(komm.RaisedCosinePulse(rolloff=1).rolloff) is float
-
-
-@pytest.mark.parametrize("rolloff, t", [(0.25, 6.0), (0.75, 2.0), (1.0, 1.5)])
-def test_raised_cosine_pulse_no_negative_zero(rolloff, t):
-    pulse = komm.RaisedCosinePulse(rolloff=rolloff)
-    y = pulse.waveform([-t, t])
-    assert np.all(y == 0.0)
-    assert not np.any(np.signbit(y))

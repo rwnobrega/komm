@@ -191,6 +191,15 @@ def test_pseudo_inverse_random(n_rows, n_cols, rng):
             np.testing.assert_equal((p_inv @ matrix) % 2, eye)
 
 
+def test_null_matrix(rng):
+    for _ in range(200):
+        r, n = rng.integers(1, 8, size=2)
+        matrix = rng.integers(0, 2, size=(r, n))
+        null = null_matrix(matrix)
+        np.testing.assert_equal(matrix @ null.T % 2, 0)
+        assert rank(null) == null.shape[0] == n - rank(matrix)
+
+
 @pytest.mark.parametrize("n_rows", range(6))
 @pytest.mark.parametrize("n_cols", range(6))
 def test_solution_set_random(n_rows, n_cols, rng):
@@ -383,12 +392,3 @@ def test_polynomial_rank(rng):
         matrix = rng.integers(0, 16, size=(k, n))
         assert polynomial_rank(matrix) == len(invariant_factors(matrix))
         assert polynomial_rank(matrix.T) == len(invariant_factors(matrix))
-
-
-def test_null_matrix(rng):
-    for _ in range(200):
-        r, n = rng.integers(1, 8, size=2)
-        matrix = rng.integers(0, 2, size=(r, n))
-        null = null_matrix(matrix)
-        np.testing.assert_equal(matrix @ null.T % 2, 0)
-        assert rank(null) == null.shape[0] == n - rank(matrix)

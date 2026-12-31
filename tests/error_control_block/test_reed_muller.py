@@ -57,6 +57,14 @@ def test_reed_muller_code_weight_distribution(mu):
         assert distribution == code2.codeword_weight_distribution()
 
 
+def test_reed_muller_code_4_2_GH_orthogonality():
+    code = komm.ReedMullerCode(4, 2)
+    np.testing.assert_equal(
+        np.dot(code.generator_matrix, code.check_matrix.T) % 2,
+        np.zeros((code.dimension, code.redundancy), dtype=int),
+    )
+
+
 @pytest.mark.parametrize("mu", range(2, 7))
 def test_reed_muller_simplex_equivalence(mu):
     reed_muller = komm.ReedMullerCode(mu, 1)
@@ -79,14 +87,6 @@ def test_reed_muller_u_u_plus_v(mu):
         G2 = komm.ReedMullerCode(mu - 1, rho - 1).generator_matrix
         blocks = [[G1, G1], [np.zeros_like(G2), G2]]
         np.testing.assert_equal(rref(G), rref(np.block(blocks)))
-
-
-def test_reed_muller_code_4_2_GH_orthogonality():
-    code = komm.ReedMullerCode(4, 2)
-    np.testing.assert_equal(
-        np.dot(code.generator_matrix, code.check_matrix.T) % 2,
-        np.zeros((code.dimension, code.redundancy), dtype=int),
-    )
 
 
 def test_reed_muller_code_4_2_reed_partitions():

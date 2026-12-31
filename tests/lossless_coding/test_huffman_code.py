@@ -64,29 +64,6 @@ def test_huffman_code_extended():
     assert np.isclose(code2.average_length(pmf2) / 2, 1.1975)
 
 
-@pytest.mark.parametrize(
-    "pmf, message",
-    [
-        ([0.5, 0.5, 0.1], "'pmf' must sum to 1.0"),
-        ([[0.5], [0.5]], "'pmf' must be a 1D-array"),
-        ([1.0], "'pmf' must have size at least 2"),
-    ],
-)
-def test_huffman_code_invalid_pmf(pmf, message):
-    with pytest.raises(ValueError, match=message):
-        komm.HuffmanCode(pmf)
-
-
-def test_huffman_code_invalid_policy():
-    with pytest.raises(ValueError, match="'policy' must be 'high' or 'low'"):
-        komm.HuffmanCode([0.5, 0.5], policy="unknown")  # type: ignore
-
-
-def test_huffman_code_invalid_assignment():
-    with pytest.raises(ValueError, match="'assignment' must be 'tree' or 'canonical'"):
-        komm.HuffmanCode([0.5, 0.5], assignment="unknown")  # type: ignore
-
-
 @pytest.mark.parametrize("policy", ["high", "low"])
 @pytest.mark.parametrize("source_cardinality", range(2, 7))
 def test_huffman_code_optimal(policy, source_cardinality, rng):
@@ -133,3 +110,26 @@ def test_huffman_code_assignment(policy, source_cardinality, order, rng):
     assert np.isclose(code_canonical.average_length(pmf), code_tree.average_length(pmf))
     expected = komm.SymbolCode.from_lengths(code_tree.lengths)
     assert code_canonical.enc_mapping == expected.enc_mapping
+
+
+@pytest.mark.parametrize(
+    "pmf, message",
+    [
+        ([0.5, 0.5, 0.1], "'pmf' must sum to 1.0"),
+        ([[0.5], [0.5]], "'pmf' must be a 1D-array"),
+        ([1.0], "'pmf' must have size at least 2"),
+    ],
+)
+def test_huffman_code_invalid_pmf(pmf, message):
+    with pytest.raises(ValueError, match=message):
+        komm.HuffmanCode(pmf)
+
+
+def test_huffman_code_invalid_policy():
+    with pytest.raises(ValueError, match="'policy' must be 'high' or 'low'"):
+        komm.HuffmanCode([0.5, 0.5], policy="unknown")  # type: ignore
+
+
+def test_huffman_code_invalid_assignment():
+    with pytest.raises(ValueError, match="'assignment' must be 'tree' or 'canonical'"):
+        komm.HuffmanCode([0.5, 0.5], assignment="unknown")  # type: ignore
