@@ -1,5 +1,4 @@
 from collections.abc import Callable
-from functools import cached_property
 from typing import Any, NoReturn, Self
 
 import numpy as np
@@ -210,7 +209,7 @@ class Pulse(abc.Pulse):
         """
         return np.abs(self.spectrum(f)) ** 2
 
-    @cached_property
+    @property
     def support(self) -> tuple[float, float]:
         r"""
         Examples:

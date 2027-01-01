@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from functools import cached_property
 from math import ceil, floor
 
 import numpy as np
@@ -55,7 +54,7 @@ class Pulse(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
     @abstractmethod
     def support(self) -> tuple[float, float]:
         r"""
@@ -118,7 +117,7 @@ class RootPulse[T: Pulse](Pulse):
     def energy_spectral_density(self, f: npt.ArrayLike) -> npt.NDArray[np.floating]:
         return np.abs(self.spectrum(f)) ** 2
 
-    @cached_property
+    @property
     def support(self) -> tuple[float, float]:
         # The square-root pulse is band-limited, so its waveform has infinite support.
         return (-np.inf, np.inf)

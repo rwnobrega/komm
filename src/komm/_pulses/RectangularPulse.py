@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from functools import cached_property
 
 import numpy as np
 import numpy.typing as npt
@@ -157,7 +156,7 @@ class RectangularPulse(abc.Pulse):
         f = np.asarray(f)
         return w**2 * np.sinc(w * f) ** 2
 
-    @cached_property
+    @property
     def support(self) -> tuple[float, float]:
         r"""
         For the rectangular pulse, the support is given by $[0, w]$.

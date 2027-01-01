@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from functools import cached_property
 
 import numpy as np
 import numpy.typing as npt
@@ -106,7 +105,7 @@ class SincPulse(abc.Pulse):
         f = np.asarray(f)
         return rect(f)
 
-    @cached_property
+    @property
     def support(self) -> tuple[float, float]:
         r"""
         For the sinc pulse, the support is given by $(-\infty, \infty)$.

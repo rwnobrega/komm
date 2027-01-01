@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from functools import cached_property
 
 import numpy as np
 import numpy.typing as npt
@@ -148,7 +147,7 @@ class RaisedCosinePulse(abc.Pulse):
         """
         return np.abs(self.spectrum(f)) ** 2
 
-    @cached_property
+    @property
     def support(self) -> tuple[float, float]:
         r"""
         For the raised-cosine pulse, the support is given by $(-\infty, \infty)$.

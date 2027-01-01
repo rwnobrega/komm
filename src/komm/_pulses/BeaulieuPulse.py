@@ -1,10 +1,10 @@
 from dataclasses import dataclass
-from functools import cached_property
 
 import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._util.decorators import cache
 from .._util.validators import validate_float
 from ..types import Array1D
 from .base import RootPulse
@@ -171,7 +171,7 @@ class BeaulieuPulse(abc.Pulse):
         """
         return np.abs(self.spectrum(f)) ** 2
 
-    @cached_property
+    @property
     def support(self) -> tuple[float, float]:
         r"""
         For the Beaulieu pulse, the support is given by $(-\infty, \infty)$.
@@ -216,7 +216,8 @@ class BeaulieuPulse(abc.Pulse):
 
 
 class _RootBeaulieuPulse(RootPulse[BeaulieuPulse]):
-    @cached_property
+    @property
+    @cache
     def _quadrature(self) -> tuple[Array1D[np.float64], Array1D[np.float64]]:
         # Gauss–Legendre nodes and weights on [0, sqrt(β/2)], used to integrate
         # the outer band of the square-root spectrum after the substitution

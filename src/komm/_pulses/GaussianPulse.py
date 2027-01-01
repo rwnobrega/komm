@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from functools import cached_property
 
 import numpy as np
 import numpy.typing as npt
@@ -119,7 +118,7 @@ class GaussianPulse(abc.Pulse):
         b_bar = self.half_power_bandwidth / np.sqrt(np.log(2))
         return (1 / (2 * np.pi * b_bar**2)) * np.exp(-((f / b_bar) ** 2))
 
-    @cached_property
+    @property
     def support(self) -> tuple[float, float]:
         r"""
         For the Gaussian pulse, the support is given by $(-\infty, \infty)$.

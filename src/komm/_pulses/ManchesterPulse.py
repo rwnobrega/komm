@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from functools import cached_property
 
 import numpy as np
 import numpy.typing as npt
@@ -113,7 +112,7 @@ class ManchesterPulse(abc.Pulse):
         f = np.asarray(f)
         return np.sinc(f / 2) ** 2 * np.sin(2 * np.pi * f / 4) ** 2
 
-    @cached_property
+    @property
     def support(self) -> tuple[float, float]:
         r"""
         For the Manchester pulse, the support is given by $[0, 1]$.
