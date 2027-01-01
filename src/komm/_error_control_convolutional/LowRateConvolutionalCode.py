@@ -1,5 +1,4 @@
 from collections.abc import Sequence
-from functools import cached_property
 from typing import Any
 
 import numpy as np
@@ -62,7 +61,7 @@ class LowRateConvolutionalCode(abc.ConvolutionalCode):
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}({fmt(self.g_row)})"
 
-    @cached_property
+    @property
     def num_input_bits(self) -> int:
         r"""
         Examples:
@@ -72,7 +71,7 @@ class LowRateConvolutionalCode(abc.ConvolutionalCode):
         """
         return 1
 
-    @cached_property
+    @property
     def num_output_bits(self) -> int:
         r"""
         Examples:
@@ -82,7 +81,8 @@ class LowRateConvolutionalCode(abc.ConvolutionalCode):
         """
         return len(self.g_row)
 
-    @cached_property
+    @property
+    @cache
     def degree(self) -> int:
         r"""
         For a low-rate convolutional encoder realized in controllable canonical form, the degree $\sigma$ is the maximum degree of the polynomials in the generator row $g(D)$.
@@ -94,7 +94,8 @@ class LowRateConvolutionalCode(abc.ConvolutionalCode):
         """
         return max(p.degree for p in self.g_row)
 
-    @cached_property
+    @property
+    @cache
     def generator_matrix(self) -> Array2D[np.object_]:
         r"""
         For a low-rate convolutional encoder, it is given by
@@ -115,7 +116,8 @@ class LowRateConvolutionalCode(abc.ConvolutionalCode):
             G_mat[0, j] = p
         return G_mat
 
-    @cached_property
+    @property
+    @cache
     def constraint_lengths(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -125,7 +127,7 @@ class LowRateConvolutionalCode(abc.ConvolutionalCode):
         """
         return np.array([self.degree], dtype=int)
 
-    @cached_property
+    @property
     def overall_constraint_length(self) -> int:
         r"""
         Examples:
@@ -135,7 +137,7 @@ class LowRateConvolutionalCode(abc.ConvolutionalCode):
         """
         return super().overall_constraint_length
 
-    @cached_property
+    @property
     def memory_order(self) -> int:
         r"""
         Examples:

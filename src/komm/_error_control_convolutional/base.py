@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from collections import Counter
-from functools import cached_property, reduce
+from functools import reduce
 from heapq import heappop, heappush
 from itertools import combinations
 
@@ -19,7 +19,7 @@ from ..types import Array1D, Array2D
 
 
 class ConvolutionalCode(ABC):
-    @cached_property
+    @property
     @abstractmethod
     def num_input_bits(self) -> int:
         r"""
@@ -27,7 +27,7 @@ class ConvolutionalCode(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
     @abstractmethod
     def num_output_bits(self) -> int:
         r"""
@@ -35,7 +35,7 @@ class ConvolutionalCode(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
     @abstractmethod
     def degree(self) -> int:
         r"""
@@ -43,7 +43,7 @@ class ConvolutionalCode(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
     @abstractmethod
     def generator_matrix(self) -> Array2D[np.object_]:
         r"""
@@ -51,7 +51,7 @@ class ConvolutionalCode(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
     @abstractmethod
     def constraint_lengths(self) -> Array1D[np.integer]:
         r"""
@@ -67,7 +67,8 @@ class ConvolutionalCode(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
+    @cache
     @abstractmethod
     def overall_constraint_length(self) -> int:
         r"""
@@ -79,7 +80,8 @@ class ConvolutionalCode(ABC):
         """
         return int(np.sum(self.constraint_lengths))
 
-    @cached_property
+    @property
+    @cache
     @abstractmethod
     def memory_order(self) -> int:
         r"""

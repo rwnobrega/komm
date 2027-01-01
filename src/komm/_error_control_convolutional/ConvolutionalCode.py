@@ -1,5 +1,4 @@
 from collections.abc import Sequence
-from functools import cached_property
 from itertools import product
 from typing import Any
 
@@ -119,7 +118,7 @@ class ConvolutionalCode(abc.ConvolutionalCode):
             args += f", feedback_polynomials={fmt(self.feedback_polynomials)}"
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
     def num_input_bits(self) -> int:
         r"""
         Examples:
@@ -129,7 +128,7 @@ class ConvolutionalCode(abc.ConvolutionalCode):
         """
         return len(self.feedforward_polynomials)
 
-    @cached_property
+    @property
     def num_output_bits(self) -> int:
         r"""
         Examples:
@@ -139,7 +138,7 @@ class ConvolutionalCode(abc.ConvolutionalCode):
         """
         return len(self.feedforward_polynomials[0])
 
-    @cached_property
+    @property
     def degree(self) -> int:
         r"""
         For a convolutional encoder realized in controllable canonical form, the degree $\sigma$ is equal to the overall constraint length $\nu$.
@@ -151,7 +150,8 @@ class ConvolutionalCode(abc.ConvolutionalCode):
         """
         return self.overall_constraint_length
 
-    @cached_property
+    @property
+    @cache
     def generator_matrix(self) -> Array2D[np.object_]:
         r"""
         For a convolutional encoder with matrix of feedforward polynomials
@@ -221,7 +221,8 @@ class ConvolutionalCode(abc.ConvolutionalCode):
             G_mat[i, j] = p / q
         return G_mat
 
-    @cached_property
+    @property
+    @cache
     def constraint_lengths(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -236,7 +237,7 @@ class ConvolutionalCode(abc.ConvolutionalCode):
             nus[i] = max(np.amax([p.degree for p in ps]), q.degree)
         return nus
 
-    @cached_property
+    @property
     def overall_constraint_length(self) -> int:
         r"""
         Examples:
@@ -246,7 +247,7 @@ class ConvolutionalCode(abc.ConvolutionalCode):
         """
         return super().overall_constraint_length
 
-    @cached_property
+    @property
     def memory_order(self) -> int:
         r"""
         Examples:
