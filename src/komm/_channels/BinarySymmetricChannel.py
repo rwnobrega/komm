@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from functools import cached_property
 from math import e, log2
 from typing import Literal
 
@@ -8,6 +7,7 @@ import numpy.typing as npt
 
 from .. import abc
 from .._util import global_rng
+from .._util.decorators import cache
 from .._util.information_theory import binary_entropy
 from .._util.validators import (
     validate_binary_array,
@@ -47,21 +47,22 @@ class BinarySymmetricChannel(abc.DiscreteMemorylessChannel):
     def rng(self) -> np.random.Generator:
         return global_rng.get() if self._rng is None else self._rng
 
-    @cached_property
+    @property
     def input_cardinality(self) -> int:
         r"""
         For the BSC, it is given by $|\mathcal{X}| = 2$.
         """
         return 2
 
-    @cached_property
+    @property
     def output_cardinality(self) -> int:
         r"""
         For the BSC, it is given by $|\mathcal{Y}| = 2$.
         """
         return 2
 
-    @cached_property
+    @property
+    @cache
     def transition_matrix(self) -> Array2D[np.floating]:
         r"""
         For the BSC, it is given by

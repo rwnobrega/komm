@@ -1,5 +1,4 @@
 from abc import ABC, abstractmethod
-from functools import cached_property
 from typing import Literal
 
 import numpy as np
@@ -9,7 +8,7 @@ from ..types import Array2D
 
 
 class DiscreteMemorylessChannel(ABC):
-    @cached_property
+    @property
     @abstractmethod
     def input_cardinality(self) -> int:
         r"""
@@ -17,7 +16,7 @@ class DiscreteMemorylessChannel(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
     @abstractmethod
     def output_cardinality(self) -> int:
         r"""
@@ -25,7 +24,7 @@ class DiscreteMemorylessChannel(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
     @abstractmethod
     def transition_matrix(self) -> Array2D[np.floating]:
         r"""

@@ -1,4 +1,3 @@
-from functools import cached_property
 from typing import Literal
 
 import numpy as np
@@ -6,6 +5,7 @@ import numpy.typing as npt
 
 from .. import abc
 from .._util import global_rng
+from .._util.decorators import cache
 from .._util.information_theory import arimoto_blahut, mutual_information
 from .._util.validators import validate_integer_array, validate_transition_matrix
 from ..types import Array2D
@@ -34,7 +34,7 @@ class DiscreteMemorylessChannel(abc.DiscreteMemorylessChannel):
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}({self.transition_matrix.tolist()})"
 
-    @cached_property
+    @property
     def input_cardinality(self) -> int:
         r"""
         Examples:
@@ -47,7 +47,7 @@ class DiscreteMemorylessChannel(abc.DiscreteMemorylessChannel):
         """
         return self.transition_matrix.shape[0]
 
-    @cached_property
+    @property
     def output_cardinality(self) -> int:
         r"""
         Examples:
@@ -60,7 +60,7 @@ class DiscreteMemorylessChannel(abc.DiscreteMemorylessChannel):
         """
         return self.transition_matrix.shape[1]
 
-    @cached_property
+    @property
     def transition_matrix(self) -> Array2D[np.floating]:
         r"""
         Examples:
@@ -118,7 +118,8 @@ class DiscreteMemorylessChannel(abc.DiscreteMemorylessChannel):
         )
         return mutual_information(input_pmf, self.transition_matrix, base=base)
 
-    @cached_property
+    @property
+    @cache
     def _cdfs(self) -> Array2D[np.floating]:
         # Same normalization as `Generator.choice`
         cdfs = np.cumsum(self.transition_matrix, axis=1)
