@@ -1,8 +1,9 @@
-from functools import cached_property, reduce
+from functools import reduce
 from typing import Self, SupportsInt
 
 import numpy as np
 
+from .._util.decorators import cache
 from .._util.validators import validate_positive_integer
 from . import field
 from .BinaryPolynomial import BinaryPolynomial, default_primitive_polynomial
@@ -217,7 +218,8 @@ class FiniteBifield:
         """
         return 2**self.degree
 
-    @cached_property
+    @property
+    @cache
     def primitive_element(self) -> FiniteBifieldElement[Self]:
         r"""
         A primitive element of the finite field. It is a generator of the field's multiplicative group.
