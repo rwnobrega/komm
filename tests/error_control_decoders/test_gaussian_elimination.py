@@ -5,12 +5,6 @@ import pytest
 
 import komm
 import komm.abc
-from komm._error_control_decoders.GaussianEliminationDecoder import (
-    _codeword_from_erased,
-    _codeword_from_known,
-    _message_from_erased,
-    _message_from_known,
-)
 
 small_codes = [
     komm.HammingCode(3),
@@ -46,23 +40,6 @@ def test_gaussian_elimination_exhaustive(code: komm.abc.BlockCode):
             v_hat, u_hat = exhaustive_bitwise_map_decoder(code, b)
             np.testing.assert_array_equal(decoder.decode(b), u_hat)
             np.testing.assert_array_equal(decoder.decode_to_codeword(b), v_hat)
-
-
-@pytest.mark.parametrize("code", small_codes)
-def test_gaussian_elimination_both_paths_agree(code: komm.abc.BlockCode):
-    G, H = code.generator_matrix, code.check_matrix
-    G_r_inv = code.generator_matrix_right_inverse
-    for v in code.codewords():
-        for mask in product([False, True], repeat=code.length):
-            r = np.where(mask, 2, v)
-            np.testing.assert_array_equal(
-                _codeword_from_erased(H, r),
-                _codeword_from_known(G, r),
-            )
-            np.testing.assert_array_equal(
-                _message_from_erased(H, G_r_inv, r),
-                _message_from_known(G, r),
-            )
 
 
 @pytest.mark.parametrize("code", all_codes)
@@ -125,8 +102,8 @@ def test_gaussian_elimination_input_not_integer(r):
 @pytest.mark.parametrize(
     "code, r",
     [
-        (komm.HammingCode(3), [1, 1, 1, 1, 1, 1, 0]),  # Fewer erasures than k
-        (komm.RepetitionCode(5), [0, 1, 2, 2, 2]),  # At least k erasures
+        (komm.HammingCode(3), [1, 1, 1, 1, 1, 1, 0]),
+        (komm.RepetitionCode(5), [2, 0, 1, 2, 2]),  # Erased information bit
     ],
 )
 def test_gaussian_elimination_inconsistent_input(code: komm.abc.BlockCode, r):

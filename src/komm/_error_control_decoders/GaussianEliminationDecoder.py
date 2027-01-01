@@ -5,8 +5,9 @@ import numpy.typing as npt
 
 from .. import abc
 from .._util.decorators import blockwise, vectorize
-from .._util.matrices import solution_set
+from .._util.matrices import solution_set, xrref
 from .._util.validators import validate_integer_array
+from ..types import Array1D, Array2D
 
 
 @dataclass
@@ -23,6 +24,12 @@ class GaussianEliminationDecoder(abc.CodewordDecoder[abc.BlockCode]):
     """
 
     code: abc.BlockCode
+
+    def __post_init__(self) -> None:
+        # Information bits at the pivots
+        self._transform, G, self._information_set = xrref(self.code.generator_matrix)
+        self._parity_set = np.delete(np.arange(self.code.length), self._information_set)
+        self._parity_submatrix = G[:, self._parity_set]
 
     def decode_to_codeword(self, input: npt.ArrayLike) -> npt.NDArray[np.integer]:
         r"""
@@ -44,16 +51,16 @@ class GaussianEliminationDecoder(abc.CodewordDecoder[abc.BlockCode]):
             ValueError: input is not compatible with any codeword
         """
         input = validate_integer_array(input, low=0, high=3)
-        G, H = self.code.generator_matrix, self.code.check_matrix
+        P, K, M = self._parity_submatrix, self._information_set, self._parity_set
 
         @blockwise(self.code.length)
         @vectorize("Decoding with Gaussian elimination algorithm")
         def decode_to_codeword(r: npt.NDArray[np.integer]):
-            # Solve for the erased positions or the message bits, whichever are fewer.
-            if np.count_nonzero(r == 2) < self.code.dimension:
-                return _codeword_from_erased(H, r)
-            else:
-                return _codeword_from_known(G, r)
+            w0, N = _compatible_information_bits(P, r[K], r[M])
+            v_hat = np.empty_like(r)
+            v_hat[K] = _shared_bits(w0, N)
+            v_hat[M] = _shared_bits(w0 @ P, N @ P)
+            return v_hat
 
         return decode_to_codeword(input)
 
@@ -77,85 +84,37 @@ class GaussianEliminationDecoder(abc.CodewordDecoder[abc.BlockCode]):
             ValueError: input is not compatible with any codeword
         """
         input = validate_integer_array(input, low=0, high=3)
-        G, H = self.code.generator_matrix, self.code.check_matrix
-        G_r_inv = self.code.generator_matrix_right_inverse
+        P, K, M = self._parity_submatrix, self._information_set, self._parity_set
+        T = self._transform
 
         @blockwise(self.code.length)
         @vectorize("Decoding with Gaussian elimination algorithm")
         def decode(r: npt.NDArray[np.integer]):
-            # Solve for the erased positions or the message bits, whichever are fewer.
-            if np.count_nonzero(r == 2) < self.code.dimension:
-                return _message_from_erased(H, G_r_inv, r)
-            else:
-                return _message_from_known(G, r)
+            w0, N = _compatible_information_bits(P, r[K], r[M])
+            return _shared_bits(w0 @ T, N @ T)
 
         return decode(input)
 
 
-def _codeword_from_erased(
-    H: npt.NDArray[np.integer],
-    r: npt.NDArray[np.integer],
-) -> npt.NDArray[np.integer]:
-    v_hat, W = _compatible_codewords(H, r)
-    v_hat[W.any(axis=0)] = 2
-    return v_hat
-
-
-def _codeword_from_known(
-    G: npt.NDArray[np.integer],
-    r: npt.NDArray[np.integer],
-) -> npt.NDArray[np.integer]:
-    u0, N = _compatible_messages(G, r)
-    v_hat = u0 @ G % 2
-    v_hat[(N @ G % 2).any(axis=0)] = 2
-    return v_hat
-
-
-def _message_from_erased(
-    H: npt.NDArray[np.integer],
-    G_r_inv: npt.NDArray[np.integer],
-    r: npt.NDArray[np.integer],
-) -> npt.NDArray[np.integer]:
-    v0, W = _compatible_codewords(H, r)
-    u_hat = v0 @ G_r_inv % 2
-    u_hat[(W @ G_r_inv % 2).any(axis=0)] = 2
-    return u_hat
-
-
-def _message_from_known(
-    G: npt.NDArray[np.integer],
-    r: npt.NDArray[np.integer],
-) -> npt.NDArray[np.integer]:
-    u_hat, N = _compatible_messages(G, r)
-    u_hat[N.any(axis=0)] = 2
-    return u_hat
-
-
-def _compatible_codewords(
-    H: npt.NDArray[np.integer], r: npt.NDArray[np.integer]
-) -> tuple[npt.NDArray[np.integer], npt.NDArray[np.integer]]:
-    # Returns (v0, W) such that the codewords compatible with r are v0 + span(W).
+def _compatible_information_bits(
+    P: Array2D[np.integer], r_info: Array1D[np.integer], r_parity: Array1D[np.integer]
+) -> tuple[Array1D[np.integer], Array2D[np.integer]]:
+    # Returns (w0, N) such that the compatible information bits are w0 + span(N).
     # See [RU08, Sec. 3.2, pp. 72–74].
-    erased = r == 2
-    s = H @ np.where(erased, 0, r) % 2
+    erased, known = r_info == 2, r_parity != 2
+    w0 = np.where(erased, 0, r_info)
+    s = (w0 @ P + r_parity)[known] % 2
     try:
-        v0_erased, W_erased = solution_set(H[:, erased].T, s)
+        w0[erased], N_erased = solution_set(P[:, known][erased], s)
     except ValueError:
         raise ValueError("input is not compatible with any codeword") from None
-    # The unknowns live in E; expand them back to length n.
-    v0 = r.copy()
-    v0[erased] = v0_erased
-    W = np.zeros((W_erased.shape[0], r.size), dtype=int)
-    W[:, erased] = W_erased
-    return v0, W
+    N = np.zeros((N_erased.shape[0], w0.size), dtype=int)
+    N[:, erased] = N_erased
+    return w0, N
 
 
-def _compatible_messages(
-    G: npt.NDArray[np.integer], r: npt.NDArray[np.integer]
-) -> tuple[npt.NDArray[np.integer], npt.NDArray[np.integer]]:
-    # Returns (u0, N) such that the messages compatible with r are u0 + span(N).
-    known = r != 2
-    try:
-        return solution_set(G[:, known], r[known])
-    except ValueError:
-        raise ValueError("input is not compatible with any codeword") from None
+def _shared_bits(
+    x0: Array1D[np.integer], X: Array2D[np.integer]
+) -> Array1D[np.integer]:
+    # Bits shared by all x in x0 + span(X).
+    return np.where((X % 2).any(axis=0), 2, x0 % 2)
