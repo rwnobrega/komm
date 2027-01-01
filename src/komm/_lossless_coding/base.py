@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from fractions import Fraction
-from functools import cache, cached_property
+from functools import cached_property
 from itertools import islice
 from operator import index
 from typing import SupportsIndex
@@ -9,6 +9,7 @@ from typing import SupportsIndex
 import numpy as np
 import numpy.typing as npt
 
+from .._util.decorators import cache
 from .._util.validators import validate_integer, validate_integer_array, validate_pmf
 from ..types import Array1D
 from .util import (

@@ -1,7 +1,6 @@
-from functools import cache
-
 import numpy as np
 
+from .._util.decorators import cache
 from .._util.docs import mkdocstrings
 from .._util.validators import validate_bool
 from ..types import Array2D

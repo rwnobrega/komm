@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from functools import cache
 from heapq import heapify, heappop, heappush
 from itertools import product
 from math import ceil, log2
@@ -9,6 +8,7 @@ import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._util.decorators import cache
 from .._util.docs import mkdocstrings
 from .._util.progress import tqdm_bar
 from .._util.validators import validate_integer, validate_pmf

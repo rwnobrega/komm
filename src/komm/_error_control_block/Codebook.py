@@ -1,10 +1,11 @@
-from functools import cache, cached_property
+from functools import cached_property
 from math import log2, prod
 
 import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._util.decorators import cache
 from .._util.matrices import rank
 from .._util.progress import tqdm_iter
 from .._util.validators import validate_binary_array

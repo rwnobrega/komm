@@ -1,12 +1,12 @@
 from bisect import bisect_right
 from collections import deque
-from functools import cache
 from math import gcd
 
 import numpy as np
 import numpy.typing as npt
 
 from .._util import global_rng
+from .._util.decorators import cache
 from .._util.validators import (
     validate_integer,
     validate_nonnegative_integer,

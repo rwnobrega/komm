@@ -1,12 +1,13 @@
 from collections.abc import Iterator
 from fractions import Fraction
-from functools import cache, cached_property
+from functools import cached_property
 from typing import Self, SupportsIndex
 
 import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._util.decorators import cache
 from .._util.validators import validate_integer, validate_integer_array
 from ..types import Array1D
 from .util import Word, canonical_code

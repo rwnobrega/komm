@@ -1,12 +1,12 @@
 from abc import ABC, abstractmethod
-from functools import cache, cached_property
+from functools import cached_property
 
 import numpy as np
 import numpy.typing as npt
 
 from .._finite_state_machine.Trellis import Trellis
 from .._util.bit_operations import bits_to_int
-from .._util.decorators import blockwise
+from .._util.decorators import blockwise, cache
 from .._util.matrices import boolean_matmul, matmul, pseudo_inverse, row_span
 from .._util.progress import tqdm_bar, tqdm_iter
 from .._util.special_functions import macwilliams_transform

@@ -1,10 +1,9 @@
-from functools import cache
-
 import numpy as np
 import numpy.typing as npt
 
 from .. import abc
 from .._util.bit_operations import bits_to_int, int_to_bits
+from .._util.decorators import cache
 from .._util.validators import (
     validate_binary_array,
     validate_integer_array,

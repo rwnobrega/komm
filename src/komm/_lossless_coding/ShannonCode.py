@@ -1,5 +1,4 @@
 from fractions import Fraction
-from functools import cache
 from math import floor
 from operator import itemgetter
 from typing import Literal
@@ -8,6 +7,7 @@ import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._util.decorators import cache
 from .._util.docs import mkdocstrings
 from .._util.progress import tqdm_bar
 from .._util.validators import validate_choice, validate_pmf

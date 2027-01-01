@@ -1,4 +1,4 @@
-from functools import cache, cached_property
+from functools import cached_property
 from itertools import count, product
 from typing import Self
 
@@ -6,6 +6,7 @@ import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._util.decorators import cache
 from .._util.validators import validate_integer, validate_positive_integer
 from ..types import Array1D
 from .util import Word

@@ -1,10 +1,10 @@
-from functools import cache
 from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._util.decorators import cache
 from .._util.validators import (
     validate_float,
     validate_float_array,

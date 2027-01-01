@@ -1,11 +1,12 @@
 from fractions import Fraction
-from functools import cache, cached_property
+from functools import cached_property
 from itertools import product
 from typing import Self
 
 import numpy as np
 import numpy.typing as npt
 
+from .._util.decorators import cache
 from .._util.validators import (
     validate_integer,
     validate_integer_array,

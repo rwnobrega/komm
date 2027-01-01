@@ -1,7 +1,50 @@
+from weakref import ref
+
 import numpy as np
 import pytest
 
-from komm._util.decorators import blockwise, chunkwise, vectorize
+from komm._util.decorators import blockwise, cache, chunkwise, vectorize
+
+
+class Base:
+    def __init__(self, value):
+        self.value = value
+        self.calls = 0
+
+    @cache
+    def scaled(self, factor=1):
+        self.calls += 1
+        return factor * self.value
+
+
+class Derived(Base):
+    @cache
+    def scaled(self, factor=1):
+        return -super().scaled(factor)
+
+
+def test_cache():
+    x, y = Base(2), Base(3)
+    for _ in range(2):
+        assert x.scaled() == 2
+        assert x.scaled(5) == 10
+        assert y.scaled() == 3
+    assert (x.calls, y.calls) == (2, 1)
+
+
+def test_cache_overridden_method():
+    obj = Derived(2)
+    for _ in range(2):
+        assert obj.scaled() == -2
+        assert Base.scaled(obj) == 2
+
+
+def test_cache_releases_instance():
+    obj = Base(2)
+    obj.scaled()
+    obj_ref = ref(obj)
+    del obj
+    assert obj_ref() is None
 
 
 def test_vectorize():

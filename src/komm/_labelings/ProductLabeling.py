@@ -1,4 +1,3 @@
-from functools import cache
 from itertools import product
 from math import prod
 
@@ -6,6 +5,7 @@ import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._util.decorators import cache
 from .._util.validators import validate_positive_integer
 from ..types import Array2D
 from .Labeling import Labeling

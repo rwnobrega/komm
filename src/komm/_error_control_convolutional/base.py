@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from collections import Counter
-from functools import cache, cached_property, reduce
+from functools import cached_property, reduce
 from heapq import heappop, heappush
 from itertools import combinations
 
@@ -12,6 +12,7 @@ from .._algebra.BinaryPolynomial import BinaryPolynomial
 from .._algebra.BinaryPolynomialFraction import BinaryPolynomialFraction
 from .._finite_state_machine.MealyMachine import MealyMachine
 from .._util.bit_operations import bits_to_int, int_to_bits
+from .._util.decorators import cache
 from .._util.matrices import invariant_factors, matmul
 from .._util.validators import validate_binary_array, validate_nonnegative_integer
 from ..types import Array1D, Array2D

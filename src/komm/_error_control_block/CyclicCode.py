@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from functools import cache, cached_property
+from functools import cached_property
 from typing import SupportsInt
 
 import numpy as np
@@ -9,7 +9,7 @@ import numpy.typing as npt
 from .. import abc
 from .._algebra.BinaryPolynomial import BinaryPolynomial
 from .._finite_state_machine.Trellis import Trellis
-from .._util.decorators import blockwise
+from .._util.decorators import blockwise, cache
 from .._util.matrices import matmul
 from .._util.validators import validate_bool, validate_positive_integer
 from ..types import Array2D

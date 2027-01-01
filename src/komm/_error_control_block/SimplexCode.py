@@ -1,8 +1,8 @@
-from functools import cache
 from typing import Literal
 
 import numpy as np
 
+from .._util.decorators import cache
 from .._util.docs import mkdocstrings
 from .._util.validators import validate_bool, validate_choice, validate_integer
 from .HammingCode import hamming_parity_submatrix

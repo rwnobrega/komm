@@ -1,10 +1,11 @@
-from functools import cache, cached_property
+from functools import cached_property
 
 import numpy as np
 import numpy.typing as npt
 
 from .. import abc
 from .._finite_state_machine.Trellis import Trellis
+from .._util.decorators import cache
 from .._util.matrices import null_matrix, rank, rref
 from .._util.validators import validate_binary_array
 from ..types import Array2D

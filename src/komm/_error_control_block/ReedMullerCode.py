@@ -1,5 +1,5 @@
 from collections import Counter
-from functools import cache, reduce
+from functools import reduce
 from itertools import combinations
 from math import comb
 
@@ -7,6 +7,7 @@ import numpy as np
 import numpy.typing as npt
 
 from .._util.bit_operations import int_to_bits
+from .._util.decorators import cache
 from .._util.docs import mkdocstrings
 from .._util.matrices import row_span
 from .._util.progress import tqdm_iter

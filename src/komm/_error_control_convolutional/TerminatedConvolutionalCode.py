@@ -1,6 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from functools import cache, cached_property
+from functools import cached_property
 from typing import Literal, get_args
 
 import numpy as np
@@ -11,7 +11,7 @@ from .._finite_state_machine.MealyMachine import MealyMachine
 from .._finite_state_machine.Trellis import Trellis
 from .._finite_state_machine.TrellisSection import TrellisSection
 from .._util.bit_operations import bits_to_int, int_to_bits
-from .._util.decorators import blockwise
+from .._util.decorators import blockwise, cache
 from .._util.matrices import matmul, matrix_power, null_matrix, pseudo_inverse, rank
 from .._util.validators import (
     validate_binary_array,

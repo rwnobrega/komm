@@ -1,8 +1,7 @@
-from functools import cache
-
 import numpy as np
 
 from .._util.bit_operations import int_to_bits
+from .._util.decorators import cache
 from .._util.docs import mkdocstrings
 from .._util.progress import tqdm_iter
 from .._util.validators import validate_integer, validate_positive_integer

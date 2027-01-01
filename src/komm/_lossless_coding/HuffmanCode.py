@@ -1,5 +1,4 @@
 from dataclasses import dataclass
-from functools import cache
 from heapq import heapify, heappop, heappush
 from typing import Any, Literal, Self
 
@@ -8,6 +7,7 @@ import numpy.typing as npt
 from tqdm import tqdm
 
 from .. import abc
+from .._util.decorators import cache
 from .._util.docs import mkdocstrings
 from .._util.progress import tqdm_bar
 from .._util.validators import validate_choice, validate_pmf

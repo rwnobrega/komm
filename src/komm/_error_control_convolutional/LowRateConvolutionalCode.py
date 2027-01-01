@@ -1,5 +1,5 @@
 from collections.abc import Sequence
-from functools import cache, cached_property
+from functools import cached_property
 from typing import Any
 
 import numpy as np
@@ -9,6 +9,7 @@ from .. import abc
 from .._algebra.BinaryPolynomial import BinaryPolynomial
 from .._algebra.BinaryPolynomialFraction import BinaryPolynomialFraction
 from .._finite_state_machine.MealyMachine import MealyMachine
+from .._util.decorators import cache
 from .._util.format import format_list as fmt
 from .._util.matrices import polynomial_values
 from .._util.validators import validate_integer_array
