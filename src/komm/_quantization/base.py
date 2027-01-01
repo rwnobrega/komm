@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from functools import cached_property
 
 import numpy as np
 import numpy.typing as npt
@@ -10,7 +9,7 @@ from .util import locate_pdf, split_input
 
 
 class ScalarQuantizer(ABC):
-    @cached_property
+    @property
     @abstractmethod
     def levels(self) -> Array1D[np.floating]:
         r"""
@@ -18,7 +17,7 @@ class ScalarQuantizer(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
     @abstractmethod
     def thresholds(self) -> Array1D[np.floating]:
         r"""

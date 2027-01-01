@@ -1,5 +1,4 @@
 from collections.abc import Callable
-from functools import cached_property
 
 import numpy as np
 import numpy.typing as npt
@@ -62,7 +61,7 @@ class ScalarQuantizer(abc.ScalarQuantizer):
         ])
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
     def levels(self) -> Array1D[np.floating]:
         r"""
         Examples:
@@ -75,7 +74,7 @@ class ScalarQuantizer(abc.ScalarQuantizer):
         """
         return self._levels
 
-    @cached_property
+    @property
     def thresholds(self) -> Array1D[np.floating]:
         r"""
         Examples:

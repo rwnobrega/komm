@@ -1,6 +1,5 @@
 from collections.abc import Callable
 from dataclasses import dataclass
-from functools import cached_property
 
 import numpy as np
 import numpy.typing as npt
@@ -49,7 +48,7 @@ class LloydMaxQuantizer(abc.ScalarQuantizer):
             max_iter=1000,
         )
 
-    @cached_property
+    @property
     def levels(self) -> Array1D[np.floating]:
         r"""
         Examples:
@@ -60,7 +59,7 @@ class LloydMaxQuantizer(abc.ScalarQuantizer):
         """
         return self._levels
 
-    @cached_property
+    @property
     def thresholds(self) -> Array1D[np.floating]:
         r"""
         Examples:

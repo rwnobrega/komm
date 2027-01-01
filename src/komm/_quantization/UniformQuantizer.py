@@ -1,11 +1,11 @@
 from collections.abc import Callable
-from functools import cached_property
 from typing import Self
 
 import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._util.decorators import cache
 from .._util.validators import validate_float, validate_integer, validate_positive_float
 from ..types import Array1D
 from .util import locate_pdf, split_input
@@ -158,7 +158,8 @@ class UniformQuantizer(abc.ScalarQuantizer):
         step = optimal_step(num_levels, input_pdf, offset)
         return cls(num_levels, step, offset)
 
-    @cached_property
+    @property
+    @cache
     def levels(self) -> Array1D[np.floating]:
         r"""
         Examples:
@@ -173,7 +174,8 @@ class UniformQuantizer(abc.ScalarQuantizer):
         L, θ, Δ = self.num_levels, self.offset, self.step
         return np.array([(i - (L - 1) / 2 + θ) * Δ for i in range(L)])
 
-    @cached_property
+    @property
+    @cache
     def thresholds(self) -> Array1D[np.floating]:
         r"""
         Examples:
