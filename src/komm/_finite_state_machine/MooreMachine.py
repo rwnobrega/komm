@@ -1,8 +1,7 @@
-from functools import cached_property
-
 import numpy as np
 import numpy.typing as npt
 
+from .._util.decorators import cache
 from .._util.validators import validate_integer, validate_integer_array
 from ..types import Array1D
 
@@ -71,7 +70,7 @@ class MooreMachine:
         ])
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
     def num_states(self) -> int:
         r"""
         The number of states of the machine.
@@ -86,7 +85,7 @@ class MooreMachine:
         """
         return self.transitions.shape[0]
 
-    @cached_property
+    @property
     def input_cardinality(self) -> int:
         r"""
         The size (cardinality) of the input alphabet $\mathcal{X}$.
@@ -101,7 +100,8 @@ class MooreMachine:
         """
         return self.transitions.shape[1]
 
-    @cached_property
+    @property
+    @cache
     def output_cardinality(self) -> int:
         r"""
         The size (cardinality) of the output alphabet $\mathcal{Y}$.

@@ -1,8 +1,7 @@
-from functools import cached_property
-
 import numpy as np
 import numpy.typing as npt
 
+from .._util.decorators import cache
 from .._util.validators import validate_integer_array
 from ..types import Array2D
 
@@ -101,7 +100,8 @@ class TrellisSection:
         """
         return self.transitions.shape[0]
 
-    @cached_property
+    @property
+    @cache
     def num_next_states(self) -> int:
         r"""
         The number of next states of the section. Since every next state is entered by some branch, it is one plus the largest element of `transitions`.
@@ -131,7 +131,8 @@ class TrellisSection:
         """
         return self.transitions.shape[1]
 
-    @cached_property
+    @property
+    @cache
     def incoming(
         self,
     ) -> tuple[Array2D[np.integer], Array2D[np.integer], Array2D[np.integer]]:
