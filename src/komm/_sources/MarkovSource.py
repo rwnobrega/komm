@@ -1,11 +1,11 @@
 from bisect import bisect_right
-from functools import cached_property
 from typing import Literal
 
 import numpy as np
 import numpy.typing as npt
 
 from .._util import global_rng
+from .._util.decorators import cache
 from .._util.information_theory import entropy
 from .._util.validators import (
     validate_float_array,
@@ -114,7 +114,8 @@ class MarkovSource:
         """
         return self._transitions.shape[1]
 
-    @cached_property
+    @property
+    @cache
     def chain(self) -> MarkovChain:
         r"""
         The [Markov chain](/ref/MarkovChain) of the states. Its transition matrix is given by
@@ -135,10 +136,6 @@ class MarkovSource:
         matrix = np.zeros((n, n))
         np.add.at(matrix, (np.arange(n)[:, np.newaxis], self.transitions), self.pmfs)
         return MarkovChain(matrix)
-
-    @cached_property
-    def _stationary_pmf(self) -> Array1D[np.floating]:
-        return self.chain.stationary_distribution()
 
     def entropy_rate(self, base: float | Literal["e"] = 2.0) -> float:
         r"""
@@ -165,10 +162,11 @@ class MarkovSource:
             >>> source.entropy_rate()  # doctest: +FLOAT_CMP
             0.6666666666666666
         """
-        q = self._stationary_pmf
+        q = self.chain.stationary_distribution()
         return float(q @ [entropy(pmf, base) for pmf in self.pmfs])
 
-    @cached_property
+    @property
+    @cache
     def _cdfs(self) -> list[list[float]]:
         # Same normalization as `Generator.choice`
         cdfs = np.cumsum(self.pmfs, axis=1)

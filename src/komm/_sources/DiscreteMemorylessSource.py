@@ -1,10 +1,10 @@
-from functools import cached_property
 from typing import Literal, SupportsIndex, overload
 
 import numpy as np
 import numpy.typing as npt
 
 from .._util import global_rng
+from .._util.decorators import cache
 from .._util.information_theory import entropy
 from .._util.validators import validate_integer, validate_pmf
 from ..types import Array1D
@@ -41,7 +41,7 @@ class DiscreteMemorylessSource:
     def __repr__(self) -> str:
         return f"{__class__.__name__}(pmf={self.pmf.tolist()})"
 
-    @cached_property
+    @property
     def pmf(self) -> Array1D[np.floating]:
         r"""
         The source pmf $p$ over $\mathcal{X}$.
@@ -57,7 +57,7 @@ class DiscreteMemorylessSource:
         """
         return self._pmf
 
-    @cached_property
+    @property
     def cardinality(self) -> int:
         r"""
         The source cardinality $|\mathcal{X}|$.
@@ -98,7 +98,8 @@ class DiscreteMemorylessSource:
         """
         return entropy(self.pmf, base)
 
-    @cached_property
+    @property
+    @cache
     def _cdf(self) -> Array1D[np.floating]:
         # Same normalization as `Generator.choice`
         cdf = np.cumsum(self.pmf)
