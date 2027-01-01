@@ -1,5 +1,4 @@
 from abc import ABC, abstractmethod
-from functools import cached_property
 
 import numpy as np
 import numpy.typing as npt
@@ -16,7 +15,7 @@ from .util import span_weight_distribution, syndrome_trellis
 
 
 class BlockCode(ABC):
-    @cached_property
+    @property
     @abstractmethod
     def length(self) -> int:
         r"""
@@ -24,7 +23,7 @@ class BlockCode(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
     @abstractmethod
     def dimension(self) -> int:
         r"""
@@ -32,7 +31,7 @@ class BlockCode(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
     @abstractmethod
     def redundancy(self) -> int:
         r"""
@@ -40,7 +39,7 @@ class BlockCode(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
     @abstractmethod
     def rate(self) -> float:
         r"""
@@ -48,7 +47,7 @@ class BlockCode(ABC):
         """
         return self.dimension / self.length
 
-    @cached_property
+    @property
     @abstractmethod
     def generator_matrix(self) -> Array2D[np.integer]:
         r"""
@@ -56,11 +55,12 @@ class BlockCode(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
+    @cache
     def generator_matrix_right_inverse(self) -> Array2D[np.integer]:
         return pseudo_inverse(self.generator_matrix)
 
-    @cached_property
+    @property
     @abstractmethod
     def check_matrix(self) -> Array2D[np.integer]:
         r"""

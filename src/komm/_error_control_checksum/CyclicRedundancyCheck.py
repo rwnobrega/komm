@@ -1,5 +1,3 @@
-from functools import cached_property
-
 import numpy as np
 import numpy.typing as npt
 
@@ -89,7 +87,7 @@ class CyclicRedundancyCheck:
         )
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
     def redundancy(self) -> int:
         r"""
         The redundancy $m$ of the CRC. It is the number of parity bits.

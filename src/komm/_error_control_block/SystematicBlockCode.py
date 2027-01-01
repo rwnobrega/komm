@@ -1,4 +1,3 @@
-from functools import cached_property
 from typing import Literal
 
 import numpy as np
@@ -82,11 +81,12 @@ class SystematicBlockCode(abc.BlockCode):
         ])
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
+    @cache
     def parity_set(self) -> Array1D[np.integer]:
         return np.setdiff1d(np.arange(self.length), self.information_set)
 
-    @cached_property
+    @property
     def length(self) -> int:
         r"""
         Examples:
@@ -96,7 +96,7 @@ class SystematicBlockCode(abc.BlockCode):
         """
         return self.dimension + self.redundancy
 
-    @cached_property
+    @property
     def dimension(self) -> int:
         r"""
         Examples:
@@ -106,7 +106,7 @@ class SystematicBlockCode(abc.BlockCode):
         """
         return self.parity_submatrix.shape[0]
 
-    @cached_property
+    @property
     def redundancy(self) -> int:
         r"""
         Examples:
@@ -116,7 +116,7 @@ class SystematicBlockCode(abc.BlockCode):
         """
         return self.parity_submatrix.shape[1]
 
-    @cached_property
+    @property
     def rate(self) -> float:
         r"""
         Examples:
@@ -126,7 +126,8 @@ class SystematicBlockCode(abc.BlockCode):
         """
         return super().rate
 
-    @cached_property
+    @property
+    @cache
     def generator_matrix(self) -> Array2D[np.integer]:
         r"""
         Examples:
@@ -141,14 +142,16 @@ class SystematicBlockCode(abc.BlockCode):
         matrix[:, self.parity_set] = self.parity_submatrix
         return matrix
 
-    @cached_property
+    @property
+    @cache
     def generator_matrix_right_inverse(self) -> Array2D[np.integer]:
         k, n = self.dimension, self.length
         matrix = np.zeros((n, k), dtype=int)
         matrix[self.information_set] = np.eye(k, dtype=int)
         return matrix
 
-    @cached_property
+    @property
+    @cache
     def check_matrix(self) -> Array2D[np.integer]:
         r"""
         Examples:

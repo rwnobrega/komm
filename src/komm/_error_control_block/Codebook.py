@@ -1,4 +1,3 @@
-from functools import cached_property
 from math import log2, prod
 
 import numpy as np
@@ -40,7 +39,7 @@ class Codebook:
         args = f"codewords={self._codewords.tolist()}"
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
     def length(self) -> int:
         r"""
         The length $n$ of the codebook.
@@ -56,7 +55,7 @@ class Codebook:
         """
         return self._codewords.shape[1]
 
-    @cached_property
+    @property
     def size(self) -> int:
         r"""
         The size $M$ of the codebook. It is the number of codewords.
@@ -72,7 +71,7 @@ class Codebook:
         """
         return self._codewords.shape[0]
 
-    @cached_property
+    @property
     def rate(self) -> float:
         r"""
         The rate $R = (\log_2 M) / n$ of the codebook.
@@ -121,7 +120,8 @@ class Codebook:
         """
         return 2 ** rank(self._codewords) == self.size
 
-    @cached_property
+    @property
+    @cache
     def _distance_counts(self) -> Array2D[np.integer]:
         # Row i: distances from codeword i
         C, M, n = self._codewords, self.size, self.length

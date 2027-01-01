@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from functools import cached_property
 from typing import Literal, get_args
 
 import numpy as np
@@ -138,7 +137,7 @@ class TerminatedConvolutionalCode(abc.BlockCode):
             )
         self._kept = np.flatnonzero(np.tile(P_mat.T.ravel(), num_sections // period))
 
-    @cached_property
+    @property
     def length(self) -> int:
         r"""
         Examples:
@@ -152,7 +151,7 @@ class TerminatedConvolutionalCode(abc.BlockCode):
         """
         return self._kept.size
 
-    @cached_property
+    @property
     def dimension(self) -> int:
         r"""
         Examples:
@@ -166,7 +165,7 @@ class TerminatedConvolutionalCode(abc.BlockCode):
         """
         return self.num_blocks * self.convolutional_code.num_input_bits
 
-    @cached_property
+    @property
     def redundancy(self) -> int:
         r"""
         Examples:
@@ -180,7 +179,7 @@ class TerminatedConvolutionalCode(abc.BlockCode):
         """
         return self.length - self.dimension
 
-    @cached_property
+    @property
     def rate(self) -> float:
         r"""
         Examples:
@@ -194,7 +193,8 @@ class TerminatedConvolutionalCode(abc.BlockCode):
         """
         return super().rate
 
-    @cached_property
+    @property
+    @cache
     def generator_matrix(self) -> Array2D[np.integer]:
         r"""
         Examples:
@@ -210,7 +210,8 @@ class TerminatedConvolutionalCode(abc.BlockCode):
         """
         return self.encode(np.eye(self.dimension, dtype=int))
 
-    @cached_property
+    @property
+    @cache
     def check_matrix(self) -> Array2D[np.integer]:
         r"""
         Examples:
@@ -520,7 +521,8 @@ class DirectTruncation(TerminationStrategy):
 
 
 class ZeroTermination(TerminationStrategy):
-    @cached_property
+    @property
+    @cache
     def _tail_projector(self) -> Array2D[np.integer]:
         # See [WBR01, eq. (3)]. Set x_0 = x_t = 0, and t = h + μ.
         h = self.num_blocks

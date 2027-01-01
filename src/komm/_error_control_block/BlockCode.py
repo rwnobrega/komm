@@ -1,5 +1,3 @@
-from functools import cached_property
-
 import numpy as np
 import numpy.typing as npt
 
@@ -115,7 +113,7 @@ class BlockCode(abc.BlockCode):
         args = ", ".join(parts)
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
     def length(self) -> int:
         r"""
         Examples:
@@ -128,7 +126,7 @@ class BlockCode(abc.BlockCode):
         """
         return self._length
 
-    @cached_property
+    @property
     def dimension(self) -> int:
         r"""
         Examples:
@@ -141,7 +139,7 @@ class BlockCode(abc.BlockCode):
         """
         return self._dimension
 
-    @cached_property
+    @property
     def redundancy(self) -> int:
         r"""
         Examples:
@@ -154,7 +152,7 @@ class BlockCode(abc.BlockCode):
         """
         return self._redundancy
 
-    @cached_property
+    @property
     def rate(self) -> float:
         r"""
         Examples:
@@ -167,7 +165,8 @@ class BlockCode(abc.BlockCode):
         """
         return super().rate
 
-    @cached_property
+    @property
+    @cache
     def generator_matrix(self) -> Array2D[np.integer]:
         r"""
         Examples:
@@ -184,7 +183,8 @@ class BlockCode(abc.BlockCode):
             return self._generator_matrix
         return rref(null_matrix(self.check_matrix))
 
-    @cached_property
+    @property
+    @cache
     def check_matrix(self) -> Array2D[np.integer]:
         r"""
         Examples:

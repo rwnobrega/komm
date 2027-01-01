@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from functools import cached_property
 from typing import SupportsInt
 
 import numpy as np
@@ -84,7 +83,8 @@ class CyclicCode(abc.BlockCode):
             self._constructed_from = "check_polynomial"
         self.systematic = validate_bool(systematic)
 
-    @cached_property
+    @property
+    @cache
     def _encoding_strategy(self) -> "EncodingStrategy":
         if self.systematic:
             return SystematicStrategy(self)
@@ -100,7 +100,7 @@ class CyclicCode(abc.BlockCode):
         args += f", systematic={self.systematic}"
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
     def length(self) -> int:
         r"""
         Examples:
@@ -110,7 +110,7 @@ class CyclicCode(abc.BlockCode):
         """
         return self._length
 
-    @cached_property
+    @property
     def dimension(self) -> int:
         r"""
         Examples:
@@ -120,7 +120,7 @@ class CyclicCode(abc.BlockCode):
         """
         return self.check_polynomial.degree
 
-    @cached_property
+    @property
     def redundancy(self) -> int:
         r"""
         Examples:
@@ -130,7 +130,7 @@ class CyclicCode(abc.BlockCode):
         """
         return self.generator_polynomial.degree
 
-    @cached_property
+    @property
     def rate(self) -> float:
         r"""
         Examples:
@@ -140,7 +140,8 @@ class CyclicCode(abc.BlockCode):
         """
         return super().rate
 
-    @cached_property
+    @property
+    @cache
     def generator_matrix(self) -> Array2D[np.integer]:
         r"""
         Examples:
@@ -153,7 +154,8 @@ class CyclicCode(abc.BlockCode):
         """
         return self._encoding_strategy.generator_matrix()
 
-    @cached_property
+    @property
+    @cache
     def check_matrix(self) -> Array2D[np.integer]:
         r"""
         Examples:
