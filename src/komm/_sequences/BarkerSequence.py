@@ -1,9 +1,8 @@
-from functools import cached_property
-
 import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._util.decorators import cache
 from .._util.validators import validate_choice
 from ..types import Array1D
 
@@ -32,7 +31,8 @@ class BarkerSequence(abc.BinarySequence):
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}(length={self.length})"
 
-    @cached_property
+    @property
+    @cache
     def bits(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -42,7 +42,7 @@ class BarkerSequence(abc.BinarySequence):
         """
         return barker_sequence(self._length)
 
-    @cached_property
+    @property
     def sequence(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -52,7 +52,7 @@ class BarkerSequence(abc.BinarySequence):
         """
         return super().sequence
 
-    @cached_property
+    @property
     def length(self) -> int:
         r"""
         Examples:

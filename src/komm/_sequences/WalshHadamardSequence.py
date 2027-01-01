@@ -1,4 +1,3 @@
-from functools import cached_property
 from typing import Any, Literal
 
 import numpy as np
@@ -7,6 +6,7 @@ import numpy.typing as npt
 from .. import abc
 from .._algebra.BinaryPolynomial import BinaryPolynomial
 from .._util.bit_operations import from_binary, to_binary
+from .._util.decorators import cache
 from .._util.validators import (
     validate_choice,
     validate_integer,
@@ -112,7 +112,8 @@ class WalshHadamardSequence(abc.BinarySequence):
         args = f"length={self.length}, ordering={self.ordering!r}, index={self.index}"
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
+    @cache
     def bits(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -124,7 +125,7 @@ class WalshHadamardSequence(abc.BinarySequence):
         n = np.arange(self._length)
         return np.bitwise_count(self._natural_index & n).astype(int) % 2
 
-    @cached_property
+    @property
     def sequence(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -142,7 +143,7 @@ class WalshHadamardSequence(abc.BinarySequence):
         """
         return super().sequence
 
-    @cached_property
+    @property
     def length(self) -> int:
         r"""
         Examples:

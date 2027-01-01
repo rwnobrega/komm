@@ -1,10 +1,9 @@
-from functools import cached_property
-
 import numpy as np
 import numpy.typing as npt
 
 from .. import abc
 from .._algebra.BinaryPolynomial import BinaryPolynomial
+from .._util.decorators import cache
 from ..types import Array1D
 
 
@@ -64,7 +63,8 @@ class LFSRSequence(abc.BinarySequence):
         )
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
+    @cache
     def bits(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -83,7 +83,7 @@ class LFSRSequence(abc.BinarySequence):
         """
         return lfsr_sequence(self.feedback_polynomial, self.initial_state, self.length)
 
-    @cached_property
+    @property
     def sequence(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -94,7 +94,8 @@ class LFSRSequence(abc.BinarySequence):
         """
         return super().sequence
 
-    @cached_property
+    @property
+    @cache
     def length(self) -> int:
         r"""
         For LFSR sequences, it is equal to the [order](/ref/BinaryPolynomial/#order) of the [minimal polynomial](./#minimal_polynomial). It is at most $2^m - 1$, with equality for [maximum-length sequences](./#is_maximum_length). Otherwise, it may also depend on the initial state.

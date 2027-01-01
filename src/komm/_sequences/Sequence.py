@@ -1,4 +1,3 @@
-from functools import cached_property
 from typing import Any
 
 import numpy as np
@@ -29,7 +28,7 @@ class Sequence[T: (np.integer, np.floating, np.complexfloating)](abc.Sequence[T]
         args = f"sequence={self.sequence.tolist()}"
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
     def sequence(self) -> Array1D[T]:
         r"""
         Examples:
@@ -39,7 +38,7 @@ class Sequence[T: (np.integer, np.floating, np.complexfloating)](abc.Sequence[T]
         """
         return self._sequence
 
-    @cached_property
+    @property
     def length(self) -> int:
         r"""
         Examples:

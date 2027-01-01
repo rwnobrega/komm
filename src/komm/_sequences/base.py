@@ -1,11 +1,11 @@
 from abc import ABC, abstractmethod
-from functools import cached_property
 from typing import Any
 
 import numpy as np
 import numpy.typing as npt
 
 from .._algebra.BinaryPolynomial import BinaryPolynomial
+from .._util.decorators import cache
 from .._util.docs import mkdocstrings
 from .._util.validators import validate_bool, validate_integer_array
 from ..types import Array1D
@@ -13,7 +13,7 @@ from ..types import Array1D
 
 @mkdocstrings(inherited_members=True)
 class Sequence[T: (np.integer, np.floating, np.complexfloating)](ABC):
-    @cached_property
+    @property
     @abstractmethod
     def sequence(self) -> Array1D[T]:
         r"""
@@ -21,7 +21,7 @@ class Sequence[T: (np.integer, np.floating, np.complexfloating)](ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
     def length(self) -> int:
         r"""
         The length (or period) $L$ of the sequence.
@@ -159,7 +159,7 @@ class Sequence[T: (np.integer, np.floating, np.complexfloating)](ABC):
 
 
 class BinarySequence(Sequence[np.integer]):
-    @cached_property
+    @property
     @abstractmethod
     def bits(self) -> Array1D[np.integer]:
         r"""
@@ -167,7 +167,8 @@ class BinarySequence(Sequence[np.integer]):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
+    @cache
     def sequence(self) -> Array1D[np.integer]:
         return (-1) ** self.bits
 

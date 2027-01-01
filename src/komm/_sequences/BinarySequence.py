@@ -1,4 +1,3 @@
-from functools import cached_property
 from typing import Any
 
 import numpy as np
@@ -29,7 +28,7 @@ class BinarySequence(abc.BinarySequence):
         args = f"bits={self.bits.tolist()}"
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
     def bits(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -39,7 +38,7 @@ class BinarySequence(abc.BinarySequence):
         """
         return self._bits
 
-    @cached_property
+    @property
     def sequence(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -49,7 +48,7 @@ class BinarySequence(abc.BinarySequence):
         """
         return super().sequence
 
-    @cached_property
+    @property
     def length(self) -> int:
         r"""
         Examples:

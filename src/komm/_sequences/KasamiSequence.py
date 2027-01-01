@@ -1,4 +1,3 @@
-from functools import cached_property
 from typing import Any
 
 import numpy as np
@@ -6,6 +5,7 @@ import numpy.typing as npt
 
 from .. import abc
 from .._algebra.BinaryPolynomial import BinaryPolynomial
+from .._util.decorators import cache
 from .._util.validators import validate_integer
 from ..types import Array1D
 from .BinarySequence import BinarySequence
@@ -47,7 +47,8 @@ class KasamiSequence(abc.BinarySequence):
         args = f"lfsr={self.lfsr}, shift={self.shift}"
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
+    @cache
     def bits(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -59,7 +60,7 @@ class KasamiSequence(abc.BinarySequence):
         u, w = self.lfsr.bits, self._w.bits
         return u ^ np.roll(np.resize(w, u.size), self.shift)
 
-    @cached_property
+    @property
     def sequence(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -70,7 +71,7 @@ class KasamiSequence(abc.BinarySequence):
         """
         return super().sequence
 
-    @cached_property
+    @property
     def length(self) -> int:
         r"""
         For Kasami sequences, it is given by $L = 2^m - 1$.

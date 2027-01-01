@@ -1,4 +1,3 @@
-from functools import cached_property
 from typing import Any
 
 import numpy as np
@@ -6,6 +5,7 @@ import numpy.typing as npt
 
 from .. import abc
 from .._algebra.BinaryPolynomial import BinaryPolynomial
+from .._util.decorators import cache
 from .._util.validators import validate_integer
 from ..types import Array1D
 from .LFSRSequence import LFSRSequence
@@ -52,7 +52,8 @@ class GoldSequence(abc.BinarySequence):
         ])
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
+    @cache
     def bits(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -65,7 +66,7 @@ class GoldSequence(abc.BinarySequence):
         """
         return self.lfsr1.bits ^ np.roll(self.lfsr2.bits, self.shift)
 
-    @cached_property
+    @property
     def sequence(self) -> Array1D[np.integer]:
         r"""
         Examples:
@@ -78,7 +79,7 @@ class GoldSequence(abc.BinarySequence):
         """
         return super().sequence
 
-    @cached_property
+    @property
     def length(self) -> int:
         r"""
         For Gold sequences, it is given by $L = 2^m - 1$, where $m$ is the degree of the LFSR sequences.

@@ -1,10 +1,10 @@
-from functools import cached_property
 from typing import Any
 
 import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._util.decorators import cache
 from .._util.validators import validate_integer
 from ..types import Array1D
 
@@ -41,7 +41,8 @@ class ZadoffChuSequence(abc.Sequence[np.complexfloating]):
         args = f"length={self.length}, root_index={self.root_index}"
         return f"{self.__class__.__name__}({args})"
 
-    @cached_property
+    @property
+    @cache
     def sequence(self) -> Array1D[np.complexfloating]:
         r"""
         Examples:
@@ -52,7 +53,7 @@ class ZadoffChuSequence(abc.Sequence[np.complexfloating]):
         """
         return zadoff_chu_sequence(self._length, self.root_index)
 
-    @cached_property
+    @property
     def length(self) -> int:
         r"""
         Examples:
