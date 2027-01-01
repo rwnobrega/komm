@@ -3,6 +3,7 @@ from abc import ABC, abstractmethod
 import numpy as np
 import numpy.typing as npt
 
+from .._util.bit_operations import bits_to_int
 from .._util.validators import validate_binary_array, validate_integer_array
 from ..types import Array2D
 
@@ -74,12 +75,8 @@ class Labeling(ABC):
                 "last dimension of 'bits' must be a multiple of the number of"
                 f" bits per index {m} (got {bits.shape[-1]})"
             )
-        indices = np.apply_along_axis(
-            func1d=lambda row: self.inverse_mapping[tuple(row)],
-            axis=-1,
-            arr=bits.reshape(*bits.shape[:-1], -1, m),
-        ).reshape(*bits.shape[:-1], -1)
-        return indices
+        inverse = np.argsort(bits_to_int(self.matrix.ravel(), width=m))
+        return inverse[bits_to_int(bits, width=m)]
 
     @abstractmethod
     def marginalize(self, metrics: npt.ArrayLike) -> npt.NDArray[np.floating]:
