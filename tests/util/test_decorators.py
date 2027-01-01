@@ -1,3 +1,6 @@
+from functools import cached_property
+from inspect import isclass
+from sys import modules
 from weakref import ref
 
 import numpy as np
@@ -45,6 +48,20 @@ def test_cache_releases_instance():
     obj_ref = ref(obj)
     del obj
     assert obj_ref() is None
+
+
+def functools_caches():
+    for module in [m for name, m in modules.items() if name.startswith("komm.")]:
+        for cls in filter(isclass, vars(module).values()):
+            for name, member in vars(cls).items():
+                member = getattr(member, "fget", member)
+                if isinstance(member, cached_property) or hasattr(member, "cache_info"):
+                    yield f"{cls.__name__}.{name}"
+
+
+def test_no_functools_caches():
+    # cached_property is assignable; functools.cache leaks instances
+    assert set(functools_caches()) == set()
 
 
 def test_vectorize():
