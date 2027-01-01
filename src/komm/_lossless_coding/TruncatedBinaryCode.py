@@ -1,5 +1,4 @@
 from collections.abc import Iterator
-from functools import cached_property
 from itertools import chain
 from typing import SupportsIndex
 
@@ -9,6 +8,7 @@ import numpy.typing as npt
 from .. import abc
 from .._integer_coding.base import take
 from .._util.bit_operations import from_binary, to_binary
+from .._util.decorators import cache
 from .._util.docs import mkdocstrings
 from .._util.validators import validate_integer, validate_integer_array
 from ..types import Array1D
@@ -70,7 +70,8 @@ class TruncatedBinaryCode(abc.SymbolCode):
     def enc_mapping(self) -> dict[int, Word]:
         return self._enc_mapping
 
-    @cached_property
+    @property
+    @cache
     def _enc_mapping(self) -> dict[int, Word]:
         return {x: self.encode_single(x) for x in range(self.cardinality)}
 

@@ -1,6 +1,5 @@
 from collections.abc import Iterator
 from fractions import Fraction
-from functools import cached_property
 from typing import Self, SupportsIndex
 
 import numpy as np
@@ -180,7 +179,7 @@ class SymbolCode(abc.SymbolCode):
         """
         return self._enc_mapping
 
-    @cached_property
+    @property
     def codewords(self) -> list[Word]:
         r"""
         Examples:
@@ -194,7 +193,7 @@ class SymbolCode(abc.SymbolCode):
         """
         return super().codewords
 
-    @cached_property
+    @property
     def lengths(self) -> list[int]:
         r"""
         Examples:

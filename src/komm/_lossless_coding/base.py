@@ -1,7 +1,6 @@
 from abc import ABC, abstractmethod
 from collections.abc import Iterator
 from fractions import Fraction
-from functools import cached_property
 from itertools import islice
 from operator import index
 from typing import SupportsIndex
@@ -54,25 +53,29 @@ class SymbolCode(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
+    @cache
     def _inv_enc_mapping(self) -> dict[Word, Word]:
         return {y: (x,) for x, y in self.enc_mapping.items()}
 
-    @cached_property
+    @property
+    @cache
     def codewords(self) -> list[Word]:
         r"""
         The codewords of the code. They correspond to the image of the encoding mapping $\Enc$: the tuple in position $x$ is equal to $\Enc(x)$.
         """
         return [self.enc_mapping[x] for x in range(self.source_cardinality)]
 
-    @cached_property
+    @property
+    @cache
     def lengths(self) -> list[int]:
         r"""
         The codeword lengths of the code. The integer in position $x$ is equal to $\ell(x)$, the length of the codeword $\Enc(x)$.
         """
         return [len(y) for y in self.codewords]
 
-    @cached_property
+    @property
+    @cache
     def _max_length(self) -> int:
         return max(self.lengths)
 
@@ -203,11 +206,12 @@ class SymbolCode(ABC):
         """
         if not self.is_prefix_free():
             raise ValueError("code is not prefix-free")
+        dictionary = self._inv_enc_mapping
         word: Word = ()
         for y in islice(symbols, self._max_length):
             word += (index(y),)
-            if word in self._inv_enc_mapping:
-                return self._inv_enc_mapping[word][0]
+            if word in dictionary:
+                return dictionary[word][0]
         if any(is_prefix_of(word, codeword) for codeword in self.codewords):
             raise ValueError("input contains an incomplete codeword")
         raise ValueError("input contains invalid word")
@@ -337,7 +341,7 @@ class VariableToFixedCode(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
     def size(self) -> int:
         r"""
         The number of sourcewords in the code. It is less than or equal to $|\mathcal{Y}|^n$.
@@ -352,18 +356,21 @@ class VariableToFixedCode(ABC):
         """
         raise NotImplementedError
 
-    @cached_property
+    @property
+    @cache
     def _inv_dec_mapping(self) -> dict[Word, Word]:
         return {x: y for y, x in self.dec_mapping.items()}
 
-    @cached_property
+    @property
+    @cache
     def sourcewords(self) -> list[Word]:
         r"""
         The sourcewords of the code. They correspond to the image of the decoding mapping $\Dec$: the tuple in position $i$ is equal to $\Dec(\mathbf{y})$, where $\mathbf{y}$ is the $i$-th element in the lexicographic ordering of the domain of $\Dec$.
         """
         return list(self.dec_mapping.values())
 
-    @cached_property
+    @property
+    @cache
     def lengths(self) -> list[int]:
         r"""
         The sourceword lengths of the code. The integer in position $i$ is the length of the $i$-th sourceword.

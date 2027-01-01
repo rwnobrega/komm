@@ -1,5 +1,4 @@
 from fractions import Fraction
-from functools import cached_property
 from itertools import product
 from typing import Self
 
@@ -271,7 +270,7 @@ class FixedToVariableCode:
         """
         return self._source_block_size
 
-    @cached_property
+    @property
     def size(self) -> int:
         r"""
         The number of codewords in the code. It is equal to $|\mathcal{X}|^k$.
@@ -297,11 +296,13 @@ class FixedToVariableCode:
         """
         return self._enc_mapping
 
-    @cached_property
+    @property
+    @cache
     def _inv_enc_mapping(self) -> dict[Word, Word]:
         return {y: x for x, y in self.enc_mapping.items()}
 
-    @cached_property
+    @property
+    @cache
     def codewords(self) -> list[Word]:
         r"""
         The codewords of the code. They correspond to the image of the encoding mapping $\Enc$: the tuple in position $i$ is equal to $\Enc(\mathbf{x})$, where $\mathbf{x}$ is the $i$-th element in the lexicographic ordering of $\mathcal{X}^k$.
@@ -317,7 +318,8 @@ class FixedToVariableCode:
         """
         return list(self.enc_mapping.values())
 
-    @cached_property
+    @property
+    @cache
     def lengths(self) -> list[int]:
         r"""
         The codeword lengths of the code. The integer in position $i$ is equal to $\ell(\mathbf{x})$, the length of the codeword $\Enc(\mathbf{x})$, where $\mathbf{x}$ is the $i$-th element in the lexicographic ordering of $\mathcal{X}^k$.

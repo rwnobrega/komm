@@ -1,4 +1,3 @@
-from functools import cached_property
 from itertools import count, product
 from typing import Self
 
@@ -187,7 +186,7 @@ class VariableToFixedCode(abc.VariableToFixedCode):
         """
         return self._target_block_size
 
-    @cached_property
+    @property
     def size(self) -> int:
         r"""
         Examples:
@@ -207,7 +206,7 @@ class VariableToFixedCode(abc.VariableToFixedCode):
         """
         return self._dec_mapping
 
-    @cached_property
+    @property
     def sourcewords(self) -> list[Word]:
         r"""
         Examples:
@@ -221,7 +220,7 @@ class VariableToFixedCode(abc.VariableToFixedCode):
         """
         return super().sourcewords
 
-    @cached_property
+    @property
     def lengths(self) -> list[int]:
         r"""
         Examples:
