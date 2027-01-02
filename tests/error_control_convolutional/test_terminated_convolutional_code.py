@@ -242,6 +242,25 @@ def test_terminated_convolutional_code_encoders(mode, feedforward_polynomials):
         np.testing.assert_equal(code.encode(message), code2.encode(message))
 
 
+@pytest.mark.parametrize(
+    "mode",
+    ["zero-termination", "direct-truncation", "tail-biting"],
+)
+def test_terminated_convolutional_code_weight_distribution(mode):
+    # Trellis against enumeration
+    convolutional_code = komm.ConvolutionalCode([[0o7, 0o5]])
+    code = komm.TerminatedConvolutionalCode(convolutional_code, 21, mode)
+    code2 = komm.BlockCode(generator_matrix=code.generator_matrix)
+    assert code.codeword_weight_distribution() == code2.codeword_weight_distribution()
+
+
+def test_terminated_convolutional_code_weight_distribution_long():
+    convolutional_code = komm.ConvolutionalCode([[0o171, 0o133]])
+    code = komm.TerminatedConvolutionalCode(convolutional_code, 100)
+    assert sum(code.codeword_weight_distribution()) == 2**100
+    assert code.minimum_distance() == convolutional_code.free_distance()
+
+
 def test_terminated_convolutional_golay():
     # [LC04, p. 602]
     feedforward_polynomials = [

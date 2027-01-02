@@ -40,6 +40,19 @@ def span_weight_distribution(matrix: Array2D[np.integer]) -> list[int]:
     return distribution.tolist()
 
 
+def trellis_weight_distribution(trellis: Trellis) -> list[int]:
+    # counts[s, w]: paths of weight w into state s
+    counts = np.ones((1, 1), dtype=object)
+    for t, section in enumerate(trellis, start=1):
+        new_counts = np.zeros((section.num_next_states, t + 1), dtype=object)
+        for x in range(2):
+            states = np.flatnonzero(section.transitions[:, x] >= 0)
+            next_states = section.transitions[states, x]
+            np.add.at(new_counts[:, x : x + t], next_states, counts[states])
+        counts = new_counts
+    return counts[0].tolist()
+
+
 def syndrome_trellis(check_matrix: npt.ArrayLike) -> Trellis:
     # States: partial syndromes of active rows
     tof = trellis_oriented_form(check_matrix)

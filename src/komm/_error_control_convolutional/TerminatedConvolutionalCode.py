@@ -6,6 +6,7 @@ import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._error_control_block.util import trellis_weight_distribution
 from .._finite_state_machine.MealyMachine import MealyMachine
 from .._finite_state_machine.Trellis import Trellis
 from .._finite_state_machine.TrellisSection import TrellisSection
@@ -326,6 +327,8 @@ class TerminatedConvolutionalCode(abc.BlockCode):
     @cache
     def codeword_weight_distribution(self) -> list[int]:
         r"""
+        If $\min(k, m) > 20$, this method uses the [minimal trellis](./#minimal_trellis) instead.
+
         Examples:
             >>> code = komm.TerminatedConvolutionalCode(
             ...     convolutional_code=komm.ConvolutionalCode([[0b1, 0b11]]),
@@ -335,7 +338,10 @@ class TerminatedConvolutionalCode(abc.BlockCode):
             >>> code.codeword_weight_distribution()
             [1, 0, 0, 4, 3, 0, 0]
         """
-        return super().codeword_weight_distribution()
+        # At most 2^20 words: enumerate
+        if min(self.dimension, self.redundancy) <= 20:
+            return super().codeword_weight_distribution()
+        return trellis_weight_distribution(self.minimal_trellis())
 
     @cache
     def minimum_distance(self) -> int:
