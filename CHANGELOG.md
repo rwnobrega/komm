@@ -6,6 +6,10 @@
 
 - Added `py.typed` marker, so that type checkers use the annotations of the library.
 
+### Fixed
+
+- Fixed `minimum_distance` of `QAMConstellation` when one of the orders is 1.
+
 ## v0.39.0 (2026-12-28)
 
 ### Added

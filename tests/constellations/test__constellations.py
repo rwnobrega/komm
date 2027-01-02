@@ -16,7 +16,7 @@ for args in product(order, delta):
     params.append(komm.PAMConstellation(*args))
 
 # QAM
-orders = [4, 16, (2, 4), (8, 2)]
+orders = [4, 16, (2, 4), (8, 2), (1, 4)]
 deltas = [0.5, 2.0, (0.5, 1.0)]
 phase_offset = [0.0, 1 / 8]
 for args in product(orders, deltas, phase_offset):

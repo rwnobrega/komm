@@ -184,7 +184,11 @@ class QAMConstellation(abc.Constellation[np.complexfloating]):
         r"""
         For the QAM constellation, the minimum distance is given by
         $$
-            d_{\min} = \min(\delta_\mathrm{I}, \delta_\mathrm{Q}).
+            d_{\min} = \begin{cases}
+                \delta_\mathrm{Q}, & M_\mathrm{I} = 1, \\\\
+                \delta_\mathrm{I}, & M_\mathrm{Q} = 1, \\\\
+                \min(\delta_\mathrm{I}, \delta_\mathrm{Q}), & \text{otherwise}.
+            \end{cases}
         $$
 
         Examples:
@@ -192,7 +196,7 @@ class QAMConstellation(abc.Constellation[np.complexfloating]):
             >>> const.minimum_distance()
             2.0
         """
-        return min(self._deltas)
+        return min(δ for M, δ in zip(self._orders, self._deltas) if M > 1)
 
     def indices_to_symbols(
         self, indices: npt.ArrayLike
