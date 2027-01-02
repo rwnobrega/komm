@@ -37,6 +37,14 @@ class ConvolutionalCode(ABC):
 
     @property
     @abstractmethod
+    def rate(self) -> float:
+        r"""
+        The rate $R = k/n$ of the encoder.
+        """
+        return self.num_input_bits / self.num_output_bits
+
+    @property
+    @abstractmethod
     def degree(self) -> int:
         r"""
         The *degree* $\sigma$ of the encoder realization. This corresponds to its number of delay elements.

@@ -139,6 +139,16 @@ class ConvolutionalCode(abc.ConvolutionalCode):
         return len(self.feedforward_polynomials[0])
 
     @property
+    def rate(self) -> float:
+        r"""
+        Examples:
+            >>> code = komm.ConvolutionalCode([[0o31, 0o27, 0o0], [0o0, 0o12, 0o15]])
+            >>> code.rate  # doctest: +FLOAT_CMP
+            0.6666666666666666
+        """
+        return super().rate
+
+    @property
     def degree(self) -> int:
         r"""
         For a convolutional encoder realized in controllable canonical form, the degree $\sigma$ is equal to the overall constraint length $\nu$.

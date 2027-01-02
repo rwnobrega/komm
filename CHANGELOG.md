@@ -6,6 +6,8 @@
 
 - Added `py.typed` marker, so that type checkers use the annotations of the library.
 
+- Added property `rate` to [convolutional codes](https://komm.dev/ref/ConvolutionalCode/#rate).
+
 ### Fixed
 
 - Fixed `minimum_distance` of `QAMConstellation` when one of the orders is 1.

@@ -82,6 +82,16 @@ class LowRateConvolutionalCode(abc.ConvolutionalCode):
         return len(self.g_row)
 
     @property
+    def rate(self) -> float:
+        r"""
+        Examples:
+            >>> code = komm.LowRateConvolutionalCode([0o117, 0o155])
+            >>> code.rate
+            0.5
+        """
+        return super().rate
+
+    @property
     @cache
     def degree(self) -> int:
         r"""
