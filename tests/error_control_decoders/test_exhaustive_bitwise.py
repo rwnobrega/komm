@@ -53,3 +53,10 @@ def test_exhaustive_bitwise_reliable_input(rng):
     lo = decoder.decode(1000.0 * (-1) ** code.encode(u))
     assert np.all(np.isfinite(lo))
     np.testing.assert_equal(lo < 0, u == 1)
+
+
+@pytest.mark.parametrize("total", [3.0, 744.0, 3000.0])  # exp(-744) is subnormal
+@pytest.mark.filterwarnings("error")
+def test_exhaustive_bitwise_repetition(total):
+    decoder = komm.ExhaustiveBitwiseDecoder(komm.RepetitionCode(3))
+    np.testing.assert_allclose(decoder.decode(np.full(3, total / 3)), [total])

@@ -29,7 +29,13 @@ def marginalize(
     log_posteriors: npt.NDArray[np.floating],
     bits: npt.NDArray[np.integer],
 ) -> npt.NDArray[np.floating]:
-    # L-value of each bit, in log domain
+    # L-value of each bit
+    peaks = np.max(log_posteriors, axis=-1, keepdims=True)
+    posteriors = np.exp(log_posteriors - peaks)
+    p0, p1 = posteriors @ (bits == 0), posteriors @ (bits == 1)
+    if np.all(np.minimum(p0, p1) > 1e-300):
+        return np.log(p0) - np.log(p1)
+    # Near zero, sum in log domain
     metrics = log_posteriors[..., np.newaxis]
     l0 = np.logaddexp.reduce(np.where(bits == 0, metrics, -np.inf), axis=-2)
     l1 = np.logaddexp.reduce(np.where(bits == 1, metrics, -np.inf), axis=-2)
