@@ -207,6 +207,8 @@ def test_constellation_posteriors_zero_priors(const: komm.abc.Constellation):
 supported = [
     komm.PAMConstellation(4),
     komm.QAMConstellation(16),
+    komm.QAMConstellation((2, 4), (0.5, 1.0), 1 / 8),
+    komm.QAMConstellation((4, 1)),
     komm.CrossQAMConstellation(32),
     komm.PSKConstellation(8),
     komm.ASKConstellation(4),
@@ -216,6 +218,16 @@ supported = [
     komm.SimplexConstellation(2),
     komm.Constellation([[0, 4], [-2, 2], [2, 2], [1, 1], [0, -2]]),
 ]
+
+
+@pytest.mark.parametrize("const", supported)
+def test_constellation_equivalence_mutual_information(const: komm.abc.Constellation):
+    ref = komm.Constellation(const.matrix)
+    np.testing.assert_allclose(
+        const.mutual_information(1.0),
+        ref.mutual_information(1.0),
+        atol=1e-10,
+    )
 
 
 @pytest.mark.parametrize("const", supported)

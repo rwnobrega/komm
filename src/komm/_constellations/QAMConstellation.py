@@ -15,7 +15,7 @@ from .._util.validators import (
     validate_positive_float,
 )
 from ..types import Array1D, Array2D
-from .PAMConstellation import pam_matrix
+from .PAMConstellation import PAMConstellation, pam_matrix
 
 
 class QAMConstellation(abc.Constellation[np.complexfloating]):
@@ -265,4 +265,12 @@ class QAMConstellation(abc.Constellation[np.complexfloating]):
             >>> const.mutual_information(noise_power=4.0)  # doctest: +FLOAT_CMP
             1.7472767403054432
         """
+        if priors is None:
+            # Two independent PAM constellations
+            noise_power = validate_positive_float(noise_power)
+            return sum(
+                PAMConstellation(M, δ).mutual_information(noise_power / 2, base=base)
+                for M, δ in zip(self._orders, self._deltas)
+                if M > 1
+            )
         return super().mutual_information(noise_power, priors, base)
