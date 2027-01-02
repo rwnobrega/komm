@@ -83,7 +83,7 @@ class SystematicBlockCode(abc.BlockCode):
 
     @property
     @cache
-    def parity_set(self) -> Array1D[np.integer]:
+    def _parity_set(self) -> Array1D[np.integer]:
         return np.setdiff1d(np.arange(self.length), self.information_set)
 
     @property
@@ -139,7 +139,7 @@ class SystematicBlockCode(abc.BlockCode):
         k, n = self.dimension, self.length
         matrix = np.empty((k, n), dtype=int)
         matrix[:, self.information_set] = np.eye(k, dtype=int)
-        matrix[:, self.parity_set] = self.parity_submatrix
+        matrix[:, self._parity_set] = self.parity_submatrix
         return matrix
 
     @property
@@ -164,7 +164,7 @@ class SystematicBlockCode(abc.BlockCode):
         m, n = self.redundancy, self.length
         matrix = np.empty((m, n), dtype=int)
         matrix[:, self.information_set] = self.parity_submatrix.T
-        matrix[:, self.parity_set] = np.eye(m, dtype=int)
+        matrix[:, self._parity_set] = np.eye(m, dtype=int)
         return matrix
 
     def encode(self, input: npt.ArrayLike) -> npt.NDArray[np.integer]:
@@ -179,7 +179,7 @@ class SystematicBlockCode(abc.BlockCode):
         def encode(u: npt.NDArray[np.integer]) -> npt.NDArray[np.integer]:
             v = np.empty(u.shape[:-1] + (self.length,), dtype=int)
             v[..., self.information_set] = u
-            v[..., self.parity_set] = matmul(u, self.parity_submatrix)
+            v[..., self._parity_set] = matmul(u, self.parity_submatrix)
             return v
 
         return encode(validate_binary_array(input))
