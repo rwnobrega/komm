@@ -6,7 +6,7 @@
 
 - Added `py.typed` marker, so that type checkers use the annotations of the library.
 
-- Added property `rate` to [convolutional codes](https://komm.dev/ref/ConvolutionalCode/#rate).
+- Added property [`rate`](https://komm.dev/ref/ConvolutionalCode/#rate) to convolutional codes.
 
 ### Fixed
 
@@ -22,13 +22,13 @@
 
 - Implemented [Gold](https://komm.dev/ref/GoldSequence), [Kasami](https://komm.dev/ref/KasamiSequence), [Frank](https://komm.dev/ref/FrankSequence), and [Legendre](https://komm.dev/ref/LegendreSequence) sequences.
 
-- Added methods `cross_correlation` and `cyclic_cross_correlation` to [sequences](https://komm.dev/ref/Sequence/#cross_correlation).
+- Added methods [`cross_correlation`](https://komm.dev/ref/Sequence/#cross_correlation) and [`cyclic_cross_correlation`](https://komm.dev/ref/Sequence/#cyclic_cross_correlation) to sequences.
 
-- Added method `minimal_polynomial` to [binary sequences](https://komm.dev/ref/BinarySequence/#minimal_polynomial).
+- Added method [`minimal_polynomial`](https://komm.dev/ref/BinarySequence/#minimal_polynomial) to binary sequences.
 
-- Added method `order` to [binary polynomials](https://komm.dev/ref/BinaryPolynomial/#order).
+- Added method [`order`](https://komm.dev/ref/BinaryPolynomial/#order) to binary polynomials.
 
-- Added methods `is_maximum_length` and `is_preferred_pair` to [LFSR sequences](https://komm.dev/ref/LFSRSequence/#is_maximum_length).
+- Added methods [`is_maximum_length`](https://komm.dev/ref/LFSRSequence/#is_maximum_length) and [`is_preferred_pair`](https://komm.dev/ref/LFSRSequence/#is_preferred_pair) to LFSR sequences.
 
 - Added support for even lengths to `ZadoffChuSequence`.
 
@@ -38,9 +38,9 @@
 
 - Implemented [general pulse](https://komm.dev/ref/Pulse), given by its waveform or its spectrum.
 
-- Added class method `optimal` to [uniform quantizers](https://komm.dev/ref/UniformQuantizer/#optimal), for a given input pdf.
+- Added class method [`optimal`](https://komm.dev/ref/UniformQuantizer/#optimal) to uniform quantizers, for a given input pdf.
 
-- Added method `output_pmf` to [quantizers](https://komm.dev/ref/ScalarQuantizer/#output_pmf), for a given input pdf.
+- Added method [`output_pmf`](https://komm.dev/ref/ScalarQuantizer/#output_pmf) to quantizers, for a given input pdf.
 
 - Implemented [folded labeling](https://komm.dev/ref/FoldedLabeling).
 
@@ -90,7 +90,7 @@
 
 - Implemented [trellis](https://komm.dev/ref/Trellis) and [trellis section](https://komm.dev/ref/TrellisSection).
 
-- Added method `minimal_trellis` to [block codes](https://komm.dev/ref/BlockCode/#minimal_trellis).
+- Added method [`minimal_trellis`](https://komm.dev/ref/BlockCode/#minimal_trellis) to block codes.
 
 - Added method `decode_to_codeword` to `ViterbiDecoder` and `BCJRDecoder`.
 
@@ -102,9 +102,9 @@
 
 - Implemented [MacWilliams transform](https://komm.dev/ref/macwilliams_transform).
 
-- Added method `path_weight_distribution` to [convolutional codes](https://komm.dev/ref/ConvolutionalCode/#path_weight_distribution).
+- Added method [`path_weight_distribution`](https://komm.dev/ref/ConvolutionalCode/#path_weight_distribution) to convolutional codes.
 
-- Added method `mutual_information` to [constellations](https://komm.dev/ref/Constellation/#mutual_information).
+- Added method [`mutual_information`](https://komm.dev/ref/Constellation/#mutual_information) to constellations.
 
 ### Breaking changes
 
@@ -158,7 +158,7 @@
 
 - Added parameter `assignment` to `FanoCode` and `ShannonCode`, as in `HuffmanCode`.
 
-- Added method `is_complete` to [symbol codes](https://komm.dev/ref/SymbolCode/#is_complete) and [`FixedToVariableCode`](https://komm.dev/ref/FixedToVariableCode/#is_complete).
+- Added methods [`SymbolCode.is_complete`](https://komm.dev/ref/SymbolCode/#is_complete) and [`FixedToVariableCode.is_complete`](https://komm.dev/ref/FixedToVariableCode/#is_complete).
 
 - Added support for non-prefix-free codes to `decode` of symbol codes and `FixedToVariableCode`.
 
