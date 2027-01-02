@@ -2,6 +2,7 @@ import numpy as np
 import numpy.typing as npt
 
 from .. import abc
+from .._util.decorators import cache
 from .._util.validators import validate_binary_array
 from ..types import Array2D
 
@@ -60,6 +61,7 @@ class Labeling(abc.Labeling):
         return super().cardinality
 
     @property
+    @cache
     def inverse_mapping(self) -> dict[tuple[int, ...], int]:
         r"""
         Examples:

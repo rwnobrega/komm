@@ -79,7 +79,8 @@ def test_labeling_bijective(labeling: komm.abc.Labeling, rng):
 
 
 def test_inverse_mapping_is_cached(labeling):
-    assert labeling.inverse_mapping is labeling.inverse_mapping
+    for lab in [labeling, komm.Labeling(labeling.matrix)]:
+        assert lab.inverse_mapping is lab.inverse_mapping
 
 
 def test_labeling_invalid_input(labeling: komm.abc.Labeling):
