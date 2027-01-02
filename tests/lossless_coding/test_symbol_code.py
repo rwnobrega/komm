@@ -402,6 +402,7 @@ def test_encode_not_integer(x):
         ([(0,), (1, 0)], [[1, 0], [0, 0]], "'input' must be a 1D-array"),
         ([(0,), (0, 0), (1, 0)], [0], "code is not uniquely decodable"),
         ([(0,), (0, 1), (1, 1)], [1, 0], "input contains invalid word"),
+        ([(0,), (0, 1), (0, 1, 1)], [0, 1, 1, 1], "input contains invalid word"),
         ([(0,), (0, 1), (1, 1)], [1, 1, 1], "input contains an incomplete codeword"),
     ],
 )

@@ -115,33 +115,35 @@ def parse_uniquely_decodable(
     dictionary: dict[Word, Word],
 ) -> Array1D[np.integer]:
     # Forward and backward passes. See [BPR10, Sec. 4.3].
+    symbols = tuple(input.tolist())
+    lengths = sorted(set(map(len, dictionary)))
     prefixes = {key[:i] for key in dictionary for i in range(1, len(key))}
 
-    # history[j]: state -> (previous state, value)
-    history: list[dict[Word, tuple[Word, Word | None]]] = [{(): ((), None)}]
-    for symbol in input.tolist():
-        alive: dict[Word, tuple[Word, Word | None]] = {}
-        for state in history[-1]:
-            candidate = state + (symbol,)
-            if candidate in dictionary:
-                alive[()] = (state, dictionary[candidate])
-            if candidate in prefixes:
-                alive[candidate] = (state, None)
-        if not alive:
-            raise ValueError("input contains invalid word")
-        history.append(alive)
+    # last[j]: last word when symbols[:j] parses
+    last: dict[int, Word] = {0: ()}
+    for i in range(len(symbols)):
+        if i not in last:
+            continue
+        for length in lengths:
+            word = symbols[i : i + length]
+            if word in dictionary:
+                last[i + len(word)] = word
+            elif word not in prefixes:
+                break
 
-    if () not in history[-1]:
-        raise ValueError("input contains an incomplete codeword")
+    j = len(symbols)
+    if j not in last:
+        tails = {symbols[i:] for i in last if j - i < lengths[-1]}
+        if tails & prefixes:
+            raise ValueError("input contains an incomplete codeword")
+        raise ValueError("input contains invalid word")
 
-    # Walk back from the empty state
-    values: list[Word] = []
-    state: Word = ()
-    for alive in reversed(history[1:]):
-        state, value = alive[state]
-        if value is not None:
-            values.append(value)
-    output = [symbol for value in reversed(values) for symbol in value]
+    # Walk back from the end
+    words: list[Word] = []
+    while j > 0:
+        words.append(last[j])
+        j -= len(last[j])
+    output = [symbol for word in reversed(words) for symbol in dictionary[word]]
     return np.asarray(output, dtype=int)
 
 
